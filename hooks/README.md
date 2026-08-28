@@ -12,11 +12,11 @@ This file documents what each registered hook does. Keep it in sync with
 
 | Event | Script | Timeout | Purpose |
 |---|---|---|---|
-| `SessionStart` | `amcos_session_start.py` | 5s | Load session memory, initialize agent tracking, check system resources |
-| `SessionEnd` | `amcos_session_end.py` | 5s | Save session memory and context on exit |
-| `UserPromptSubmit` | `amcos_resource_check.py` | 5s | Check system resources before processing the user prompt |
-| `UserPromptSubmit` | `amcos_heartbeat_check.py` | 5s | Check heartbeat status of all active agents before processing |
-| `Stop` | `amcos_stop_check.py` | 10s | Block exit until all coordination work is complete and handoffs are saved |
+| `SessionStart` | `amcos_session_start.py` | 30s | Load session memory, initialize agent tracking, check system resources |
+| `SessionEnd` | `amcos_session_end.py` | 30s | Save session memory and context on exit |
+| `UserPromptSubmit` | `amcos_resource_check.py` | 30s | Check system resources before processing the user prompt |
+| `UserPromptSubmit` | `amcos_heartbeat_check.py` | 30s | Check heartbeat status of all active agents before processing |
+| `Stop` | `amcos_stop_check.py` | 60s | Block exit until all coordination work is complete and handoffs are saved |
 
 ## Notes
 
@@ -25,6 +25,15 @@ This file documents what each registered hook does. Keep it in sync with
 - The `Stop` hook honors the Claude Code v2.1.143 consecutive-block cap
   (8 blocks by default, override via `CLAUDE_CODE_STOP_HOOK_BLOCK_CAP`);
   see the docstring in `scripts/amcos_stop_check.py`.
+- **Nothing but the decision object may reach stdout.** Since Claude Code
+  2.1.248 a stdout `{…}` that is not valid JSON is reported as a HOOK ERROR
+  with the parse message, where it used to be silently treated as plain text.
+  `amcos_stop_check.py` has exactly one stdout write —
+  `print(json.dumps(...))` at line 292 — and every diagnostic goes to stderr,
+  which is what keeps it correct. Adding a bare `print()` anywhere in a hook
+  script now turns a silent no-op into a visible failure: the stray text
+  concatenates with the decision object and the result no longer parses. Keep
+  diagnostics on stderr.
 - Validation: hooks are validated by the remote CPV validator (the same gate
   `scripts/publish.py` runs) — `uvx --from
   git+https://github.com/Emasoft/claude-plugins-validation --with pyyaml
