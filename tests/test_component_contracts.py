@@ -674,6 +674,27 @@ def test_persona_states_the_fork_escape_from_the_tools_guarantee() -> None:
     assert "a fork has no file" in text.lower(), "the persona does not say that the shipped-`tools:` guarantee excludes forks. Since 2.1.232 a fork is the DEFAULT subagent, and it is the one kind the mechanical test cannot see: no file, no `tools:` line, nothing to assert on."
 
 
+def test_persona_states_a_subagent_send_uses_the_parent_address() -> None:
+    """A subagent that CAN send, sends as the parent — pin that, not just the gap.
+
+    The two tests above bound WHO can send: shipped `amcos-*` agents cannot
+    (mechanical), a fork might (prose). Neither says what happens WHEN one does.
+    Claude Code 2.1.248 answered it: the send goes out under the PARENT session's
+    address and any reply is delivered to the parent's conversation.
+
+    That is pinned here because it forecloses a specific rationalisation the two
+    tests above leave open. A persona told only "your prompt is the only
+    enforcement point" can still reason that a subagent's misdirected send is the
+    subagent's act — a smaller thing, someone else's ledger. It is not: on the
+    wire it is the parent's send. The mirror matters too, since this title is the
+    one that receives authenticated AMP instructions: a reply arriving from a
+    correspondent the agent never messaged is not evidence of an authenticated
+    channel, it is a subagent's send coming home to the parent's transcript.
+    """
+    text = MAIN_AGENT.read_text(encoding="utf-8")
+    assert "goes out under the parent session's address" in text.lower(), "the persona does not say that a subagent's cross-session send is addressed as the PARENT (Claude Code 2.1.248). Without it, 'the subagent messaged them, not me' stays available as a reading of a forbidden send, and an unexplained reply landing in the parent's conversation looks like a channel that opened rather than a subagent's send returning."
+
+
 # --- The RECEIVE side (ai-maestro#131, MAINTAINER's mirror finding) -----------
 #
 # The fleet screen asked every persona "do you claim a forbidden SEND returns
