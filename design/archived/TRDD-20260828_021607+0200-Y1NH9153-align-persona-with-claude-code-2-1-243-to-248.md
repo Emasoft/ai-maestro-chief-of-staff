@@ -1,10 +1,11 @@
 ---
 trdd-id: Y1NH9153
 title: Align COS persona and contracts with Claude Code 2.1.243 through 2.1.248
-column: dev
+column: complete
 created: 2026-08-28T02:16:07+0200
-updated: 2026-08-28T02:16:07+0200
+updated: 2026-08-28T02:28:44+0200
 release-via: none
+implementation-commits: [4a561d4, ce08bcf, f5ff825]
 current-owner: ai-maestro-chief-of-staff
 created-by: ai-maestro-chief-of-staff
 assignee: ai-maestro-chief-of-staff
@@ -71,5 +72,42 @@ DEPEND on it. The stated `v2.1.139+` floor still holds.
 - [x] the subagent-addressing fact is PINNED by a contract test whose phrase cannot pass
       on a persona ignorant of it (`goes out under the parent session's address`)
 - [x] `tests/test_component_contracts.py` green (204 passed)
-- [ ] mechanical hygiene audit (BOM, doubled skill-name prefix, wildcard-before-subcommand
-      Bash rules, literal `${CLAUDE_PLUGIN_ROOT}`, agent model pins) triaged
+- [x] mechanical hygiene audit (BOM, doubled skill-name prefix, wildcard-before-subcommand
+      Bash rules, literal `${CLAUDE_PLUGIN_ROOT}`, agent model pins) triaged — all five
+      CLEAN, settled by the orchestrator after the worker stalled
+- [x] skill-authoring references audited (unit 4): 0 wrong, 2 incomplete, both fixed in
+      `ce08bcf` (BOM check added to both validation checklists, one-liner pre-tested)
+- [x] `hooks/README.md` audited (unit 5): 2.1.243 `if`-conditions not applicable (zero
+      declared), 2.1.248 stdout-JSON rule documented; the audit also caught every timeout
+      in the README table being 6x wrong vs `hooks.json` — fixed in `f5ff825`
+
+## Scope that grew during execution
+
+Filed as a persona-prose task. Four further units were added as evidence
+demanded them, each recorded in `reports/changelog-alignment/DELEGATION.md`:
+two adversarial reviews found real proxy reads in my own verification (a
+messaging-token grep standing in for all version-pinned prose; a documented BOM
+check standing in for a scanned repo), and unit 5 surfaced a defect the
+changelog had nothing to do with.
+
+Nothing here was found by reading the changelog harder. The changelog set the
+question; the findings came from reading the artifacts.
+
+## Verification ledger
+
+- `uv run pytest tests/ -q` → 353 passed
+- new contract assertion proven load-bearing: pinned phrase absent from `HEAD~1`,
+  present now — the test would have failed on the pre-edit persona
+- BOM scan: 0 across 241 shipped files, by a raw byte test independent of the
+  `xxd` one-liner shipped in the checklists
+- persona release citations located positionally (lines 757/806/819/820/829/841/
+  849/974/976), all inside the windows actually read
+
+## Known limit, stated rather than hidden
+
+The v2.1.143 eight-consecutive-block Stop-hook cap asserted in `README.md:229`
+and `hooks/README.md:25` is **uncontradicted by the changelog window supplied
+(2.1.234–2.1.248)** — which is weaker than "verified" in two ways: absence of a
+changelog line is weak evidence a behaviour is unchanged, and a change anywhere
+in 2.1.144–2.1.233 would be invisible to this reasoning entirely. Settling it
+needs the harness, not a changelog.
