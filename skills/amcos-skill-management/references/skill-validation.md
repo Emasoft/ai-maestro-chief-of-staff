@@ -105,6 +105,13 @@ Errors: 0
 Verify YAML frontmatter:
 
 ```bash
+# A UTF-8 BOM must not precede the opening `---`. Check this FIRST: until
+# Claude Code 2.1.239 a BOM made the skill/agent/command SILENTLY IGNORED
+# (and until 2.1.246 a BOM in plugin.json failed installation outright). The
+# YAML below still parses happily with a BOM, so every check after this one
+# passes on a component the harness never loaded.
+head -c3 SKILL.md | xxd | grep -q 'efbb bf' && echo "FAIL: UTF-8 BOM in SKILL.md"
+
 # Extract and validate frontmatter
 head -50 SKILL.md | grep -A 100 '^---$' | head -n -1 | tail -n +2 > /tmp/fm.yaml
 python -c "import yaml; yaml.safe_load(open('/tmp/fm.yaml'))"

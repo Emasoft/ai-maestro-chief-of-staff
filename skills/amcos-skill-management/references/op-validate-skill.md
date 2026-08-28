@@ -157,6 +157,11 @@ Copy this checklist and track your progress:
 
 - [ ] Install skills-ref validator
 - [ ] Run skills-ref validate
+- [ ] **Check SKILL.md does NOT start with a UTF-8 BOM** — `head -c3 SKILL.md | xxd`
+      must not show `efbbbf`. Until Claude Code 2.1.239 a BOM made the agent,
+      skill or command **silently ignored**: no error, no warning, the component
+      simply did not exist. Put it first in the list because it is the one defect
+      whose symptom is the validator finding *nothing to complain about*
 - [ ] Check SKILL.md has required frontmatter
 - [ ] Verify name is kebab-case
 - [ ] Verify description includes trigger phrases
