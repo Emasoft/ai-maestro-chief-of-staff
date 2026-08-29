@@ -3,7 +3,7 @@ trdd-id: 77M6SY47
 title: CC-adoption deferred follow-ups from the v2.1 backlog adjudication
 column: backburner
 created: 2026-08-25T17:27:42+0200
-updated: 2026-08-29T23:13:40+0200
+updated: 2026-08-29T23:20:26+0200
 current-owner: ai-maestro-chief-of-staff
 created-by: ai-maestro-chief-of-staff
 assignee: ai-maestro-chief-of-staff
@@ -12,6 +12,7 @@ scope: project
 project-id: ai-maestro-chief-of-staff
 min-approval-requirement: none
 parent-trdd: 23C5566E
+review-after: 2026-11-29
 ---
 
 # CC-adoption deferred follow-ups (from TRDD-23C5566E, adjudicated 2026-08-25)
@@ -30,12 +31,30 @@ monitor. **Verified 2026-08-25:** `experimental.monitors` exists in
 plugins-reference and is STILL marked experimental. Re-entry condition: the
 field graduates out of `experimental.` (the original card's own gate).
 
-## Item 2 — per-agent frontmatter hooks refactor (was Item E)
+## Item 2 — per-agent frontmatter hooks refactor (was Item E) — **REJECTED 2026-08-29**
 
-Move agent-specific hook logic from central `hooks/hooks.json` into agent
-frontmatter `hooks:`. Architectural cleanup, low urgency by the original
-card's own text. Re-entry condition: a sprint that already touches the hook
-surface.
+~~Move agent-specific hook logic from central `hooks/hooks.json` into agent
+frontmatter `hooks:`.~~
+
+**REJECTED, not deferred — the refactor is impossible here and would be a
+regression if attempted.** Two independent, verified reasons:
+
+1. **The feature does not apply to this repo.** The live subagents reference
+   documents the frontmatter `hooks` field as: *"Lifecycle hooks scoped to this
+   subagent. **Ignored for plugin subagents.**"* This repo ships its agents as a
+   PLUGIN (`.claude-plugin/`, `agents/`, `hooks/hooks.json`), so every one of
+   its 10 agents is a plugin subagent. Moving hook logic into agent frontmatter
+   would not relocate it — it would **silently disable it**, converting working
+   hooks into dead configuration with no error.
+2. **There is no agent-specific logic to move anyway.** `hooks/hooks.json`
+   declares 5 hooks across 4 events — `SessionStart`, `SessionEnd`,
+   `UserPromptSubmit` (×2), `Stop` — every one with `matcher: "*"`. These are
+   session-lifecycle hooks, not per-agent behaviour. The premise that
+   agent-specific logic is sitting in the central file is false.
+
+Re-open only if BOTH change: the docs stop excluding plugin subagents, AND
+genuinely per-agent hook behaviour exists to move. Neither is a waiting game
+worth parking on, which is why this is closed rather than snoozed.
 
 ## Item 3 — `/goal` rewrite of the wait-for-* commands (was Item F)
 
@@ -80,7 +99,16 @@ Checked first-hand, not carried over from the 2026-08-25 note:
   `update_team`, `list_teams`) with no state machine. The registry redesign
   has not landed. Condition unmet.
 
-The card therefore stays `backburner` legitimately — it is deferred by
-unmet external conditions, not stalled.
+**Outcome of the 2026-08-29 pass:** Item 2 is now **REJECTED** on verified
+evidence (see its section) — it leaves the backlog permanently rather than
+waiting. Items 1, 3 and 4 remain blocked by conditions **outside this repo's
+control**: a docs field graduating out of `experimental.`, a deliberately
+stopped hub, and another card's redesign. None can be advanced by any action
+available here, so the card stays `backburner` — deferred, not stalled.
+
+`review-after: 2026-11-29` is set so this is a **snooze, not a mute**: the card
+releases itself back into drift review in three months even if nobody touches
+it. Without it, "blocked on an external condition" is indistinguishable from
+"quietly abandoned".
 
 ## Notes and lessons learned
