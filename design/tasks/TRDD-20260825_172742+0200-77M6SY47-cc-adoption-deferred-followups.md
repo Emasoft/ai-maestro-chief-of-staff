@@ -86,8 +86,10 @@ Checked first-hand, not carried over from the 2026-08-25 note:
 - **Item 1** — fetched the live plugins reference. The field is still written
   `experimental.monitors`, and the page still says "Monitors are an
   experimental component". Has NOT graduated. Condition unmet.
-- **Item 2** — no sprint is touching the hook surface (the board holds no
-  other open card). Condition unmet.
+- **Item 2** — condition question is MOOT: investigating it showed the refactor
+  is invalid regardless of any sprint (frontmatter `hooks:` is ignored for
+  plugin subagents, and no per-agent hook logic exists here). **REJECTED** —
+  see its section above.
 - **Item 3** — needs a live team to exercise the approval flow end to end.
   The AI Maestro hub is deliberately stopped right now (`aimaestro-teams.sh
   list` → "request to /api/teams failed (network, curl exit 7)"; a peer
