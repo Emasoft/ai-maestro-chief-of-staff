@@ -50,12 +50,12 @@ regression if attempted.** Two independent, verified reasons:
 
    Precise scope: this is a property of **loading an agent from a plugin**, not
    an intrinsic property of these 10 `agents/*.md` files. The same files copied
-   into `.claude/agents/` WOULD honour `hooks:`. But this repo's whole delivery
-   model is the plugin, so for the shipped artifact the field is inert, and
-   moving hook logic into frontmatter would **silently disable it** — working
-   hooks become dead configuration, with no error. The documented workaround
-   (copy the agents out of the plugin) is not a refactor of this plugin; it is
-   abandoning plugin delivery, which nobody asked for.
+   into `.claude/agents/` WOULD honour `hooks:`. But this repo ships the plugin,
+   so for the shipped artifact the field is inert, and moving hook logic into
+   frontmatter would **silently disable it** — working hooks become dead
+   configuration, with no error. The documented workaround (copy the agents out
+   of the plugin) would mean not shipping them as a plugin — a delivery-model
+   change, out of scope for this item.
 2. **There is no agent-specific logic to move anyway.** `hooks/hooks.json`
    declares 5 hooks across 4 events — `SessionStart`, `SessionEnd`,
    `UserPromptSubmit` (×2), `Stop` — every one with `matcher: "*"`. These are
@@ -66,16 +66,25 @@ Re-open only if BOTH change: plugin-loaded agents stop having `hooks:` ignored,
 AND genuinely per-agent hook behaviour exists to move. Neither is a waiting game
 worth parking on, which is why this is closed rather than snoozed.
 
-**Lesson — how this rejection was nearly written on a proxy.** The first draft
-quoted *"Lifecycle hooks scoped to this subagent. Ignored for plugin
-subagents."* — a string produced by a **summarizer** reading the page, not the
-page. It happened to be faithful, but the load-bearing row was a NEGATION, the
-construct a summarizer most easily inverts or over-broadens, and it was being
-used to close an item PERMANENTLY. Re-read with `curl … | grep` (no model in
-the loop) the real text proved both stronger (a security rule naming three
-fields) and narrower (scoped to loading from a plugin, with a documented
-escape hatch) than the paraphrase. **Never let a summarized quote carry a
-permanent decision — fetch the raw text.**
+**Two independent statements in the raw doc support this**, which is why the
+rejection is safe to make permanent:
+
+1. the frontmatter table row — `Lifecycle hooks scoped to this subagent.
+   Ignored for plugin subagents`; and
+2. the security paragraph quoted above, which additionally names `mcpServers`
+   and `permissionMode` and gives the copy-out-of-the-plugin workaround.
+
+**Lesson — grepping raw HTML for prose gives FALSE NEGATIVES.** Verifying the
+first quote, `grep -c 'Ignored for plugin subagents'` on the fetched page
+returned **0**, and it was briefly concluded the phrase was absent and the
+summary unfaithful. It is present; the count was 0 only because anchor tags
+split it: `Lifecycle hooks</a> scoped to this subagent. Ignored for <a
+href="#choose-the-subagent-scope">plugin subagents</a>`. A `[^<>]*` filter
+fails for the same reason — it cannot match across a tag boundary. The
+summarizer had been accurate all along. Two compounding errors to avoid:
+asserting a NEGATIVE from a grep count that was never actually read (the tool
+output was truncated), and treating tag-interrupted prose as missing text.
+Match on a distinctive fragment BETWEEN tags, or strip tags first.
 
 ## Item 3 — `/goal` rewrite of the wait-for-* commands (was Item F)
 
