@@ -12,6 +12,7 @@ scope: project
 project-id: ai-maestro-chief-of-staff
 min-approval-requirement: none
 release-via: none
+implementation-commits: [522224c]
 npt: []
 eht: []
 ---
