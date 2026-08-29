@@ -640,6 +640,11 @@ Examples:
 
     except Exception as e:
         out.log(f"Error: {e}")
+        # summary() is the only AmcosOutput method that reaches stdout; log()
+        # writes to the timestamped log file alone. Without this line an
+        # exception here exits 1 with zero stdout AND zero stderr, so the
+        # operator sees nothing at all (TRDD-MFLFDHF5).
+        out.summary("FAILED", f"Error: {e}")
         out.close()
         return 1
 

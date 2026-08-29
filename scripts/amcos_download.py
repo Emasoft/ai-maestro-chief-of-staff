@@ -605,6 +605,10 @@ def main() -> int:
                 out.log("\nNo issues found. Storage is healthy.")
 
         if report["issues"]:
+            # The pass path summarizes; without the matching call here a failed
+            # verification exits 1 with the issues visible only in the log file
+            # (TRDD-MFLFDHF5).
+            out.summary("FAILED", f"Storage verification found {len(report['issues'])} issue(s)")
             out.close()
             return 1
         out.summary("DONE", "Storage verification passed")

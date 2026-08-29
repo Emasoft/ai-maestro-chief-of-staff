@@ -189,7 +189,11 @@ def main() -> int:
         out.close()
         return 0
 
-    out.log("Failed to send message. Check AI Maestro service status.")
+    msg = "Failed to send message. Check AI Maestro service status."
+    out.log(msg)
+    # The success path above calls out.summary(); without the matching call here
+    # a send failure exits 1 with no output at all (TRDD-MFLFDHF5).
+    out.summary("FAILED", msg)
     out.close()
     return 1
 

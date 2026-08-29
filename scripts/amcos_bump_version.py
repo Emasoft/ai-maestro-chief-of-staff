@@ -290,21 +290,29 @@ Examples:
     plugin_root = plugin_root.resolve()
 
     if not plugin_root.exists():
-        out.log(f"Error: Plugin directory not found: {plugin_root}")
+        # out.log() reaches the log file only — summary() is what the operator
+        # actually sees. Without it this exits 1 in total silence (TRDD-MFLFDHF5).
+        msg = f"Plugin directory not found: {plugin_root}"
+        out.log(f"Error: {msg}")
+        out.summary("FAILED", msg)
         out.close()
         return 1
 
     # Get current version
     current_version = get_current_version(plugin_root)
     if current_version is None:
-        out.log("Error: Could not read current version from plugin.json")
+        msg = "Could not read current version from plugin.json"
+        out.log(f"Error: {msg}")
+        out.summary("FAILED", msg)
         out.close()
         return 1
 
     # Determine new version
     if args.set:
         if parse_semver(args.set) is None:
-            out.log(f"Error: Invalid version format '{args.set}'. Expected X.Y.Z")
+            msg = f"Invalid version format '{args.set}'. Expected X.Y.Z"
+            out.log(f"Error: {msg}")
+            out.summary("FAILED", msg)
             out.close()
             return 1
         new_version = args.set
@@ -312,7 +320,9 @@ Examples:
         bump_type = "major" if args.major else "minor" if args.minor else "patch"
         new_version = bump_version(current_version, bump_type)
         if new_version is None:
-            out.log(f"Error: Current version '{current_version}' is not valid semver")
+            msg = f"Current version '{current_version}' is not valid semver"
+            out.log(f"Error: {msg}")
+            out.summary("FAILED", msg)
             out.close()
             return 1
 
@@ -365,8 +375,13 @@ Examples:
                 if re.search(r"^__version__\s*=", content, re.MULTILINE):
                     rel_path = py_file.relative_to(plugin_root)
                     all_results.append((True, f"[DRY-RUN] {rel_path} would be updated"))
-            except Exception:
-                pass
+            except Exception as e:
+                # Mirror the real update path's error tuple (see
+                # update_python_version_variables). A dry run exists to predict
+                # the real run, so swallowing here made the preview omit exactly
+                # the files that will fail during the real bump (TRDD-MFLFDHF5).
+                rel_path = py_file.relative_to(plugin_root)
+                all_results.append((False, f"Error updating {rel_path}: {e}"))
 
     # Log summary
     out.log("Summary:")
@@ -383,6 +398,7 @@ Examples:
 
     if errors > 0:
         out.log(f"\nCompleted with {errors} error(s)")
+        out.summary("FAILED", f"Completed with {errors} error(s)")
         out.close()
         return 1
     else:
