@@ -168,3 +168,15 @@ for the USER to resolve. Recorded so a later session does not chase it.
   changed predicate between the two halves of a before/after is not evidence,
   and would have concealed a regression had one existed. DO NOT change the
   measurement between the before and the after; change only the code.
+- 2026-08-29 — **Correction (hits vs sites):** the symmetric re-audit against
+  `522224c^` reports "8", but that is **8 HITS = 7 SITES**. The 5-line window
+  matches twice inside one site in `amcos_bump_version.py`: the separator
+  `out.log("-" * 50)` at :382 and the real `out.log(f"\nCompleted with
+  {errors}...")` at :385 both fall within range of the same `return 1`. So the
+  arithmetic is **7 regex-visible sites + `download.py` verify + the dry-run
+  `pass`** (neither of the last two is regex-visible — the first has too much
+  distance between its `out.log` and its `return`, the second contains no
+  `out.log` at all) **= 9**. The total of 9 is confirmed independently by
+  enumerating every added code line in the commit: 8 × `out.summary("FAILED",
+  …)` + 1 dry-run error tuple. Recorded because "pre-fix 8" invites a recount
+  to 10.

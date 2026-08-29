@@ -3,7 +3,7 @@ trdd-id: 77M6SY47
 title: CC-adoption deferred follow-ups from the v2.1 backlog adjudication
 column: backburner
 created: 2026-08-25T17:27:42+0200
-updated: 2026-08-29T23:20:26+0200
+updated: 2026-08-29T23:32:00+0200
 current-owner: ai-maestro-chief-of-staff
 created-by: ai-maestro-chief-of-staff
 assignee: ai-maestro-chief-of-staff
@@ -39,22 +39,43 @@ frontmatter `hooks:`.~~
 **REJECTED, not deferred — the refactor is impossible here and would be a
 regression if attempted.** Two independent, verified reasons:
 
-1. **The feature does not apply to this repo.** The live subagents reference
-   documents the frontmatter `hooks` field as: *"Lifecycle hooks scoped to this
-   subagent. **Ignored for plugin subagents.**"* This repo ships its agents as a
-   PLUGIN (`.claude-plugin/`, `agents/`, `hooks/hooks.json`), so every one of
-   its 10 agents is a plugin subagent. Moving hook logic into agent frontmatter
-   would not relocate it — it would **silently disable it**, converting working
-   hooks into dead configuration with no error.
+1. **The field is inert for agents loaded from a plugin.** Verbatim from the
+   raw subagents reference (read from `curl` output, NOT a summarizer's
+   rendering — see the lesson below):
+
+   > For security reasons, plugin subagents don't support the `hooks`,
+   > `mcpServers`, or `permissionMode` frontmatter fields. These fields are
+   > ignored when loading agents from a plugin. If you need them, copy the
+   > agent file into `.claude/agents/` or `~/.claude/agents/`.
+
+   Precise scope: this is a property of **loading an agent from a plugin**, not
+   an intrinsic property of these 10 `agents/*.md` files. The same files copied
+   into `.claude/agents/` WOULD honour `hooks:`. But this repo's whole delivery
+   model is the plugin, so for the shipped artifact the field is inert, and
+   moving hook logic into frontmatter would **silently disable it** — working
+   hooks become dead configuration, with no error. The documented workaround
+   (copy the agents out of the plugin) is not a refactor of this plugin; it is
+   abandoning plugin delivery, which nobody asked for.
 2. **There is no agent-specific logic to move anyway.** `hooks/hooks.json`
    declares 5 hooks across 4 events — `SessionStart`, `SessionEnd`,
    `UserPromptSubmit` (×2), `Stop` — every one with `matcher: "*"`. These are
    session-lifecycle hooks, not per-agent behaviour. The premise that
    agent-specific logic is sitting in the central file is false.
 
-Re-open only if BOTH change: the docs stop excluding plugin subagents, AND
-genuinely per-agent hook behaviour exists to move. Neither is a waiting game
+Re-open only if BOTH change: plugin-loaded agents stop having `hooks:` ignored,
+AND genuinely per-agent hook behaviour exists to move. Neither is a waiting game
 worth parking on, which is why this is closed rather than snoozed.
+
+**Lesson — how this rejection was nearly written on a proxy.** The first draft
+quoted *"Lifecycle hooks scoped to this subagent. Ignored for plugin
+subagents."* — a string produced by a **summarizer** reading the page, not the
+page. It happened to be faithful, but the load-bearing row was a NEGATION, the
+construct a summarizer most easily inverts or over-broadens, and it was being
+used to close an item PERMANENTLY. Re-read with `curl … | grep` (no model in
+the loop) the real text proved both stronger (a security rule naming three
+fields) and narrower (scoped to loading from a plugin, with a documented
+escape hatch) than the paraphrase. **Never let a summarized quote carry a
+permanent decision — fetch the raw text.**
 
 ## Item 3 — `/goal` rewrite of the wait-for-* commands (was Item F)
 
