@@ -3,7 +3,7 @@ trdd-id: 77M6SY47
 title: CC-adoption deferred follow-ups from the v2.1 backlog adjudication
 column: backburner
 created: 2026-08-25T17:27:42+0200
-updated: 2026-08-25T17:27:42+0200
+updated: 2026-08-29T23:13:40+0200
 current-owner: ai-maestro-chief-of-staff
 created-by: ai-maestro-chief-of-staff
 assignee: ai-maestro-chief-of-staff
@@ -59,5 +59,28 @@ absent from the live hooks docs (verified 2026-08-25), and an every-tool-call
 hook is a standing per-turn tax on every plugin user for an unrequested
 dashboard. If `duration_ms` (re)appears in the docs AND a consumer asks for
 per-tool latency, re-open with a fresh card citing both.
+
+## Re-entry conditions re-verified 2026-08-29 — all four still UNMET
+
+Checked first-hand, not carried over from the 2026-08-25 note:
+
+- **Item 1** — fetched the live plugins reference. The field is still written
+  `experimental.monitors`, and the page still says "Monitors are an
+  experimental component". Has NOT graduated. Condition unmet.
+- **Item 2** — no sprint is touching the hook surface (the board holds no
+  other open card). Condition unmet.
+- **Item 3** — needs a live team to exercise the approval flow end to end.
+  The AI Maestro hub is deliberately stopped right now (`aimaestro-teams.sh
+  list` → "request to /api/teams failed (network, curl exit 7)"; a peer
+  session confirms `pm2` shows `exit_code: 130`, a clean SIGINT stop, per an
+  owner directive). No live team is reachable, so the acceptance bar still
+  cannot be met. Condition unmet.
+- **Item 4** — read `scripts/amcos_team_registry.py` (651 lines): still flat
+  CRUD over the frozen hub CLI (`create_team`, `add_agent`, `remove_agent`,
+  `update_team`, `list_teams`) with no state machine. The registry redesign
+  has not landed. Condition unmet.
+
+The card therefore stays `backburner` legitimately — it is deferred by
+unmet external conditions, not stalled.
 
 ## Notes and lessons learned
