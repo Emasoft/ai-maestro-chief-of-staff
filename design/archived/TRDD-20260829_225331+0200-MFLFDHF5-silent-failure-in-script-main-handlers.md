@@ -148,3 +148,23 @@ issue (endpoint-security style blocking of freshly written executables) and is
 for the USER to resolve. Recorded so a later session does not chase it.
 
 ## Notes and lessons learned
+
+- 2026-08-29 — **Correction (count):** this card says "8 silent sites"; the
+  actual number of sites changed by commit `522224c` is **9**. Counted from the
+  diff: `bump_version` 293/300/307/315 (4) + its dry-run error tuple (1) + its
+  "Completed with N error(s)" return (1) + `download.py` verify (1) +
+  `notify_agent.py:192` (1) + `team_registry.py` catch-all (1). The table above
+  compresses `bump_version`'s five early returns into one row and lists the
+  dry-run separately, which is where the miscount came from. The substantive
+  claim is unaffected: every silent site found was fixed, and the re-audit
+  reports zero remaining.
+- 2026-08-29 — **Lesson (audit symmetry):** the before/after audits were first
+  run with DIFFERENT predicates (a 4-line window excluding only `out.summary`
+  before; a 5-line window also excluding `print(` and `file=sys.stderr` after),
+  so "8 → 0" compared two different questions. Re-run symmetrically against
+  `522224c^` with the single wide predicate: **pre-fix 8, post-fix 0**. It
+  happened to hide nothing — under the narrow predicate the fixed tree still
+  shows exactly the 3 verified non-defects that print via stderr/JSON — but a
+  changed predicate between the two halves of a before/after is not evidence,
+  and would have concealed a regression had one existed. DO NOT change the
+  measurement between the before and the after; change only the code.
