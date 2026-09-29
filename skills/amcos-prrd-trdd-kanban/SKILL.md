@@ -75,15 +75,15 @@ and `approval-tiers-and-zones.md` are the shared source of truth.
    `ama-trdd-update` skill (its matrix allows COS body edits
    unconditionally; ama-trdd-write authors NEW cards, it does not append
    to existing ones). The card's `current-owner:` owns its body: if you
-   are not the owner, take the documented write-lock first (set
-   `current-owner:` to your session, recorded in the card) or hand the
-   log entry to the owner. Appends to frontmatter log fields
-   (implementation-commits, ci-runs, ...) are exempt, no approval.
-   This skill grants no Edit tool and no trddgrep write verb — the only
-   card-write route is the ama-trdd-update skill invocation
-   (`Skill(ai-maestro-plugin:ama-trdd-update)` is granted below;
-   grammar `Skill(name)` exact / `Skill(name *)` prefix per the CC
-   skills reference).
+   are not the owner, take the documented write-lock first — set
+   `current-owner:` to your session, append the entry, then RESTORE the
+   original `current-owner:` (the lock is transient, for this one edit
+   only; leaving it set transfers ownership and inverts "the COS owns
+   no column") — or hand the log entry to the owner instead. Appends to
+   frontmatter log fields (implementation-commits, ci-runs, ...) are
+   exempt, no approval. This skill grants no Edit tool and no trddgrep
+   write verb — the only card-write route is the
+   `Skill(ai-maestro-plugin:ama-trdd-update)` invocation granted below.
 6. Stay presence-independent: classify the same way whether or not the
    user is present. Presence is a MANAGER-tier concern applied AFTER you
    escalate; the COS never reads presence itself.
@@ -105,8 +105,9 @@ and `approval-tiers-and-zones.md` are the shared source of truth.
   consolidated MANAGER approval-request.
 - Never mutate a TRDD `column:`, `assignee:`, or body yourself — route
   the change to the column owner (ORCHESTRATOR delegates; the owner
-  mutates). The COS only appends to the `## Approval log`, and only via
-  the `ama-trdd-update` skill — never a direct file edit with the Edit
+  mutates). Sole sanctioned exception: the transient write-lock per
+  step 5, to append one `## Approval log` entry via the
+  `ama-trdd-update` skill — never a direct file edit with the Edit
   tool, never a trddgrep write verb.
 
 ## Examples
