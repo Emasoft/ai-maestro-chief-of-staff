@@ -64,19 +64,26 @@ and `approval-tiers-and-zones.md` are the shared source of truth.
      composition change (new member, budget, tool, credential),
      PRRD/governance/baseline change, cross-team, an unresolvable in-team
      dispute, OR anything you are unsure about (conservative default).
-3. If COS-AUTONOMOUS: make the decision in-team, AMP-reply to the
-   requester, and optionally log it. Do NOT escalate.
+3. If COS-AUTONOMOUS: make the decision in-team and AMP-reply to the
+   requester. "Log it" here means the AMP reply itself — no file write
+   is required for COS-AUTONOMOUS decisions. Do NOT escalate.
 4. If COS-ESCALATE: CONSOLIDATE related items into ONE MANAGER
    approval-request and AMP-send it — never N separate pings. Batching
    IS the load-absorption the COS exists for.
 5. Relay the MANAGER's verdict back to the requester via AMP and record
    it in the relevant TRDD's `## Approval log` — via the
-   `ama-trdd-update` skill (log/runtime-evidence appends on a card the
-   COS owns are EXEMPT, no approval needed — verified against
-   ama-trdd-update's matrix; ama-trdd-write authors NEW cards, it does
-   not append to existing ones). This skill grants no Edit tool and no
-   trddgrep write verb — the only card-write route is the ama-trdd-update
-   skill invocation.
+   `ama-trdd-update` skill (its matrix allows COS body edits
+   unconditionally; ama-trdd-write authors NEW cards, it does not append
+   to existing ones). The card's `current-owner:` owns its body: if you
+   are not the owner, take the documented write-lock first (set
+   `current-owner:` to your session, recorded in the card) or hand the
+   log entry to the owner. Appends to frontmatter log fields
+   (implementation-commits, ci-runs, ...) are exempt, no approval.
+   This skill grants no Edit tool and no trddgrep write verb — the only
+   card-write route is the ama-trdd-update skill invocation
+   (`Skill(ai-maestro-plugin:ama-trdd-update)` is granted below;
+   grammar `Skill(name)` exact / `Skill(name *)` prefix per the CC
+   skills reference).
 6. Stay presence-independent: classify the same way whether or not the
    user is present. Presence is a MANAGER-tier concern applied AFTER you
    escalate; the COS never reads presence itself.
