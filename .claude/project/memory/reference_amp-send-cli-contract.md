@@ -7,6 +7,7 @@ metadata:
   node_type: memory
   type: reference
   tier: component
+publish-globally: false
 ---
 The `amp-send` executable (`~/.local/bin/amp-send` → symlink to `amp-send.sh`)
 is the runtime contract this plugin's Python scripts call. It is **send-only**

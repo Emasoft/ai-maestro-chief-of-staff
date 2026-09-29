@@ -9,6 +9,7 @@ metadata:
   tier: hub
   functionality: architecture
   globs: ["agents/**", "skills/**", "commands/**", "hooks/**", "rules/**", "scripts/**"]
+publish-globally: false
 ---
 ai-maestro-chief-of-staff (AMCOS) is a Claude Code plugin in the AI Maestro fleet.
 It implements the CHIEF-OF-STAFF (COS) role: per R6 v3 the COS is the sole entry
