@@ -4,7 +4,8 @@ name: CI
 # to the bare contexts Lint / Validate / Test — TRDD-bbff5bc5):
 #   * "Lint" and "Validate" are produced by jobs named exactly that.
 #   * "Test" is a MATRIX (ubuntu + macOS, serial shards), so the matrix lanes
-#     report "Test matrix (<os>, <shard>)", NOT a bare "Test". The aggregate job named
+# report "Test matrix (<os>, <shard>)", NOT a bare "Test". The aggregate job
+# named
 #     exactly "Test" (needs: [test]) produces the required bare "Test" context
 #     and succeeds only if the matrix passed. Do NOT rename these without also
 #     updating setup_branch_rules.DEFAULT_PLUGIN_CHECK_CONTEXTS.
@@ -74,14 +75,16 @@ jobs:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
         with:
           fetch-depth: 0
-          # zizmor artipacked: don't persist the token in .git/config (issue #151).
+          # zizmor artipacked: don't persist the token in .git/config (issue
+          # #151).
           persist-credentials: false
       - name: Conventional-commits gate
         # Reads the repo's .commitlintrc.json (RC-1): config-conventional with
         # `body-max-line-length` OFF. Dependabot's machine-generated commit body
         # embeds a multi-line YAML dependency block that ALWAYS exceeds the
         # 100-char default, so with the bare fallback config EVERY Dependabot PR
-        # on EVERY cpv-canonical-pipeline plugin failed this gate, forever. The gate
+        # on EVERY cpv-canonical-pipeline plugin failed this gate, forever.
+        # The gate
         # itself is NOT weakened — type-enum / subject rules still reject a
         # badly-typed human commit.
         #
@@ -106,7 +109,8 @@ jobs:
     steps:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
         with:
-          # zizmor artipacked: don't persist the token in .git/config (issue #151).
+          # zizmor artipacked: don't persist the token in .git/config (issue
+          # #151).
           persist-credentials: false
       - name: Run zizmor
         uses: zizmorcore/zizmor-action@192e21d79ab29983730a13d1382995c2307fbcaa # v0.5.7
@@ -129,7 +133,8 @@ jobs:
       # code 128'. Drop the recurse to remove the moot enumeration step.
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
         with:
-          # zizmor artipacked: don't persist the token in .git/config (issue #151).
+          # zizmor artipacked: don't persist the token in .git/config (issue
+          # #151).
           persist-credentials: false
 
       - name: Install uv
@@ -177,31 +182,37 @@ jobs:
           # integrity fetch (a live urlopen to raw.githubusercontent.com) adds
           # no security but real latency/hang risk. Skip it.
           # Issue #140: this step deliberately does NOT pass the repo owner into
-          # CPV's private-usernames allowlist. That allowlist is the set of names
+          # CPV's private-usernames allowlist. That allowlist is the set of
+          # names
           # to treat as PRIVATE, so seeding it with the PUBLIC owner makes CPV
           # flag every github.com/<owner>/ URL + the owner no-reply email as a
           # CRITICAL private-path leak, red-lighting --strict CI. In CI there is
           # no developer local-username to protect; the public owner is public.
           PLUGIN_SKIP_GITHUB_INTEGRITY: "1"
           # Issue #162: cap the AGGREGATE REPO LINT wall-clock. Each linter is
-          # already per-linter-bounded, but on a cold runner uv/npm serialize the
+          # already per-linter-bounded, but on a cold runner uv/npm serialize
+          # the
           # concurrent uvx/npx first-run fetches on a global cache lock, so the
-          # ~17-linter fan-out degrades toward serial and the phase can march past
-          # this job's own timeout-minutes with orphaned uv/python children. 600s
+          # ~17-linter fan-out degrades toward serial and the phase can march
+          # past
+          # this job's own timeout-minutes with orphaned uv/python children.
+          # 600s
           # is well under this job's ceiling yet ~17x the warm ~35s run, so it
           # never false-skips a healthy cold run. Raise it to tune, or set
           # PLUGIN_SKIP_REPO_LINT=1 if Mega-Linter already lints this repo.
           PLUGIN_REPO_LINT_PHASE_TIMEOUT: "600"
         run: |
           set +e
-          PYTHONUNBUFFERED=1 uvx --from git+https://github.com/Emasoft/claude-plugins-validation@v5.21.1 \
+          PYTHONUNBUFFERED=1 uvx \
+              --from git+https://github.com/Emasoft/claude-plugins-validation@v5.21.1 \
               --with pyyaml \
               cpv-remote-validate plugin . --strict \
               2>&1 | tee "$RUNNER_TEMP/cpv-validation-report.txt"
           # Quoted on every use: with `exit_code=$?` shellcheck could infer the
           # value is numeric and stayed silent, but it cannot infer that through
           # ${PIPESTATUS[0]}, so an unquoted expansion trips SC2086 — and the
-          # generated Lint job runs actionlint, which would turn every scaffolded
+          # generated Lint job runs actionlint, which would turn every
+          # scaffolded
           # plugin's CI red.
           exit_code=${PIPESTATUS[0]}
           set -e
@@ -209,20 +220,29 @@ jobs:
             echo "Validation passed"
             exit 0
           fi
-          # CPV's verdict exit codes are 1-4. Anything else — and any 1-4 with no
-          # SUMMARY line — means the validator never produced a verdict (a failed
+          # CPV's verdict exit codes are 1-4. Anything else — and any 1-4 with
+          # no
+          # SUMMARY line — means the validator never produced a verdict (a
+          # failed
           # uvx/git fetch exits 1 or 2 exactly like a findings verdict).
           if [ "$exit_code" -ge 1 ] && [ "$exit_code" -le 4 ] \
-             && grep -q "SUMMARY: CRITICAL=" "$RUNNER_TEMP/cpv-validation-report.txt"; then
-            echo "::error::Validation failed (exit $exit_code: CRITICAL/MAJOR/MINOR/NIT found)"
+             && grep -q "SUMMARY: CRITICAL=" \
+               "$RUNNER_TEMP/cpv-validation-report.txt"; then
+            echo "::error::Validation failed \
+              (exit $exit_code: CRITICAL/MAJOR/MINOR/NIT found)"
             exit "$exit_code"
           fi
-          echo "::error::CPV validator FAILED TO RUN (exit $exit_code) — infra/network/install failure, NOT a validation verdict. No findings were produced; do not read this as CRITICAL/MAJOR/MINOR/NIT. See the log above (a cold 'uvx --from git+...' build can fail on a transient GitHub git-fetch)."
+          echo "::error::CPV validator FAILED TO RUN (exit $exit_code) — "
+            "infra/network/install failure, NOT a validation verdict. "
+            "No findings were produced; do not read this as "
+            "CRITICAL/MAJOR/MINOR/NIT. See the log above (a cold "
+            "'uvx --from git+...' build can fail on a transient GitHub git-fetch)."
           exit 1
 
   test:
     # NOTE: this is the test MATRIX. Its display name is "Test matrix" so the
-    # lanes report "Test matrix (ubuntu-latest, 1)" / "Test matrix (macos-latest, 2)"
+    # lanes report "Test matrix (ubuntu-latest, 1)" / "Test matrix
+    # (macos-latest, 2)"
     # — NOT a bare "Test". The bare "Test" required context is produced by the
     # `test-gate` aggregate job below (root-cause #3). The job ID stays `test`.
     name: Test matrix
@@ -237,7 +257,7 @@ jobs:
     #     degrades gracefully, fine for a small downstream suite). N=2 keeps the
     #     per-shard setup overhead modest on small suites.
     #     `--splits`/`--group` come from the pytest-split plugin, which the dev
-    #     extra MUST declare (RC-9) — pyproject.toml's `dev` list and this matrix
+    # extra MUST declare (RC-9) — pyproject.toml's `dev` list and this matrix
     #     are both driven by generate_plugin_repo.TEST_SHARD_COUNT /
     #     PYTEST_SPLIT_REQUIREMENT so they cannot desync.
     # fail-fast: false so every (os, shard) leg reports its own failure.
@@ -254,7 +274,8 @@ jobs:
     steps:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
         with:
-          # zizmor artipacked: don't persist the token in .git/config (issue #151).
+          # zizmor artipacked: don't persist the token in .git/config (issue
+          # #151).
           persist-credentials: false
 
       - name: Install uv
@@ -274,7 +295,8 @@ jobs:
           # top-level-only, so a tests/unit/ layout silently skipped the whole
           # test job. An unmatched glob is also passed through literally, which
           # makes `ls` a lying probe in its own right.
-          if [ -d "tests" ] && [ -n "$(find tests -name 'test_*.py' -type f -print -quit)" ]; then
+          if [ -d "tests" ] && \
+             [ -n "$(find tests -name 'test_*.py' -type f -print -quit)" ]; then
             set +e
             uv run pytest tests/ --splits 2 --group ${{ matrix.group }} -v
             code=$?
@@ -317,5 +339,6 @@ jobs:
             echo "All test-matrix lanes passed."
             exit 0
           fi
-          echo "::error::Test matrix did not pass (result: ${{ needs.test.result }})"
+          echo "::error::Test matrix did not pass \
+            (result: ${{ needs.test.result }})"
           exit 1

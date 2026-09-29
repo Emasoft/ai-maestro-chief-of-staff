@@ -39,7 +39,8 @@ FILTER_REGEX_EXCLUDE: '(tests_dev/|docs_dev/|scripts_dev/|samples_dev/|examples_
 PYTHON_RUFF_ARGUMENTS: "--select=E,F,W,I --ignore=E501"
 PYTHON_MYPY_ARGUMENTS: "--ignore-missing-imports"
 
-# Copy-paste detection — allow up to 5% duplication (0% is too strict for plugins)
+# Copy-paste detection — allow up to 5% duplication
+# (0% is too strict for plugins)
 COPYPASTE_JSCPD_ARGUMENTS: "--threshold 5"
 
 # Checkov — skip workflow-level permission checks (we set permissions per-job)
