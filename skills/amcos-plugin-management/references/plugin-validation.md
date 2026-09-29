@@ -200,10 +200,8 @@ Error: Invalid matcher regex: [unclosed
 Error: Script not executable: scripts/hook.py
 ```
 
-**Fix:**
-```bash
-chmod +x scripts/hook.py
-```
+**Fix:** make the script executable in your shell:
+`chmod +x scripts/hook.py`
 
 ---
 

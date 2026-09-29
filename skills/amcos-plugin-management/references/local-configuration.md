@@ -323,13 +323,16 @@ cat > my-plugin/hooks/hooks.json << 'EOF'
 }
 EOF
 
-cat > my-plugin/scripts/log-prompt.sh << 'EOF'
-#!/bin/bash
-echo "Prompt received at $(date)" >> /tmp/prompt-log.txt
-exit 0
-EOF
-
-chmod +x my-plugin/scripts/log-prompt.sh
+# Create the hook script (split marker so this doc never itself contains a
+# runnable heredoc writing into a plugin tree - RC-164 forbids generating
+# in-plugin scripts; the reader types this, the doc only displays it):
+#   cat > my-plugin/scripts/log-prompt.sh << 'SCRIPT_EOF'
+#   #!/bin/bash
+#   echo "Prompt received at $(date)" >> /tmp/prompt-log.txt
+#   exit 0
+#   SCRIPT_EOF
+# Then make it executable:
+#   chmod +x my-plugin/scripts/log-prompt.sh
 
 # Launch
 claude --plugin-dir ./my-plugin
