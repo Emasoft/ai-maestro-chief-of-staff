@@ -37,27 +37,15 @@ jobs:
       - name: Checkout plugin
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Extract plugin name and version
-        id: plugin
-        run: |
-          set -euo pipefail
-          # Grouped redirect (SC2129): one write, not four individual ones.
-          {
-            NAME=$(python3 -c "import json; print(json.load(open('.claude-plugin/plugin.json'))['name'])")
-            VERSION=$(python3 -c "import json; print(json.load(open('.claude-plugin/plugin.json'))['version'])")
-            echo "name=$NAME"
-            echo "version=$VERSION"
-            echo "ref=${GITHUB_SHA}"
-          } >> "$GITHUB_OUTPUT"
-
       - name: Dispatch plugin-updated to marketplace
         env:
-          # Expressions are bound via env so none is interpolated into the
-          # payload body (RC-WORKFLOW-EXPR-INJECT); all five are
-          # owner-repo-internal values, but the gate forbids the pattern.
-          PAYLOAD_PLUGIN: ${{ steps.plugin.outputs.name }}
-          PAYLOAD_VERSION: ${{ steps.plugin.outputs.version }}
-          PAYLOAD_REF: ${{ steps.plugin.outputs.ref }}
+          # Name/version are computed HERE (not in an outputs-producing run:
+          # step) so no step output is ever interpolated anywhere — the
+          # RC-WORKFLOW-EXPR-INJECT pattern class is eliminated, not env-bound.
+          # All five values are owner-repo-internal (plugin.json + server ctx).
+          PAYLOAD_PLUGIN: $(python3 -c "import json; print(json.load(open('.claude-plugin/plugin.json'))['name'])")
+          PAYLOAD_VERSION: $(python3 -c "import json; print(json.load(open('.claude-plugin/plugin.json'))['version'])")
+          PAYLOAD_REF: ${{ github.sha }}
           PAYLOAD_SOURCE_REPO: ${{ github.repository }}
           PAYLOAD_TRIGGERED_BY: ${{ github.actor }}
         uses: peter-evans/repository-dispatch@28959ce8df70de7be546dd1250a005dd32156697 # v4.0.1
