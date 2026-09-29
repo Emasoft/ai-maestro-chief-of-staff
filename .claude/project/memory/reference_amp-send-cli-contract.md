@@ -2,12 +2,12 @@
 name: reference_amp-send-cli-contract
 description: "amp-send / aimaestro-agent CLI call failed silently / 'Invalid type' / send returned exit 1 / which --type values are valid / cross-agent message retrieval returns []"
 ocd: 2026-06-14
-lmd: 2026-06-14
+lmd: 2026-09-29
 metadata:
   node_type: memory
   type: reference
   tier: component
-publish-globally: false
+publish-globally: true
 ---
 The `amp-send` executable (`~/.local/bin/amp-send` → symlink to `amp-send.sh`)
 is the runtime contract this plugin's Python scripts call. It is **send-only**
