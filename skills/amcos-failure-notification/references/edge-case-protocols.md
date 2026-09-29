@@ -71,7 +71,7 @@ When AI Maestro is unavailable:
    # Queue for each role
    for role in architect orchestrator integrator; do
      if [ -n "$MESSAGE_FOR_${role^^}" ]; then
-       cat > ".claude/queue/outbox/${role}-$(date +%s).json" <<EOF
+       cat > ".claude/queue/outbox/${role}-<EPOCH>.json" <<EOF  # expand <EPOCH>: $(date +%s)
    {
      "to": "${role}",
      "subject": "${SUBJECT}",
@@ -118,7 +118,7 @@ When AI Maestro is down, use these methods:
 **Handoff File Fallback**:
 ```bash
 mkdir -p .claude/handoffs
-cat > ".claude/handoffs/to-${ROLE}-$(date +%s).md" <<EOF
+cat > ".claude/handoffs/to-${ROLE}-<EPOCH>.md" <<EOF  # expand <EPOCH>: $(date +%s)
 # Handoff: User Request
 
 **From**: Chief of Staff
@@ -178,7 +178,7 @@ EOF
 3. **Queue GitHub operations**:
    ```bash
    mkdir -p .claude/queue/github
-   cat > ".claude/queue/github/op-$(date +%s).json" <<EOF
+   cat > ".claude/queue/github/op-<EPOCH>.json" <<EOF  # expand <EPOCH>: $(date +%s)
    {
      "operation": "issue_comment|pr_review|label_update",
      "target": "issue_number or pr_number",

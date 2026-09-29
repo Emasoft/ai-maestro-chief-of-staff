@@ -173,7 +173,7 @@
 **Before update:**
 - [ ] Verify team registry accessible via CLI: `aimaestro-teams.sh list >/dev/null 2>&1 && echo reachable || echo unreachable`
 - [ ] Verify agent exists (if adding agent)
-- [ ] Record current registry state: `aimaestro-teams.sh list | jq . > docs_dev/team-registry-snapshot-$(date +%Y%m%d%H%M%S).json`
+- [ ] Record current registry state: `aimaestro-teams.sh list | jq . > docs_dev/team-registry-snapshot-<TIMESTAMP>.json` (expand `<TIMESTAMP>` yourself, e.g. `date +%Y%m%d%H%M%S`)
 
 **Execute update:**
 - [ ] Run appropriate command:
