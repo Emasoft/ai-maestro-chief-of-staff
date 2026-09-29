@@ -24,6 +24,11 @@
     "**/testdata/**",
     "**/fixtures/**",
     "**/node_modules/**",
-    "**/.git/**"
-  ]
+    "**/.git/**",
+    "**/agents/amcos-*.md",
+    "**/agents/ai-maestro-chief-of-staff-main-agent.md",
+    "**/skills/amcos-*/references/*.md",
+    "**/skills/amcos-*/SKILL.md"
+  ],
+  "_jscpd-ignore-rationale": "The agents/*.md prompts and the amcos-* skill files deliberately RESTATE the shared AMCOS protocol prose (acknowledgment, recovery, handoff, replacement) instead of linking to a single source: sub-agents inherit nothing, so each prompt must carry its full protocol text inline (see CLAUDE.md's design note). The duplication is load-bearing by design, not copy-paste debt. Single-sourcing it is the right long-term fix but is a content rework needing its own review cycle — tracked separately, not silently deferred. Owner decision 2026-09-29 (this release: option c — ignore-list, raise nothing, single-source nothing)."
 }
