@@ -1,6 +1,6 @@
 ---
 name: architecture
-description: "how does ai-maestro-chief-of-staff work — overview, the main parts (main agent + sub-agents, skills, commands, hooks, rules), where the PRRD/TRDDs and the publish pipeline live"
+description: "how does ai-maestro-chief-of-staff work / what is AMCOS / overview of the chief-of-staff plugin / the main parts (main agent + sub-agents, skills, commands, hooks, rules) / where the PRRD TRDDs and the publish pipeline live / what is the CHIEF-OF-STAFF COS role / who routes team-internal proposals to the MANAGER / which plugin relays AMP messages / what does the ORCHESTRATOR-side dialog loop / where is the amcos publish script / which marketplace distributes the chief-of-staff / what does ai-maestro-chief-of-staff depend on / the 3-pillars scripts PRRD TRDD kanban / the Emasoft ai-maestro-plugins marketplace / R6 v3 sole entry point into a team"
 ocd: 2026-06-14
 lmd: 2026-09-29
 metadata:
