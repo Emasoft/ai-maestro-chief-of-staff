@@ -70,7 +70,9 @@ and `approval-tiers-and-zones.md` are the shared source of truth.
    approval-request and AMP-send it — never N separate pings. Batching
    IS the load-absorption the COS exists for.
 5. Relay the MANAGER's verdict back to the requester via AMP and record
-   it in the relevant TRDD's `## Approval log`.
+   it in the relevant TRDD's `## Approval log` — via `ama-trdd-write`
+   (the tier-gated write path; this skill grants no Edit tool and
+   trddgrep's write verbs are not granted either).
 6. Stay presence-independent: classify the same way whether or not the
    user is present. Presence is a MANAGER-tier concern applied AFTER you
    escalate; the COS never reads presence itself.
@@ -81,8 +83,8 @@ and `approval-tiers-and-zones.md` are the shared source of truth.
 - ONE consolidated MANAGER approval-request per related batch
   (COS-ESCALATE).
 - MANAGER verdicts relayed back to the originating team agent.
-- `## Approval log` entries appended to the affected TRDD recording each
-  escalation and its verdict.
+- `## Approval log` entries appended to the affected TRDD (via
+  `ama-trdd-write`) recording each escalation and its verdict.
 
 ## Error Handling
 
@@ -92,7 +94,9 @@ and `approval-tiers-and-zones.md` are the shared source of truth.
   consolidated MANAGER approval-request.
 - Never mutate a TRDD `column:`, `assignee:`, or body yourself — route
   the change to the column owner (ORCHESTRATOR delegates; the owner
-  mutates). The COS only writes the `## Approval log`.
+  mutates). The COS only writes the `## Approval log`, and only via
+  `ama-trdd-write` — never a direct file edit, never a trddgrep write
+  verb.
 
 ## Examples
 
