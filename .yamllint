@@ -1,9 +1,11 @@
 ---
 # NOT read by the CPV gate — it passes `-d relaxed`, which overrides config files.
-# Post-wrap the gate reports ZERO yamllint warnings; its 50 WARNINGs are other
-# classes (command-file 'name' frontmatter, RC-PIPELINE-DRIFT-001, tool-grant
-# prose mentions, script exec bits) — known-accepted, non-blocking. Other lint
-# paths (e.g. Mega-Linter) may read this file for real.
+# At this gate configuration its yamllint dimension reports zero findings.
+# WARNING-class items (non-blocking, observed in the v2.36.2 gate run — a
+# snapshot, not a constant; re-derive from the latest publish log before
+# relying): command-file 'name' frontmatter, RC-PIPELINE-DRIFT-001 (pending
+# the canon-stages follow-up), tool-grant prose mentions, script exec bits.
+# Other lint paths (e.g. Mega-Linter) may read this file for real.
 extends: default
 rules:
   line-length:
