@@ -57,3 +57,8 @@ SPELL_CSPELL_FILTER_REGEX_EXCLUDE: '(uv\.lock|\.json)'
 # Mega-Linter v8+ JSON Schema validation — the v8+ schema uses one
 # boolean key per reporter. Keep the boolean form below.
 GITHUB_COMMENT_REPORTER: false
+
+# yamllint — the workflows use long `uses:` pins (SHA + version comment) and
+# multi-line run: bodies; 80 columns is unsatisfiable there without mangling
+# pins. 160 keeps real line-length bugs visible while allowing pin lines.
+YAML_YAMLLINT_ARGUMENTS: "-- -d '{extends: default, rules: {line-length: {max: 160}}}'"
