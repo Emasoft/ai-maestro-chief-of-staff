@@ -39,40 +39,46 @@ jobs:
 
       - name: Dispatch plugin-updated to marketplace
         env:
-          # Name/version are computed HERE (not in an outputs-producing run:
-          # step) so no step output is ever interpolated anywhere — the
-          # RC-WORKFLOW-EXPR-INJECT pattern class is eliminated, not env-bound.
-          # All five values are owner-repo-internal (plugin.json + server ctx).
-          PAYLOAD_PLUGIN: $(python3 -c "import json; print(json.load(open('.claude-plugin/plugin.json'))['name'])")
-          PAYLOAD_VERSION: $(python3 -c "import json; print(json.load(open('.claude-plugin/plugin.json'))['version'])")
-          PAYLOAD_REF: ${{ github.sha }}
-          PAYLOAD_SOURCE_REPO: ${{ github.repository }}
-          PAYLOAD_TRIGGERED_BY: ${{ github.actor }}
-        uses: peter-evans/repository-dispatch@28959ce8df70de7be546dd1250a005dd32156697 # v4.0.1
-        with:
-          token: ${{ secrets.MARKETPLACE_PAT }}
-          repository: ${{ env.MARKETPLACE_OWNER }}/${{ env.MARKETPLACE_REPO }}
-          event-type: plugin-updated
-          client-payload: |
-            {
-              "plugin": "${PAYLOAD_PLUGIN}",
-              "version": "${PAYLOAD_VERSION}",
-              "ref": "${PAYLOAD_REF}",
-              "source_repo": "${PAYLOAD_SOURCE_REPO}",
-              "triggered_by": "${PAYLOAD_TRIGGERED_BY}"
-            }
+          GH_TOKEN: ${{ secrets.MARKETPLACE_PAT }}
+        # A run: step, NOT a uses: action: env: values in Actions are literal
+        # strings — command substitution happens only inside run: shell code,
+        # and the repository-dispatch action does not expand ${VAR} inside
+        # client-payload (v2.36.0 shipped a payload of literal placeholders
+        # because of exactly that). Shell expansion here is real. The ${{ }}
+        # in env: below are the only expression interpolations, and they bind
+        # owner-repo-internal context (github.sha/repository/actor), not
+        # untrusted input.
+        run: |
+          set -euo pipefail
+          PLUGIN=$(python3 -c "import json; print(json.load(open('.claude-plugin/plugin.json'))['name'])")
+          VERSION=$(python3 -c "import json; print(json.load(open('.claude-plugin/plugin.json'))['version'])")
+          PAYLOAD=$(python3 -c "
+          import json
+          print(json.dumps({
+            'event_type': 'plugin-updated',
+            'client_payload': {
+              'plugin': '$PLUGIN',
+              'version': '$VERSION',
+              'ref': '${{ github.sha }}',
+              'source_repo': '${{ github.repository }}',
+              'triggered_by': '${{ github.actor }}',
+            },
+          }))
+          ")
+          gh api "repos/${{ env.MARKETPLACE_OWNER }}/${{ env.MARKETPLACE_REPO }}/dispatches" \
+            -X POST \
+            --input - <<< "$PAYLOAD" >/dev/null
+          echo "Dispatched plugin-updated: $PLUGIN $VERSION (${{ github.sha }})" 
 
       - name: Job summary
-        env:
-          SUMMARY_PLUGIN: $(python3 -c "import json; print(json.load(open('.claude-plugin/plugin.json'))['name'])")
-          SUMMARY_VERSION: $(python3 -c "import json; print(json.load(open('.claude-plugin/plugin.json'))['version'])")
-          SUMMARY_REF: ${{ github.sha }}
         run: |
+          PLUGIN=$(python3 -c "import json; print(json.load(open('.claude-plugin/plugin.json'))['name'])")
+          VERSION=$(python3 -c "import json; print(json.load(open('.claude-plugin/plugin.json'))['version'])")
           {
             echo "## Marketplace Notification"
             echo ""
-            echo "- Plugin: $SUMMARY_PLUGIN"
-            echo "- Version: $SUMMARY_VERSION"
-            echo "- Ref: $SUMMARY_REF"
+            echo "- Plugin: $PLUGIN"
+            echo "- Version: $VERSION"
+            echo "- Ref: ${{ github.sha }}"
             echo "- Target: ${{ env.MARKETPLACE_OWNER }}/${{ env.MARKETPLACE_REPO }}"
           } >> "$GITHUB_STEP_SUMMARY"
