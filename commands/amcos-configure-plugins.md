@@ -105,7 +105,7 @@ enable/disable — a plugin is either installed at a scope or removed.
 ║ ai-maestro-architect-agent      │ 2.0.0   │ project │ enabled     ║
 ║ ai-maestro-messaging-hook    │ 1.0.0   │ user    │ enabled     ║
 ╠════════════════════════════════════════════════════════════════╣
-║ NOTE: Agent must restart Claude Code to apply plugin changes   ║
+║ NOTE: CLI plugin changes need a session restart (see Notes)    ║
 ╚════════════════════════════════════════════════════════════════╝
 ```
 
@@ -126,7 +126,7 @@ enable/disable — a plugin is either installed at a scope or removed.
 
 ## Notes
 
-- **RESTART REQUIRED**: Plugin changes require Claude Code restart to take effect
+- **RESTART REQUIRED (CLI path)**: plugin changes made through a terminal CLI command do not apply to the already-running session — restart that session to pick them up. The interactive `/plugin` dialog is different: its changes apply when the menu closes (Claude Code 2.1.268+), no restart needed
 - This command sends a notification to the target agent about plugin changes
 - The `--scope project` setting affects the `.claude/settings.json` which is version-controlled
 
