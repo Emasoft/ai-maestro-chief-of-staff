@@ -1,7 +1,7 @@
 ---
 name: amcos-prrd-trdd-kanban
 description: "CHIEF-OF-STAFF's role in the PRRD / TRDD / Kanban workflow. COS does NOT own kanban columns directly — it ROUTES messages and proposals between the team layer (ORCH/ARCH/INT/MEMBER) and the governance layer (MANAGER). Use when COS forwards a PRRD proposal, relays approval decisions, broadcasts TRDD status updates, or aggregates team status for AMAMA."
-allowed-tools: "Bash(amp-send:*), Bash(amp-inbox:*), Bash(trddgrep:*), Read, Edit, Grep, Glob"
+allowed-tools: "Bash(amp-send:*), Bash(amp-inbox:*), Bash(memgrep:*), Bash(trddgrep), Bash(trddgrep next:*), Bash(trddgrep show:*), Bash(trddgrep why:*), Bash(trddgrep unblocks:*), Bash(trddgrep roots:*), Bash(trddgrep env), Bash(trddgrep lint:*), Read, Edit, Grep, Glob"
 metadata:
   author: "Emasoft"
   version: "1.2.0"
@@ -32,7 +32,7 @@ and `approval-tiers-and-zones.md` are the shared source of truth.
   approve/refuse/archive — COS is **relay-only**, the MANAGER decides),
   `ama-trdd-transition` (the tier-table + delegation references hub),
   `ama-trdd-write` / `-find` / `-update`, and `ama-kanban-render`.
-- For READS, prefer the `trddgrep` CLI (on PATH for every agent): board overview
+- For READS, prefer the `trddgrep` CLI (on PATH wherever the janitor plugin is installed; otherwise stay on the `ama-*` skills): board overview
   (`trddgrep`), workable cards (`trddgrep next`), one card + its STATE block
   (`trddgrep show <id8>`), search (`trddgrep <pattern>`), blocker chain
   (`trddgrep why <id8>`). Reads carry no approval semantics — but trddgrep's

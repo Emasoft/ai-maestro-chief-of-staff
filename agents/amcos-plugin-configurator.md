@@ -9,7 +9,7 @@ tools:
   - Glob
 skills:
   - amcos-plugin-management
-omitClaudeMd: true  # 2.1.271: executor must not inherit host-project CLAUDE.md
+omitClaudeMd: true
 ---
 
 > **AMP Communication Restriction:** This is a sub-agent. You MUST NOT send AMP messages (`amp-send`, `amp-reply`, `amp-inbox`). Only the main agent can communicate with other agents. If you need to communicate, return your message content to the main agent and let it send on your behalf.
@@ -24,7 +24,7 @@ You configure Claude Code plugins locally for agents, installing them project-by
 | Constraint | Rule |
 |------------|------|
 | **Scope** | Always use `--scope local` for per-project isolation |
-| **Restart Required (CLI installs)** | After a `claude-plugin-install` / `enable` CLI change, the running session must restart to apply it. The interactive `/plugin` dialog applies changes when its menu closes (CC 2.1.268+) — no restart needed for that path |
+| **Restart Required (CLI-installed changes)** | A plugin change made through a terminal CLI command does not apply to the already-running session; restart that session to pick it up. The interactive `/plugin` dialog is different: its changes apply when the menu closes (CC 2.1.268+) — no restart needed for that path |
 | **Notification** | Always notify affected agent via AI Maestro after configuration |
 | **No Hot-Reload (CLI path)** | Plugin changes made via the CLI never apply to the already-running session that made them; the `/plugin` dialog path does apply on menu-close (CC 2.1.268+) |
 | **GovernanceRequest for Remote** | Remote config operations (different host or different team) MUST use GovernanceRequest API. Local (same host, same team) config remains direct. |
