@@ -1,7 +1,7 @@
 ---
 name: amcos-prrd-trdd-kanban
 description: "CHIEF-OF-STAFF's role in the PRRD / TRDD / Kanban workflow. COS does NOT own kanban columns directly — it ROUTES messages and proposals between the team layer (ORCH/ARCH/INT/MEMBER) and the governance layer (MANAGER). Use when COS forwards a PRRD proposal, relays approval decisions, broadcasts TRDD status updates, or aggregates team status for AMAMA."
-allowed-tools: "Bash(amp-send:*), Bash(amp-inbox:*), Bash(memgrep:*), Bash(trddgrep), Bash(trddgrep next:*), Bash(trddgrep show:*), Bash(trddgrep why:*), Bash(trddgrep unblocks:*), Bash(trddgrep roots:*), Bash(trddgrep env), Bash(trddgrep lint:*), Read, Edit, Grep, Glob"
+allowed-tools: "Bash(amp-send:*), Bash(amp-inbox:*), Bash(memgrep recall:*), Bash(memgrep find:*), Bash(memgrep overview:*), Bash(trddgrep), Bash(trddgrep next:*), Bash(trddgrep show:*), Bash(trddgrep why:*), Bash(trddgrep unblocks:*), Bash(trddgrep roots:*), Bash(trddgrep env), Bash(trddgrep lint:*), Bash(trddgrep find:*), Read, Grep, Glob"
 metadata:
   author: "Emasoft"
   version: "1.2.0"
@@ -34,10 +34,12 @@ and `approval-tiers-and-zones.md` are the shared source of truth.
   `ama-trdd-write` / `-find` / `-update`, and `ama-kanban-render`.
 - For READS, prefer the `trddgrep` CLI (on PATH wherever the janitor plugin is installed; otherwise stay on the `ama-*` skills): board overview
   (`trddgrep`), workable cards (`trddgrep next`), one card + its STATE block
-  (`trddgrep show <id8>`), search (`trddgrep <pattern>`), blocker chain
+  (`trddgrep show <id8>`), search (`trddgrep find <pattern>`), blocker chain
   (`trddgrep why <id8>`). Reads carry no approval semantics — but trddgrep's
-  WRITE verbs are NOT role-aware: this skill never uses them for team cards;
-  transitions stay in `ama-trdd-transition` (see Error Handling).
+  WRITE verbs (new/set/append/check-box/move) are NOT role-aware and are NOT
+  granted here: transitions stay in `ama-trdd-transition` (see Error
+  Handling), and card files are never edited directly (no Edit tool on this
+  skill — the governance rule forbids it).
 - A PRRD (`design/requirements/PRRD.md`) and per-task TRDDs under `design/tasks/`
   (proposals await approval under `design/proposals/`). Read the PRRD via
   `prrdgrep` when consulting rule text (same repo, tool-gated like trddgrep).
