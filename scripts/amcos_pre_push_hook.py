@@ -131,6 +131,9 @@ def validate_hooks_config(plugin_dir: Path) -> list[tuple[str, str]]:
         "SessionEnd",
         "PreCompact",
         "Setup",
+        # Added with Claude Code 2.1.251: model-switch hooks.
+        "PreModelSwitch",
+        "PostModelSwitch",
     ]
 
     for event_name, event_hooks in hooks.items():

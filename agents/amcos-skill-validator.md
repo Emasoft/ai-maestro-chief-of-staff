@@ -7,6 +7,7 @@ tools:
   - Read
 skills:
   - amcos-skill-management
+omitClaudeMd: true  # 2.1.271: executor must not inherit host-project CLAUDE.md
 ---
 
 > **AMP Communication Restriction:** This is a sub-agent. You MUST NOT send AMP messages (`amp-send`, `amp-reply`, `amp-inbox`). Only the main agent can communicate with other agents. If you need to communicate, return your message content to the main agent and let it send on your behalf.

@@ -1,7 +1,7 @@
 ---
 name: amcos-prrd-trdd-kanban
 description: "CHIEF-OF-STAFF's role in the PRRD / TRDD / Kanban workflow. COS does NOT own kanban columns directly — it ROUTES messages and proposals between the team layer (ORCH/ARCH/INT/MEMBER) and the governance layer (MANAGER). Use when COS forwards a PRRD proposal, relays approval decisions, broadcasts TRDD status updates, or aggregates team status for AMAMA."
-allowed-tools: "Bash(amp-send:*), Bash(amp-inbox:*), Read, Edit, Grep, Glob"
+allowed-tools: "Bash(amp-send:*), Bash(amp-inbox:*), Bash(trddgrep:*), Read, Edit, Grep, Glob"
 metadata:
   author: "Emasoft"
   version: "1.2.0"
@@ -32,8 +32,15 @@ and `approval-tiers-and-zones.md` are the shared source of truth.
   approve/refuse/archive — COS is **relay-only**, the MANAGER decides),
   `ama-trdd-transition` (the tier-table + delegation references hub),
   `ama-trdd-write` / `-find` / `-update`, and `ama-kanban-render`.
+- For READS, prefer the `trddgrep` CLI (on PATH for every agent): board overview
+  (`trddgrep`), workable cards (`trddgrep next`), one card + its STATE block
+  (`trddgrep show <id8>`), search (`trddgrep <pattern>`), blocker chain
+  (`trddgrep why <id8>`). Reads carry no approval semantics — but trddgrep's
+  WRITE verbs are NOT role-aware: this skill never uses them for team cards;
+  transitions stay in `ama-trdd-transition` (see Error Handling).
 - A PRRD (`design/requirements/PRRD.md`) and per-task TRDDs under `design/tasks/`
-  (proposals await approval under `design/proposals/`).
+  (proposals await approval under `design/proposals/`). Read the PRRD via
+  `prrdgrep` when consulting rule text (same repo, tool-gated like trddgrep).
 - AMP (`amp-send`, `amp-inbox`) for inter-agent messaging.
 - A closed team per R6 v3: MANAGER ↔ COS ↔ members is the only path; the
   COS is the sole entry/exit point.
@@ -42,7 +49,10 @@ and `approval-tiers-and-zones.md` are the shared source of truth.
 
 1. Receive a team-agent request via AMP (`amp-inbox`). A member, ORCH,
    ARCH, or INT writes ONLY to you.
-2. Classify it into one tier:
+2. Before classifying, RECALL (per CLAUDE.md's COS recall moments):
+   `memgrep recall "approval tier classification <topic>"` across the memory
+   scopes — an equivalent proposal may already be tiered/approved/refused.
+   Then classify it into one tier:
    - **COS-AUTONOMOUS** — decide within the team, nothing goes upstream.
      Covers intra-team assignment/sequencing/relay, answering scope
      questions already settled by the TRDD/PRRD, approving anything

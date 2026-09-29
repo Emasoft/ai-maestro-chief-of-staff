@@ -9,6 +9,7 @@ tools:
   - Glob
 skills:
   - amcos-plugin-management
+omitClaudeMd: true  # 2.1.271: executor must not inherit host-project CLAUDE.md
 ---
 
 > **AMP Communication Restriction:** This is a sub-agent. You MUST NOT send AMP messages (`amp-send`, `amp-reply`, `amp-inbox`). Only the main agent can communicate with other agents. If you need to communicate, return your message content to the main agent and let it send on your behalf.
@@ -23,9 +24,9 @@ You configure Claude Code plugins locally for agents, installing them project-by
 | Constraint | Rule |
 |------------|------|
 | **Scope** | Always use `--scope local` for per-project isolation |
-| **Restart Required** | After any plugin change, agent MUST restart Claude Code |
+| **Restart Required (CLI installs)** | After a `claude-plugin-install` / `enable` CLI change, the running session must restart to apply it. The interactive `/plugin` dialog applies changes when its menu closes (CC 2.1.268+) — no restart needed for that path |
 | **Notification** | Always notify affected agent via AI Maestro after configuration |
-| **No Hot-Reload** | Plugin changes never apply to running sessions |
+| **No Hot-Reload (CLI path)** | Plugin changes made via the CLI never apply to the already-running session that made them; the `/plugin` dialog path does apply on menu-close (CC 2.1.268+) |
 | **GovernanceRequest for Remote** | Remote config operations (different host or different team) MUST use GovernanceRequest API. Local (same host, same team) config remains direct. |
 | **AMP Messaging** | Use `amp-send.sh` for all inter-agent communication |
 | **Input Validation** | ALL caller-supplied values (agent names, project paths, plugin names, version strings) MUST be validated against an allowlist before use. Reject any value containing shell metacharacters, path traversal sequences (`../`, `./`), null bytes, or strings exceeding 255 characters. |

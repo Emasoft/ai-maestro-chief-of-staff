@@ -49,3 +49,11 @@ CHIEF-OF-STAFF recalls and writes at these role-specific moments:
 **Scope routing:** machine-private (paths, hostnames, secrets) → LOCAL
 (`~/.claude/projects/<slug>/memory/`); project-shared, no secrets → PROJECT
 (`.claude/project/memory/`); cross-project → USER; **UNSURE → LOCAL**.
+
+## This repo's own TRDD board
+
+This repo's own work is tracked as a TRDD corpus under `design/` — it IS the
+kanban board. Use `trddgrep` from the repo root (board / `next` / `show <id8>` /
+`<pattern>`); `column:` frontmatter is the state. Rules:
+`design/requirements/PRRD.md` via `prrdgrep`. Normative governance specs are
+upstream (`Emasoft/ai-maestro@governance-rules`), not in this repo.

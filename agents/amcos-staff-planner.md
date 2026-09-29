@@ -74,7 +74,9 @@ the COS-specific moments + the fixed zsh-array recall form live in the plugin
 
 Your team runs on the AI-Maestro **3-pillars** governance and you operate inside it:
 - **PRRD** (rules, GOLDEN/SILVER) at `design/requirements/PRRD.md` — read via the
-  `ama-prrd-get` / `ama-prrd-find` skills. You never edit a rule; a SILVER change is
+  `ama-prrd-get` / `ama-prrd-find` skills, or the `trddgrep` CLI for board/card
+  reads (READS ONLY — its write verbs are not role-aware and stay off-limits to
+  you). You never edit a rule; a SILVER change is
   proposed via `ama-prrd-propose`, a GOLDEN change is USER-only.
 - **TRDD** (tasks) — one file per task under `design/tasks/`; `column:` is the state
   machine and the `## STATE` block is authoritative on resume. Column moves are

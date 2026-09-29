@@ -11,6 +11,7 @@ skills:
   - amcos-agent-termination
   - amcos-agent-hibernation
   - amcos-agent-coordination
+omitClaudeMd: true  # 2.1.271: executor must not inherit host-project CLAUDE.md
 ---
 
 > **AMP Communication Restriction:** This is a sub-agent. You MUST NOT send AMP messages (`amp-send`, `amp-reply`, `amp-inbox`). Only the main agent can communicate with other agents. If you need to communicate, return your message content to the main agent and let it send on your behalf.
@@ -113,7 +114,9 @@ the COS-specific moments + the fixed zsh-array recall form live in the plugin
 
 Your team runs on the AI-Maestro **3-pillars** governance and you operate inside it:
 - **PRRD** (rules, GOLDEN/SILVER) at `design/requirements/PRRD.md` — read via the
-  `ama-prrd-get` / `ama-prrd-find` skills. You never edit a rule; a SILVER change is
+  `ama-prrd-get` / `ama-prrd-find` skills, or the `trddgrep` CLI for board/card
+  reads (READS ONLY — its write verbs are not role-aware and stay off-limits to
+  you). You never edit a rule; a SILVER change is
   proposed via `ama-prrd-propose`, a GOLDEN change is USER-only.
 - **TRDD** (tasks) — one file per task under `design/tasks/`; `column:` is the state
   machine and the `## STATE` block is authoritative on resume. Column moves are

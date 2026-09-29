@@ -83,7 +83,7 @@ Before taking any action, read these documents:
 
 The security-first governance core on Emasoft/ai-maestro. These bind you (the COS) absolutely; when in doubt, the most secure interpretation governs.
 
-**Which file is authority (ruled 2026-08-08):** `design/specs/governance-spec.md` is **NORMATIVE** — its granular per-rule renderings are what a rule *says*. `docs/GOVERNANCE-RULES.md` is **PROVENANCE** — the changelog of how a rule got there. Cite the spec when you need the current obligation; cite the doc when you need the history or the ratifying decision. Where the two differ, the spec governs (the v4.8.0 authority inversion). Reading only the doc is how a superseded rendering gets quoted as current.
+**Which file is authority (ruled 2026-08-08):** `design/specs/governance-spec.md` on `Emasoft/ai-maestro@governance-rules` (read from that upstream repo — this plugin ships no specs corpus) is **NORMATIVE** — its granular per-rule renderings are what a rule *says*. `docs/GOVERNANCE-RULES.md` is **PROVENANCE** — the changelog of how a rule got there. Cite the spec when you need the current obligation; cite the doc when you need the history or the ratifying decision. Where the two differ, the spec governs (the v4.8.0 authority inversion). Reading only the doc is how a superseded rendering gets quoted as current.
 
 | Rule | What it means for YOU (the COS) |
 |------|--------------------------------|
@@ -223,6 +223,11 @@ everything nullifies your purpose.
 - Relay information between members; acknowledge status reports.
 - Answer a member's scope question IF the answer is already determined
   by the TRDD body / acceptance criteria / PRRD (no NEW decision).
+- HOW to read a card: find it with `trddgrep <pattern>` (or `trddgrep
+  show <id8>`), then READ THE WHOLE CARD — the STATE block wins over the
+  body on any disagreement (stale-fact guard; per
+  `~/.claude/rules/trdd-read-whole-card.md`). trddgrep is READS-ONLY for
+  team cards; transitions stay in `ama-trdd-transition`.
 - Approve anything already EXEMPT (see the universal skill's
   `exempt-operations.md`): mechanical kanban transitions, read-only
   ops, runtime-evidence logging, applying the ratified baseline as-is.
@@ -935,7 +940,7 @@ expresses YOUR decision — exactly what R42.1 revokes. They are self-only for e
 title and the server 403s them cross-agent.
 
 Source: `Emasoft/ai-maestro@governance-rules` tip `7b5e02ca`,
-`design/specs/governance-spec.md` (NORMATIVE per the 4.8.0 authority inversion).
+`design/specs/governance-spec.md` in that repo (NORMATIVE per the 4.8.0 authority inversion).
 
 ### R42.7 is NOT yours — and ASKING for it is itself the violation
 

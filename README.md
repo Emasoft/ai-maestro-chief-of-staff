@@ -185,6 +185,16 @@ claude --agent ai-maestro-chief-of-staff-main-agent
 claude --plugin-dir ./ai-maestro-chief-of-staff
 ```
 
+### This repo's own board (TRDD corpus)
+
+This repository runs its own work on the 3-pillars tooling: the kanban board IS
+the TRDD corpus under `design/` — run `trddgrep` from the repo root for the
+board, `trddgrep next` for workable cards, `trddgrep show <id8>` for one card
+(then read the whole file — the STATE block wins). Rules live in
+`design/requirements/PRRD.md`; read rule text via `prrdgrep`. There is no
+local `design/specs/` corpus; normative governance specs live upstream on
+`Emasoft/ai-maestro@governance-rules`.
+
 ## Cross-Plugin Coordination (AMP Messaging)
 
 All cross-plugin communication uses AMP (AI Maestro Protocol). AMCOS never calls other plugins directly.
@@ -208,7 +218,7 @@ Critical operations (spawn, terminate, replace) require a GovernanceRequest (sou
 
 ### Foundational security rules (R26-R40)
 
-AMCOS internalizes the AI Maestro security-governance core, R26-R40 — normatively `design/specs/governance-spec.md`, with `docs/GOVERNANCE-RULES.md` as provenance (the spec governs where they differ). The full per-rule table lives in the COS persona. Key invariants:
+AMCOS internalizes the AI Maestro security-governance core, R26-R40 — normatively `design/specs/governance-spec.md` on `Emasoft/ai-maestro@governance-rules` (read from that repo, not a local path — this repo ships no specs corpus), with `docs/GOVERNANCE-RULES.md` in the same repo as provenance (the spec governs where they differ). The full per-rule table lives in the COS persona. Key invariants:
 
 - **The MANAGER creates teams** (R29.1) — creating a team auto-spawns the COS + the **5-member base** (COS + ARCHITECT + ORCHESTRATOR + INTEGRATOR + MEMBER). The COS does not create/delete teams; it **completes & customizes** the team under a MANAGER mandate (R30), adding only extra MEMBER-titled agents.
 - **5-base is invariant; incomplete teams FREEZE** (R30/R31) — a team missing any base member is frozen (only the COS active, others hibernated) until the base is complete.
