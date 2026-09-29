@@ -68,7 +68,7 @@ jobs:
           gh api "repos/${{ env.MARKETPLACE_OWNER }}/${{ env.MARKETPLACE_REPO }}/dispatches" \
             -X POST \
             --input - <<< "$PAYLOAD" >/dev/null
-          echo "Dispatched plugin-updated: $PLUGIN $VERSION (${{ github.sha }})" 
+          echo "Dispatched plugin-updated: $PLUGIN $VERSION (${{ github.sha }})"
 
       - name: Job summary
         run: |
