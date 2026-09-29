@@ -63,12 +63,16 @@ jobs:
             }
 
       - name: Job summary
+        env:
+          SUMMARY_PLUGIN: $(python3 -c "import json; print(json.load(open('.claude-plugin/plugin.json'))['name'])")
+          SUMMARY_VERSION: $(python3 -c "import json; print(json.load(open('.claude-plugin/plugin.json'))['version'])")
+          SUMMARY_REF: ${{ github.sha }}
         run: |
           {
             echo "## Marketplace Notification"
             echo ""
-            echo "- Plugin: ${{ steps.plugin.outputs.name }}"
-            echo "- Version: ${{ steps.plugin.outputs.version }}"
-            echo "- Ref: ${{ steps.plugin.outputs.ref }}"
+            echo "- Plugin: $SUMMARY_PLUGIN"
+            echo "- Version: $SUMMARY_VERSION"
+            echo "- Ref: $SUMMARY_REF"
             echo "- Target: ${{ env.MARKETPLACE_OWNER }}/${{ env.MARKETPLACE_REPO }}"
           } >> "$GITHUB_STEP_SUMMARY"
