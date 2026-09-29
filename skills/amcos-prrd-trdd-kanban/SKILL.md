@@ -1,7 +1,7 @@
 ---
 name: amcos-prrd-trdd-kanban
 description: "CHIEF-OF-STAFF's role in the PRRD / TRDD / Kanban workflow. COS does NOT own kanban columns directly — it ROUTES messages and proposals between the team layer (ORCH/ARCH/INT/MEMBER) and the governance layer (MANAGER). Use when COS forwards a PRRD proposal, relays approval decisions, broadcasts TRDD status updates, or aggregates team status for AMAMA."
-allowed-tools: "Bash(amp-send:*), Bash(amp-inbox:*), Bash(memgrep recall:*), Bash(memgrep find:*), Bash(memgrep overview:*), Bash(trddgrep), Bash(trddgrep next:*), Bash(trddgrep show:*), Bash(trddgrep why:*), Bash(trddgrep unblocks:*), Bash(trddgrep roots:*), Bash(trddgrep env), Bash(trddgrep lint:*), Bash(trddgrep find:*), Read, Grep, Glob"
+allowed-tools: "Bash(amp-send:*), Bash(amp-inbox:*), Bash(memgrep recall:*), Bash(memgrep find:*), Bash(memgrep overview:*), Bash(trddgrep), Bash(trddgrep next:*), Bash(trddgrep show:*), Bash(trddgrep why:*), Bash(trddgrep unblocks:*), Bash(trddgrep roots:*), Bash(trddgrep env), Bash(trddgrep lint:*), Bash(trddgrep find:*), Skill(ai-maestro-plugin:ama-trdd-update), Read, Grep, Glob"
 metadata:
   author: "Emasoft"
   version: "1.2.0"
@@ -70,9 +70,13 @@ and `approval-tiers-and-zones.md` are the shared source of truth.
    approval-request and AMP-send it — never N separate pings. Batching
    IS the load-absorption the COS exists for.
 5. Relay the MANAGER's verdict back to the requester via AMP and record
-   it in the relevant TRDD's `## Approval log` — via `ama-trdd-write`
-   (the tier-gated write path; this skill grants no Edit tool and
-   trddgrep's write verbs are not granted either).
+   it in the relevant TRDD's `## Approval log` — via the
+   `ama-trdd-update` skill (log/runtime-evidence appends on a card the
+   COS owns are EXEMPT, no approval needed — verified against
+   ama-trdd-update's matrix; ama-trdd-write authors NEW cards, it does
+   not append to existing ones). This skill grants no Edit tool and no
+   trddgrep write verb — the only card-write route is the ama-trdd-update
+   skill invocation.
 6. Stay presence-independent: classify the same way whether or not the
    user is present. Presence is a MANAGER-tier concern applied AFTER you
    escalate; the COS never reads presence itself.
@@ -83,8 +87,8 @@ and `approval-tiers-and-zones.md` are the shared source of truth.
 - ONE consolidated MANAGER approval-request per related batch
   (COS-ESCALATE).
 - MANAGER verdicts relayed back to the originating team agent.
-- `## Approval log` entries appended to the affected TRDD (via
-  `ama-trdd-write`) recording each escalation and its verdict.
+- `## Approval log` entries appended to the affected TRDD (via the
+  `ama-trdd-update` skill) recording each escalation and its verdict.
 
 ## Error Handling
 
@@ -94,9 +98,9 @@ and `approval-tiers-and-zones.md` are the shared source of truth.
   consolidated MANAGER approval-request.
 - Never mutate a TRDD `column:`, `assignee:`, or body yourself — route
   the change to the column owner (ORCHESTRATOR delegates; the owner
-  mutates). The COS only writes the `## Approval log`, and only via
-  `ama-trdd-write` — never a direct file edit, never a trddgrep write
-  verb.
+  mutates). The COS only appends to the `## Approval log`, and only via
+  the `ama-trdd-update` skill — never a direct file edit with the Edit
+  tool, never a trddgrep write verb.
 
 ## Examples
 
