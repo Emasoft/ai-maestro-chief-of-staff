@@ -77,9 +77,12 @@ and `approval-tiers-and-zones.md` are the shared source of truth.
    to existing ones). The card's `current-owner:` owns its body: if you
    are not the owner, take the documented write-lock first — set
    `current-owner:` to your session, append the entry, then RESTORE the
-   original `current-owner:` (the lock is transient, for this one edit
-   only; leaving it set transfers ownership and inverts "the COS owns
-   no column") — or hand the log entry to the owner instead. Appends to
+   original `current-owner:`. All three steps ride the SAME
+   `ama-trdd-update` invocation — it is the only granted card-write
+   route, so there is no other instrument for the lock-set or restore.
+   (The lock is transient, for this one edit only; leaving it set
+   transfers ownership and inverts "the COS owns no column".) Or hand
+   the log entry to the owner instead. Appends to
    frontmatter log fields (implementation-commits, ci-runs, ...) are
    exempt, no approval. This skill grants no Edit tool and no trddgrep
    write verb — the only card-write route is the
