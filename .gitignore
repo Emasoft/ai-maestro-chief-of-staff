@@ -80,3 +80,7 @@ llm_externalizer_output/
 # Agent reports (private data — never commit; see agent-reports-location rule)
 /reports/
 /reports_dev/
+
+# Added by CPV standardize
+.coverage
+.pytest_cache/

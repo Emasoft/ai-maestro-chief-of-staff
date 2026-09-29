@@ -28,33 +28,48 @@ jobs:
     # burned runner minutes — cap it well above the ~1-3 min healthy runtime.
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
       - name: Set up Python
-        uses: actions/setup-python@v6
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
           python-version: '3.12'
 
       - name: Install uv
-        uses: astral-sh/setup-uv@fac544c07dec837d0ccb6301d7b5580bf5edae39 # v8.2.0
+        uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
 
       - name: CPV strict validation gate (post-hoc safety net)
+        env:
+          # Root-cause #4 (CPV pipeline-rules): the GitHub-anchored integrity
+          # fetch adds hang risk on fresh runners with no security gain here.
+          PLUGIN_SKIP_GITHUB_INTEGRITY: "1"
         run: |
           set +e
-          uvx --from git+https://github.com/Emasoft/claude-plugins-validation \
+          PYTHONUNBUFFERED=1 uvx --from git+https://github.com/Emasoft/claude-plugins-validation@v5.21.1 \
             --with pyyaml \
-            cpv-remote-validate plugin . --strict
-          EXIT_CODE=$?
+            cpv-remote-validate plugin . --strict \
+            2>&1 | tee "$RUNNER_TEMP/cpv-validation-report.txt"
+          exit_code=${PIPESTATUS[0]}
           set -e
           # Strict mode: ANY non-zero exit fails the gate. If the tag was
           # pushed by publish.py, this should always pass because publish.py
           # ran the same validator locally first. A failure here means
           # someone bypassed publish.py — investigate immediately.
-          if [ $EXIT_CODE -ne 0 ]; then
-            echo "::error::CPV strict validation failed for pushed tag $GITHUB_REF_NAME (exit $EXIT_CODE)"
+          if [ "$exit_code" -eq 0 ]; then
+            echo "CPV strict validation passed for $GITHUB_REF_NAME"
+            exit 0
+          fi
+          # CPV verdict exit codes are 1-4. Any 1-4 WITHOUT a SUMMARY line —
+          # and any other code — means the validator never produced a verdict
+          # (uvx/git-fetch failure), which must NOT be read as findings.
+          if [ "$exit_code" -ge 1 ] && [ "$exit_code" -le 4 ] \
+             && grep -q "SUMMARY: CRITICAL=" "$RUNNER_TEMP/cpv-validation-report.txt"; then
+            echo "::error::CPV strict validation failed for pushed tag $GITHUB_REF_NAME (exit $exit_code: CRITICAL/MAJOR/MINOR/NIT found)"
             echo "::error::This tag was likely pushed without going through scripts/publish.py"
             echo "::error::The GitHub release (if any) should be rolled back by the release owner"
-            exit $EXIT_CODE
+            exit "$exit_code"
           fi
+          echo "::error::CPV validator FAILED TO RUN (exit $exit_code) — infra/network/install failure, NOT a validation verdict. No findings were produced; do not read this as CRITICAL/MAJOR/MINOR/NIT. See the log above."
+          exit 1

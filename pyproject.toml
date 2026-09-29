@@ -15,3 +15,11 @@ ignore = ["E501"]
 [tool.mypy]
 ignore_missing_imports = true
 disable_error_code = ["import-untyped"]
+
+[project.optional-dependencies]
+dev = [
+    "pytest",
+    "ruff",
+    "mypy",
+    "pytest-split>=0.9",
+]

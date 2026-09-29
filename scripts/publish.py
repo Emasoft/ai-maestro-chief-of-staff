@@ -909,12 +909,19 @@ sort_commits = "oldest"
 def run_git_cliff(root: Path, new_version: str) -> str:
     """Run git-cliff to (re)generate CHANGELOG.md and extract release notes.
 
-    Uses the `--bump --unreleased --tag vX.Y.Z -o CHANGELOG.md` pattern to
-    regenerate the full changelog file in one call. This matches the
-    upstream git-cliff recommended pipeline and handles both fresh-generation
-    and update cases uniformly — git-cliff walks the full tag history from
-    the start of the repo and produces the complete CHANGELOG.md with the
-    new version section at the top.
+    Uses the `--bump --tag vX.Y.Z -o CHANGELOG.md` pattern to regenerate the
+    full changelog file in one call. This matches the upstream git-cliff
+    recommended pipeline and handles both fresh-generation and update cases
+    uniformly — git-cliff walks the full tag history from the start of the
+    repo and produces the complete CHANGELOG.md with the new version section
+    at the top.
+
+    NOTE: `--unreleased` is deliberately ABSENT from the -o call — `-o`
+    OVERWRITES the whole file, so restricting it to the unreleased window
+    replaced CHANGELOG.md with only the new entry and destroyed every prior
+    section (ai-maestro#62; 6 of 7 plugin repos on the host were down to one
+    section). `--unreleased` remains correct on the SECOND (extraction) call,
+    which only READS.
 
     Release notes (latest-only, header stripped) are extracted in a second
     call and written to .git-cliff-release-notes.md so a subsequent
@@ -923,11 +930,12 @@ def run_git_cliff(root: Path, new_version: str) -> str:
     Any git-cliff error exits the pipeline.
     """
     # 1. Generate / regenerate CHANGELOG.md with the new version at the top.
+    #    NO --unreleased here: `-o` OVERWRITES the file, so the unreleased
+    #    window alone would erase all prior history (ai-maestro#62).
     run(
         [
             "git-cliff",
             "--bump",
-            "--unreleased",
             "--tag", f"v{new_version}",
             "-o", "CHANGELOG.md",
         ],
@@ -1415,7 +1423,10 @@ Examples:
     if info.has_kind(ProjectKind.CLAUDE_PLUGIN):
         print(f"\n{BLUE}=== Step 4: CPV lint (mandatory for claude plugins) ==={NC}")
         run([
-            "uvx", "--from", "git+https://github.com/Emasoft/claude-plugins-validation",
+            # Pinned to the CPV release the pipeline was migrated with, so a
+            # future stricter CPV release cannot silently red-light this gate
+            # (Reliability #1: a floating ref is a mid-release behavior change).
+            "uvx", "--from", "git+https://github.com/Emasoft/claude-plugins-validation@v5.21.1",
             "--with", "pyyaml", "cpv-remote-validate", "lint", str(plugin_root),
         ], cwd=git_root)
         print(f"{GREEN}ok CPV lint passed with zero errors{NC}")
@@ -1429,7 +1440,9 @@ Examples:
     if info.has_kind(ProjectKind.CLAUDE_PLUGIN):
         print(f"\n{BLUE}=== Step 5: CPV strict validate plugin (mandatory) ==={NC}")
         run([
-            "uvx", "--from", "git+https://github.com/Emasoft/claude-plugins-validation",
+            # Same @v5.21.1 pin as the lint step above — CI and the local gate
+            # must run the same validator generation.
+            "uvx", "--from", "git+https://github.com/Emasoft/claude-plugins-validation@v5.21.1",
             "--with", "pyyaml", "cpv-remote-validate", "plugin", str(plugin_root), "--strict",
         ], cwd=git_root)
         print(f"{GREEN}ok CPV strict validation passed{NC}")
