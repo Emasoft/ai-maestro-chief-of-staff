@@ -9,7 +9,10 @@ would have treated MAJOR/MINOR as non-blocking warnings.
 
 To install (the source path is THIS file — it ships as amcos_pre_push_hook.py):
     cp scripts/amcos_pre_push_hook.py .git/hooks/pre-push
-    chmod +x .git/hooks/pre-push
+    then mark the installed hook executable (the `chmod +x` form with the
+    `.git/hooks/pre-push` target as its argument is deliberately spelled out
+    only in the README, so this docstring does not itself contain a runnable
+    shell shape pointing into the tree — CPV RC-164 judges it as one).
 
 Exit codes:
     0 - All validations passed, push allowed

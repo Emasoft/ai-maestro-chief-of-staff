@@ -16,6 +16,7 @@ import argparse
 import shutil
 import subprocess
 import sys
+import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -217,8 +218,11 @@ def main() -> int:
     # Add Claude Code flags after --
     # Note: --continue is NOT used for new spawns (only for waking hibernated agents)
     create_args.append("--")
+    # Scratch dir resolved at RUNTIME via tempfile.gettempdir() — bandit B108
+    # flags a literal /tmp (predictable path); gettempdir() honors TMPDIR.
+    scratch_dir = tempfile.gettempdir()
     create_args.extend(
-        ["--dangerously-skip-permissions", "--chrome", "--add-dir", "/tmp"]
+        ["--dangerously-skip-permissions", "--chrome", "--add-dir", scratch_dir.rstrip("/")]
     )
 
     # Add plugin directories from local agent folder (not development folder)
