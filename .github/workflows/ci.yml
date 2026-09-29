@@ -232,11 +232,11 @@ jobs:
               (exit $exit_code: CRITICAL/MAJOR/MINOR/NIT found)"
             exit "$exit_code"
           fi
-          echo "::error::CPV validator FAILED TO RUN (exit $exit_code) — "
-            "infra/network/install failure, NOT a validation verdict. "
-            "No findings were produced; do not read this as "
-            "CRITICAL/MAJOR/MINOR/NIT. See the log above (a cold "
-            "'uvx --from git+...' build can fail on a transient GitHub git-fetch)."
+          echo "::error::CPV validator FAILED TO RUN (exit $exit_code) — \
+            infra/network/install failure, NOT a validation verdict. \
+            No findings were produced; do not read this as \
+            CRITICAL/MAJOR/MINOR/NIT. See the log above (a cold \
+            'uvx --from git+...' build can fail on a transient GitHub git-fetch)."
           exit 1
 
   test:

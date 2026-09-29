@@ -1,4 +1,7 @@
 ---
+# NOT read by the CPV gate — it passes `-d relaxed`, which overrides config files.
+# Line-length findings on SHA-pinned `uses:` lines surface as WARNING (non-blocking);
+# known-accepted. Other lint paths (e.g. Mega-Linter) may read this file for real.
 extends: default
 rules:
   line-length:

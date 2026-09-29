@@ -48,6 +48,12 @@ jobs:
         # in env: below are the only expression interpolations, and they bind
         # owner-repo-internal context (github.sha/repository/actor), not
         # untrusted input.
+        # Scanner-coverage note: the ${{ github.sha/repository/actor }} inside
+        # the run: body are owner-repo-internal (sha hex, restricted charsets)
+        # — practically nil injection surface; and '$PLUGIN'/'$VERSION' come
+        # from this repo's own plugin.json (alphanumerics+hyphens) — a quote
+        # there would be a loud SyntaxError under set -euo pipefail, not a
+        # silent injection.
         run: |
           set -euo pipefail
           PLUGIN=$(python3 -c "import json; print(json.load(open('.claude-plugin/plugin.json'))['name'])")
