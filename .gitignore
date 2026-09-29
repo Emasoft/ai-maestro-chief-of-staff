@@ -84,3 +84,6 @@ llm_externalizer_output/
 # Added by CPV standardize
 .coverage
 .pytest_cache/
+
+# janitor per-session state (regenerated; see janitor-footprint rule)
+.janitor/
