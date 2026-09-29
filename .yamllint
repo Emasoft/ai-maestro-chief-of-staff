@@ -1,10 +1,11 @@
 ---
 # NOT read by the CPV gate — it passes `-d relaxed`, which overrides config files.
-# At this gate configuration its yamllint dimension reports zero findings.
+# At this gate configuration its yamllint dimension reported zero findings.
 # WARNING-class items (non-blocking, observed in the v2.36.2 gate run — a
-# snapshot, not a constant; re-derive by re-running the gate
-# `uvx --from git+https://github.com/Emasoft/claude-plugins-validation cpv-remote-validate plugin . --strict`
-# and reading its WARNING lines): command-file 'name' frontmatter,
+# snapshot, not a constant; re-derive by re-running the exact command
+# ci.yml's validate step runs and reading its WARNING lines — keep the
+# version pin in sync with the workflow or the comparison goes
+# apples-to-oranges): command-file 'name' frontmatter,
 # RC-PIPELINE-DRIFT-001 (pending the publish.py canon-stages 6-9 follow-up),
 # tool-grant prose mentions, script exec bits.
 extends: default
