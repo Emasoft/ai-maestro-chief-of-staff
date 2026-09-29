@@ -1,6 +1,12 @@
 # Changelog
 
 All notable changes to this project will be documented in this file.
+    ## [2.36.2] - 2026-09-29
+
+### Bug Fixes
+
+- Repair shell-broken error diagnostic in CPV validate step    
+
     ## [2.36.1] - 2026-09-29
 
 ### Bug Fixes
@@ -14,6 +20,7 @@ All notable changes to this project will be documented in this file.
 ### Miscellaneous
 
 - Yamllint line-length 160 — SHA-pinned uses: lines exceed 80    
+- V2.36.1    
 
     ## [2.36.0] - 2026-09-29
 
