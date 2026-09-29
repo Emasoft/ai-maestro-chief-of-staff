@@ -71,7 +71,7 @@ When AI Maestro is unavailable:
    # Queue for each role
    for role in architect orchestrator integrator; do
      if [ -n "$MESSAGE_FOR_${role^^}" ]; then
-       cat > ".claude/queue/outbox/${role}-<EPOCH>.json" <<EOF  # expand <EPOCH>: $(date +%s)
+       cat > ".claude/queue/outbox/architect-1759100000.json" <<EOF  # filename: "<role>-<epoch>.json"
    {
      "to": "${role}",
      "subject": "${SUBJECT}",
@@ -118,7 +118,7 @@ When AI Maestro is down, use these methods:
 **Handoff File Fallback**:
 ```bash
 mkdir -p .claude/handoffs
-cat > ".claude/handoffs/to-${ROLE}-<EPOCH>.md" <<EOF  # expand <EPOCH>: $(date +%s)
+cat > ".claude/handoffs/to-ORCH-1759100000.md" <<EOF  # filename: "to-<ROLE>-<epoch>.md"
 # Handoff: User Request
 
 **From**: Chief of Staff
