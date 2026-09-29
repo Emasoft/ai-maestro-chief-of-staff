@@ -1,7 +1,9 @@
 ---
 # NOT read by the CPV gate — it passes `-d relaxed`, which overrides config files.
-# Line-length findings on SHA-pinned `uses:` lines surface as WARNING (non-blocking);
-# known-accepted. Other lint paths (e.g. Mega-Linter) may read this file for real.
+# Post-wrap the gate reports ZERO yamllint warnings; its 50 WARNINGs are other
+# classes (command-file 'name' frontmatter, RC-PIPELINE-DRIFT-001, tool-grant
+# prose mentions, script exec bits) — known-accepted, non-blocking. Other lint
+# paths (e.g. Mega-Linter) may read this file for real.
 extends: default
 rules:
   line-length:
