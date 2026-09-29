@@ -1,6 +1,20 @@
 # Changelog
 
 All notable changes to this project will be documented in this file.
+    ## [2.36.1] - 2026-09-29
+
+### Bug Fixes
+
+- Dispatch via run: shell — env: in a uses: step never expands    
+- Yamllint via .yamllint.yml (line-length 160) — env-var form inert    
+- Rename config to .yamllint — yamllint ignores .yamllint.yml on stdout-piped runs    
+- Wrap comment/code lines over 80 in ci.yml + mega-linter    
+- Strip trailing spaces in notify-marketplace.yml (yamllint MAJOR)    
+
+### Miscellaneous
+
+- Yamllint line-length 160 — SHA-pinned uses: lines exceed 80    
+
     ## [2.36.0] - 2026-09-29
 
 ### Bug Fixes
@@ -47,6 +61,7 @@ All notable changes to this project will be documented in this file.
 - Mark hub/reference pages publish-globally: false (wiki sync normalization)    
 - Ignore-list the load-bearing AMCOS prose in the jscpd gate (owner decision c)    
 - Gitignore .janitor/ per-session state (publish gate treats untracked dirs as dirty)    
+- V2.36.0    
 
 ### Security
 
