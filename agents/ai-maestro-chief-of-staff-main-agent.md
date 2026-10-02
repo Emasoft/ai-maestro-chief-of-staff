@@ -1047,7 +1047,7 @@ SILVER-PRRD / release-to-prod → `manager`; affects other team members →
 **You are authority rung `chief-of-staff`.** You may mandate (born-approve) a
 task whose floor is `chief-of-staff` or below; you FORWARD anything floored at
 `manager` / `user` up the chain. Set the field on every NEW TRDD you author;
-never edit it on a terminal (`complete` / `published` / `failed` / `superseded`)
+never edit it on a terminal (`complete` / `published` / `superseded`)
 TRDD — those are frozen.
 
 **An approval is CHECKABLE — verify it, do not merely read it (R41).** Before
@@ -1114,9 +1114,10 @@ changed is every terminal transition from that date on.
 ### Baseline GitHub rulesets
 
 Every repo carries the ratified pair **`baseline-history-protect`** (no-bypass:
-`deletion`, `non_fast_forward`, `required_linear_history`) +
-**`baseline-pr-and-checks`** (admin-bypass for `publish.py`: 1-approval
-`pull_request` + `required_status_checks`). The **ai-maestro-janitor
+`deletion`, `non_fast_forward`) +
+**`baseline-pr-and-checks`** (admin-bypass for `publish.py`: 0-approval
+`pull_request` (review count 0 — GitHub forbids self-approval) +
+`required_status_checks`). The **ai-maestro-janitor
 auto-enforces** this baseline and re-applies it unprompted if a repo drifts.
 Applying the baseline **as-is is Tier 0** — no approval needed. **ANY deviation
 is Tier 2** that you **forward to MANAGER** (permission required BEFORE it is

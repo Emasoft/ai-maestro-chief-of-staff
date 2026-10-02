@@ -109,7 +109,9 @@ Each task is a TRDD whose `column:` field advances through the pipeline below. T
 | SHIP (services) | `deploy` → `live` | deploying a service | INTEGRATOR (via DEPLOYER) |
 | OPERATE | `live_auditing` | post-deploy soak window | INTEGRATOR |
 | EXCEPTIONS | `blocked` | `blocked-by:` non-empty; restores to `pre-block-column:` when cleared | owner |
-| | `failed` / `superseded` | terminal: abandoned w/ post-mortem, or replaced | MANAGER / ARCHITECT |
+| | `failed` | open/retryable w/ post-mortem; archive only by separate MANAGER/COS act | MANAGER / ARCHITECT |
+| | `superseded` | terminal: replaced | MANAGER / ARCHITECT |
+
 
 **Who flips to `complete` (critical).** Nobody self-marks a task completed. The **INTEGRATOR (AMIA)** owns the column→`complete` flip: it validates that the merged PR actually satisfies the TRDD (acceptance criteria, tests, design) and only then advances the column. The ORCHESTRATOR does **not** own the final flip — ORCH owns the in-team coordination and the three dialog loops, INT owns completion.
 

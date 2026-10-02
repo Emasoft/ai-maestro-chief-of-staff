@@ -108,7 +108,7 @@ Copy this checklist and track your progress:
   - [Error Handling](#error-handling)
   - [Rollback](#rollback)
 - [kanban-and-label-details](references/kanban-and-label-details.md) — Kanban columns and label details
-  - [Kanban Columns (ratified 22-column pipeline)](#kanban-columns-ratified-14-stage-pipeline)
+  - [Kanban Columns (ratified 22-column pipeline)](#kanban-columns-ratified-22-column-pipeline)
   - [Task Routing Rules](#task-routing-rules)
   - [Status Labels AMCOS Updates](#status-labels-amcos-updates)
   - [Labels AMCOS Monitors](#labels-amcos-monitors)

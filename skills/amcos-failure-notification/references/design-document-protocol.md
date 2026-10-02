@@ -288,7 +288,7 @@ To link a document to an existing issue:
 **Resolution:**
 1. Create the 3-pillars layout directly (no init script exists — an earlier revision named
    `amcos_init_design_folders.py`, which was never shipped):
-   `mkdir -p design/proposals design/tasks design/archived design/refused design/requirements`
+   `mkdir -p design/proposals design/tasks design/archived design/requirements`
 2. Retry operation
 
 ## 8. File Naming Convention
