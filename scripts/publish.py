@@ -734,6 +734,23 @@ def language_lint_step(info: ProjectInfo) -> None:
                 run(["shellcheck", *[str(p) for p in shell_files]], cwd=info.root)
                 print(f"{GREEN}ok shellcheck passed{NC}")
 
+    # actionlint on GitHub workflows — closes the CI-only-instrument hole that
+    # let shellcheck SC2288 (Python-style string concat in a bash run: block)
+    # break v2.36.1's CI: the publish gate never linted .github/workflows/.
+    # Fail fast when the tool is missing — a silent skip recreates the hole.
+    workflows = info.root / ".github" / "workflows"
+    if workflows.is_dir() and any(workflows.glob("*.y*ml")):
+        import shutil
+        if shutil.which("actionlint") is None:
+            print(
+                f"{RED}✗ actionlint is required to lint .github/workflows/ but "
+                f"is not installed — install it with: brew install actionlint{NC}",
+                file=sys.stderr,
+            )
+            sys.exit(1)
+        run(["actionlint", *[str(p) for p in sorted(workflows.glob("*.y*ml"))]], cwd=info.root)
+        print(f"{GREEN}ok actionlint passed{NC}")
+
 
 def language_bump_version(info: ProjectInfo, new_version: str) -> list[tuple[bool, str]]:
     """Bump version in every applicable config file for the detected kinds.
