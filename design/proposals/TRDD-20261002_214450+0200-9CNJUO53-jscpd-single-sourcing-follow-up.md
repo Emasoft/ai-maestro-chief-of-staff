@@ -4,7 +4,7 @@ title: jscpd single-sourcing follow-up
 column: proposal
 status: proposed
 created: 2026-10-02T21:44:50+0200
-updated: 2026-10-02T21:44:50+0200
+updated: 2026-10-02T21:52:33+0200
 current-owner: user
 created-by: user
 task-type: refactor
@@ -13,6 +13,7 @@ scope: project
 project-id: ai-maestro-chief-of-staff
 assignee: user
 approved: false
+author: main-agent@EMASOFT-CHIEF-OF-STAFF
 ---
 
 # jscpd single-sourcing follow-up
