@@ -1024,6 +1024,33 @@ def run(cmd: list[str], cwd: Path, *, check: bool = True) -> subprocess.Complete
         sys.exit(result.returncode)
     return result
 
+def claude_plugin_validate_step(info: ProjectInfo, plugin_root: Path, cwd: Path) -> None:
+    """Step 5b: Claude Code-native plugin validation (CC 2.1.283+).
+
+    Catches issues CPV does not: MCP server checks (.mcp.json entries silently
+    dropped at load, undeclared ${user_config.*} refs, insecure URLs) plus
+    outputStyles/themes/monitors/lspServers path validation. Runs WITHOUT
+    --strict: strict mode currently red-lights pre-existing warnings (root
+    CLAUDE.md, hook command entries) and would brick the publish; bare mode
+    still exits non-zero on hard errors.
+    """
+    if not info.has_kind(ProjectKind.CLAUDE_PLUGIN):
+        print(f"\n{YELLOW}=== Step 5b: claude plugin validate — skipped (not a claude plugin){NC}")
+        return
+    print(f"\n{BLUE}=== Step 5b: claude plugin validate (CC-native, mandatory) ==={NC}")
+    # actionlint semantics: fail fast when the binary is missing — a silent
+    # skip would recreate the unvalidated-instrument hole.
+    import shutil
+    if shutil.which("claude") is None:
+        print(
+            f"{RED}✗ claude (Claude Code CLI) is required to validate the plugin "
+            f"but is not installed — install it with: npm install -g @anthropic-ai/claude-code{NC}",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+    run(["claude", "plugin", "validate", str(plugin_root)], cwd=cwd)
+    print(f"{GREEN}ok claude plugin validate passed{NC}")
+
 
 # ── Semver helpers ───────────────────────────────────────────────────────────
 
@@ -1465,6 +1492,10 @@ Examples:
         print(f"{GREEN}ok CPV strict validation passed{NC}")
     else:
         print(f"\n{YELLOW}=== Step 5: CPV strict validate — skipped (not a claude plugin){NC}")
+
+    # ── Step 5b: Claude Code native plugin validation (audit item R6) ──
+    # Runs claude plugin validate (CC-native). Defined next to run() above.
+    claude_plugin_validate_step(info, plugin_root, cwd=git_root)
 
     # ── Step 6: Version consistency ──
     print(f"\n{BLUE}=== Step 6: Check version consistency ==={NC}")
