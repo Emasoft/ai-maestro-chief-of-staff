@@ -18,6 +18,10 @@ agent: ai-maestro-chief-of-staff-main-agent
 
 Uses the **GovernanceRequest** state machine to authorize privileged operations. Requests transition: `pending -> remote-approved/local-approved -> dual-approved -> executed/rejected`
 
+### MCP server allowlists
+
+Since Claude Code v2.1.259, `managedMcpServers` (organization-managed servers) no longer pass through `allowedMcpServers` — that setting now governs only MCP servers users add themselves. When reasoning about which servers a spawn or plugin install will expose, do not assume `allowedMcpServers` constrains organization-managed servers.
+
 ## Prerequisites
 
 1. GovernanceRequest via the `aimaestro-governance.sh request` CLI (auth resolved internally)

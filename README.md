@@ -248,3 +248,13 @@ This plugin ships **no local validator scripts** — validation always runs the
 remote CPV validator (the same `--strict` gate `scripts/publish.py` enforces),
 so the rules can never drift from upstream. Findings are fixed by devitalizing
 or removing the offending content, never by suppressing or exempting a rule.
+
+
+## Claude Code compatibility notes (Sep–Oct 2026, CC 2.1.259–2.1.287)
+
+- **v2.1.277 AGENTS.md**: when a project has no `CLAUDE.md`, Claude Code 2.1.277+ reads `AGENTS.md` instead (configurable via `/config` → Project instructions).
+- **v2.1.284/v2.1.280 model defaults**: Sonnet 5.5 (`claude-sonnet-5-5`) and Opus 5.5 (`claude-opus-5-5`) are now the CC defaults; the plugin pins no model ids, so no change needed here.
+- **v2.1.275 claude.ai skill/plugin sync**: enabled skills sync to terminal sessions; opt out with `syncClaudeAiSkills: false` / `syncClaudeAiPlugins: false` in settings.json — fleet operators may see synced skills alongside amcos-* skills.
+- **v2.1.265 `--plugin-dir`**: accepts a folder of plugins — point it at a folder of plugin clones for local dev.
+- **v2.1.274 v2 MCP client**: default on Bedrock/Vertex/Foundry and telemetry-disabled installs; opt out with `MCP_SDK_GENERATION=v1`. The plugin ships no MCP servers.
+- **v2.1.281 attribution**: `"attribution": false` in settings.json hides commit/PR attribution; older CLI versions skip a settings file holding it, so keep it in the settings object form.
