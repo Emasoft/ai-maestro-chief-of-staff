@@ -4,7 +4,7 @@ title: Fix six strict-blocking claude plugin validate warnings to enable strict 
 column: backburner
 status: tasked
 created: 2026-10-03T01:09:10+0200
-updated: 2026-10-03T01:09:24+0200
+updated: 2026-10-03T01:11:26+0200
 current-owner: main-agent@ai-maestro-chief-of-staff
 created-by: main-agent@ai-maestro-chief-of-staff
 task-type: bugfix
@@ -24,6 +24,7 @@ approval-datetime: 2026-10-03T01:09:10+0200
 ## Approval log
 
 - 2026-10-03T01:09:10+0200 — MANDATE issued by main-agent@ai-maestro-chief-of-staff (min-approval-requirement: none). Pre-approved: issuer authority >= required approver. No approval request was sent.
+2026-10-03 review note: the six-count is worker-attested from its --strict run; the main agent verified the bare-mode warning CLASS (root CLAUDE.md + runtime-dead hook entries) but reproduced only two hook warnings in its excerpt — on first work of this card, re-run claude plugin validate --strict and correct the count before fixing. Two framing notes: the five 'entry ignored at runtime' hook entries are a FUNCTIONAL bug independent of strictness (intended hook behavior silently absent), and flipping Step 5b to strict accepts red-lighting any future CC warning class (the actionlint-precedent trade). Column note: todo is equally legal if the gate tightening is wanted soon.
 
 ## Body
 
