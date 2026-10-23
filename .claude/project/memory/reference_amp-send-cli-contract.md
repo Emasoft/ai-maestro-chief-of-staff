@@ -2,7 +2,7 @@
 name: reference_amp-send-cli-contract
 description: "amp-send / aimaestro-agent CLI call failed silently / 'Invalid type' / send returned exit 1 / which --type values are valid / cross-agent message retrieval returns []"
 ocd: 2026-06-14
-lmd: 2026-10-07
+lmd: 2026-10-23
 metadata:
   node_type: memory
   type: reference
@@ -26,7 +26,7 @@ Signature is **positional**: `amp-send "<recipient>" "<subject>" "<message>"
 [--priority <low|normal|high|urgent>] [--type <valid>]`. The flag form
 `--to/--subject/--message` is REJECTED.
 
-^M326Z784 [desc: "There is NO CLI for retrieving ANOTHER agent's inbox — amp-send is send-only and aimaestro-agent.sh has no messages subcommand (dead get_agent_messages() removed in v2.17.0); cross-agent retrieval must go via the AMP API.", keywords: retrieve another agent's inbox cross-agent message retrieval empty list no CLI messages subcommand removed v2.17.0 AMP API get_agent_messages, ocd: 2026-06-14, lmd: 2026-10-06]
+^M326Z784 [desc: "amp-send is send-only: there is NO CLI to retrieve another agent's inbox (no messages subcommand; dead get_agent_messages() removed in v2.17.0); cross-agent retrieval must use the AMP API.", keywords: retrieve another agent's inbox cross-agent message retrieval empty list no CLI messages subcommand removed v2.17.0 AMP API get_agent_messages, ocd: 2026-06-14, lmd: 2026-10-23]
 **There is no CLI for retrieving ANOTHER agent's inbox** — `amp-send` is
 send-only and `aimaestro-agent.sh` has no `messages` subcommand (the dead
 `get_agent_messages()` that called it was removed in v2.17.0). Cross-agent
