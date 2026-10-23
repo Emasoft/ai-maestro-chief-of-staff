@@ -26,7 +26,7 @@ Signature is **positional**: `amp-send "<recipient>" "<subject>" "<message>"
 [--priority <low|normal|high|urgent>] [--type <valid>]`. The flag form
 `--to/--subject/--message` is REJECTED.
 
-^M326Z784 [desc: "amp-send is send-only: there is NO CLI to retrieve another agent's inbox (no messages subcommand; dead get_agent_messages() removed in v2.17.0); cross-agent retrieval must use the AMP API.", keywords: retrieve another agent's inbox cross-agent message retrieval empty list no CLI messages subcommand removed v2.17.0 AMP API get_agent_messages, ocd: 2026-06-14, lmd: 2026-10-23]
+^M326Z784 [desc: "amp-send is send-only: there is NO CLI to retrieve another agent's inbox (no messages subcommand; dead get_agent_messages() removed in v2.17.0); cross-agent retrieval must use the AMP API.", keywords: retrieve_another_agent's_inbox cross-agent_message_retrieval empty_list no_CLI messages_subcommand removed_v2.17.0 AMP_API get_agent_messages aimaestro-agent.sh amp-send_send-only read_other_agent_messages, ocd: 2026-06-14, lmd: 2026-10-23]
 **There is no CLI for retrieving ANOTHER agent's inbox** — `amp-send` is
 send-only and `aimaestro-agent.sh` has no `messages` subcommand (the dead
 `get_agent_messages()` that called it was removed in v2.17.0). Cross-agent

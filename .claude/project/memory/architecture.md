@@ -11,7 +11,7 @@ metadata:
   globs: ["agents/**", "skills/**", "commands/**", "hooks/**", "rules/**", "scripts/**"]
 publish-globally: true
 ---
-^5WLTN4CC [desc: "AMCOS is the Claude Code plugin implementing the CHIEF-OF-STAFF role: sole team entry point (R6 v3), routes proposals to the MANAGER, relays AMP messages, runs ORCHESTRATOR dialog loops.", keywords: AMCOS ai-maestro-chief-of-staff Claude Code plugin CHIEF-OF-STAFF COS R6 v3 sole entry point team routes team-internal proposals MANAGER relays AMP messages ORCHESTRATOR dialog loops Emasoft ai-maestro-plugins marketplace Layout A hub depends ai-maestro-plugin 3-pillars scripts PRRD TRDD kanban publish pipeline, ocd: 2026-06-14, lmd: 2026-10-23]
+^5WLTN4CC [desc: "AMCOS is the Claude Code plugin implementing the CHIEF-OF-STAFF role: sole team entry point (R6 v3), routes proposals to the MANAGER, relays AMP messages, owns ORCHESTRATOR-side dialog loops.", keywords: AMCOS ai-maestro-chief-of-staff Claude Code plugin CHIEF-OF-STAFF COS R6 v3 sole entry point team routes team-internal proposals MANAGER relays AMP messages ORCHESTRATOR dialog loops Emasoft ai-maestro-plugins marketplace Layout A hub depends ai-maestro-plugin 3-pillars scripts PRRD TRDD kanban publish pipeline, ocd: 2026-06-14, lmd: 2026-10-23]
 ai-maestro-chief-of-staff (AMCOS) is a Claude Code plugin in the AI Maestro fleet.
 It implements the CHIEF-OF-STAFF (COS) role: per R6 v3 the COS is the sole entry
 point into a team — it routes team-internal proposals up to the MANAGER, relays
