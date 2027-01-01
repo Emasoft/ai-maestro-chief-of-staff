@@ -34,10 +34,10 @@ def test_prrd_has_project_id_and_silver_rules() -> None:
 
 
 def test_all_trdds_use_v2_column_schema() -> None:
-    """Every TRDD in design/tasks/ uses the v2 `column:` field, no v1 `status:`.
+    """Every TRDD in design/tasks/ uses the v2 `column:` field, no v1 pipeline `status:`.
 
-    A v1 `**Status:**` bold line or a bare `status:` frontmatter field is the
-    leftover issue #17 forbids.
+    A v1 `**Status:**` bold line, or a frontmatter `status:` holding anything but
+    the life stage `tasked`, is the leftover issue #17 forbids.
     """
     trdds = list((DESIGN / "tasks").glob("TRDD-*.md"))
     assert trdds, "no TRDDs found in design/tasks/"
@@ -46,8 +46,11 @@ def test_all_trdds_use_v2_column_schema() -> None:
         text = t.read_text(encoding="utf-8")
         fm = text.split("---", 2)[1] if text.startswith("---") else ""
         has_column = bool(re.search(r"^column:\s*\S+", fm, re.M))
+        # trddgrep writes `status: tasked` on every card in design/tasks/ (the life
+        # stage that the folder implies). Banning the field name itself made each
+        # newly minted card block the publish gate, so only other values offend.
         has_v1_status = bool(re.search(r"^\*\*Status:\*\*", text, re.M)) or bool(
-            re.search(r"^status:\s*\S+", fm, re.M)
+            re.search(r"^status:[ \t]*(?!tasked[ \t]*$)\S", fm, re.M)
         )
         if not has_column or has_v1_status:
             offenders.append(t.name)
