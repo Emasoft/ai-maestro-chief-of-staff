@@ -449,6 +449,30 @@ def test_paging_handle_guard_scans_a_real_population() -> None:
     assert n >= 40, f"only {n} tracked .md files found, expected >= 40 — the owner-handle scan is running over a near-empty population and is not actually checking anything."
 
 
+# COS#20: agents reach AI Maestro only through the installed CLIs. Searching for
+# "/api/" alone reported this clean for months while skills still told agents to
+# use "the REST API" or "$AIMAESTRO_API", so the guard looks for the instruction
+# wording. "REST APIs" (plural, a kind of work an agent may be hired for) and
+# "never call the HTTP API" (a prohibition) are deliberately not matched.
+_DIRECT_API_WORDING = re.compile(r"\bREST API\b|\$AIMAESTRO_API\b|DECOUPLE-BLOCKED")
+
+
+def test_components_never_teach_direct_server_api_use() -> None:
+    """No skill, agent or command may send an agent to the AI Maestro server API (COS#20)."""
+    files = [p for d in (SKILLS_DIR, AGENTS_DIR, COMMANDS_DIR) for p in sorted(d.rglob("*.md"))]
+    assert len(files) >= 40, f"only {len(files)} component files found; the scan is near-empty"
+    offenders = [
+        f"{p.relative_to(PLUGIN_ROOT)}:{i}"
+        for p in files
+        for i, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1)
+        if _DIRECT_API_WORDING.search(line)
+    ]
+    assert not offenders, (
+        f"{len(offenders)} line(s) point an agent at the server API or at a retired "
+        f"blocked marker: {offenders}. Name the aimaestro-*.sh / amp-* command instead."
+    )
+
+
 @pytest.mark.parametrize("agent", AGENT_FILES, ids=[_id(p) for p in AGENT_FILES])
 def test_agent_declares_no_model_pin(agent: Path) -> None:
     """No agent — main or sub — may pin `model:` (RP-MODEL-01, role-plugins-spec 1.1.0).

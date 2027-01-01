@@ -99,5 +99,4 @@ Copy this checklist and track your progress:
 - [ ] Remove conflicting labels if needed
 - [ ] Apply new label via `gh issue edit --add-label`
 - [ ] Verify label appears correctly
-- [ ] Update team registry via AI Maestro REST API if agent assignment changed
 

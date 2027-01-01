@@ -36,8 +36,8 @@ version: 1.0.0
 
 ## Prerequisites
 
-- AI Maestro is running (registry managed via REST API)
-- `amcos_team_registry.py` script is available (wraps REST API)
+- AI Maestro is running (it stores the registry; reach it only through the CLIs)
+- `amcos_team_registry.py` script is available (wraps `aimaestro-teams.sh` and `aimaestro-agent.sh`)
 - Team exists in AI Maestro (verify with `aimaestro-teams.sh list`)
 
 ## Procedure
@@ -97,11 +97,10 @@ know about the change, notify them via the `amp-send` CLI instead.
 
 ### Step 5: Verify Registry State (Recommended)
 
-After significant changes, confirm via REST API:
+After significant changes, confirm with the teams CLI:
 
 ```bash
-# Uses AI Maestro REST API (not file-based)
-# Verify current team registry state
+# Current team registry state
 aimaestro-teams.sh list | jq '.[] | {name: .name, members: (.members | length)}'
 ```
 

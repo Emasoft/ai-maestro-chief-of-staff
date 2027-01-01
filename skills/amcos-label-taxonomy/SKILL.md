@@ -16,21 +16,20 @@ metadata:
 
 ## Overview
 
-This skill provides the label taxonomy for the Chief of Staff Agent (AMCOS) role. AMCOS manages assignment labels, monitors status/priority labels, and keeps labels synchronized with the AI Maestro team registry.
+This skill provides the label taxonomy for the Chief of Staff Agent (AMCOS) role. AMCOS manages assignment labels, monitors status/priority labels, and checks that assignment labels name agents on the team roster.
 
 ## Prerequisites
 
 1. GitHub repository with label support
 2. GitHub CLI (`gh`) installed and authenticated
-3. Access to AI Maestro REST API (`$AIMAESTRO_API`)
+3. The `ai-maestro-agents-management` skill (to read the team roster)
 
 ## Instructions
 
 1. Identify the label category needed (assign, status, priority)
 2. Check if label exists on the issue/PR
 3. Apply or modify label using `gh` CLI
-4. Verify label was applied correctly
-5. Update team registry if assignment labels changed
+4. Verify label was applied correctly. The `assign:*` label is the only record of an assignment; the team registry does not store issues
 
 ### Checklist
 
@@ -39,7 +38,7 @@ Copy this checklist and track your progress:
 - [ ] Correct label category identified (assign/status/priority)
 - [ ] Label exists in repo or created with `gh label create`
 - [ ] Label applied to correct issue/PR
-- [ ] Team registry updated if assignment changed
+- [ ] Label verified on the issue/PR
 
 ## Output
 
@@ -47,7 +46,6 @@ Copy this checklist and track your progress:
 |-------------|---------|
 | Label Applied | `assign:amoa-svgbbox-orchestrator` |
 | Status Updated | `status:in-progress` applied |
-| Registry Synced | `current_issues: [42, 43]` updated |
 
 ## Labels AMCOS Manages
 
@@ -72,7 +70,7 @@ Full kanban column system, status labels, priority labels, and quick reference. 
 | Label not found | Create with `gh label create` |
 | Permission denied | Verify GitHub token has repo scope |
 | Duplicate assign labels | Remove old before adding new |
-| Registry out of sync | Run sync check via REST API |
+| Label names an agent not on the roster | Remove the label, or register the agent |
 
 ## Examples
 
@@ -81,7 +79,7 @@ Full kanban column system, status labels, priority labels, and quick reference. 
 **Output:**
 ```
 gh issue edit 42 --add-label "assign:libs-svg-svgbbox"
-[DONE] Label assign:libs-svg-svgbbox applied to #42. Registry updated.
+[DONE] Label assign:libs-svg-svgbbox applied to #42.
 ```
 
 ## Checklist
@@ -89,7 +87,7 @@ gh issue edit 42 --add-label "assign:libs-svg-svgbbox"
 Copy this checklist and track your progress:
 - [ ] Identify correct label category (assign/status/priority)
 - [ ] Apply label to issue/PR via gh CLI
-- [ ] Update team registry if assignment changed
+- [ ] Verify the label on the issue
 
 ## Resources
 
@@ -102,8 +100,7 @@ Copy this checklist and track your progress:
     - [Step 2: Remove Existing Assignment (if any)](#step-2-remove-existing-assignment-if-any)
     - [Step 3: Add Assignment Label](#step-3-add-assignment-label)
     - [Step 4: Update Status from Backlog to Ready](#step-4-update-status-from-backlog-to-ready)
-    - [Step 5: Update Team Registry](#step-5-update-team-registry)
-    - [Step 6: Verify Assignment](#step-6-verify-assignment)
+    - [Step 5: Verify Assignment](#step-5-verify-assignment)
   - [Example](#example)
   - [Error Handling](#error-handling)
   - [Rollback](#rollback)

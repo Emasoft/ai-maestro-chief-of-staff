@@ -13,7 +13,7 @@ description: Terminate agent and clear issue assignments.
 - [Procedure](#procedure)
   - [Step 1: Find All Issues Assigned to Agent](#step-1-find-all-issues-assigned-to-agent)
   - [Step 2: Remove Assignment and Update Status for Each Issue](#step-2-remove-assignment-and-update-status-for-each-issue)
-  - [Step 3: Remove Agent from Team Registry](#step-3-remove-agent-from-team-registry)
+  - [Step 3: Delete the Agent](#step-3-delete-the-agent)
   - [Step 4: Verify No Issues Remain Assigned](#step-4-verify-no-issues-remain-assigned)
   - [Step 5: Log Termination](#step-5-log-termination)
 - [Example](#example)
@@ -54,12 +54,11 @@ for ISSUE in $AGENT_ISSUES; do
 done
 ```
 
-### Step 3: Remove Agent from Team Registry
+### Step 3: Delete the Agent
 
-The registry write that flips the agent's status to `terminated` is part of the
-issue-label↔registry surface that has **no** frozen-CLI verb yet.
-
-<!-- DECOUPLE-BLOCKED ai-maestro#76: issue-label assignment has no frozen-CLI verb (agent --label is a persona name, not a GitHub-issue label). Pending a follow-up verb. -->
+Use the `amcos-agent-termination` skill, which gets the approval first and then
+deletes the agent. Never set the registry status to `terminated` by hand: the
+status reflects what the agent is really doing, so it follows the deletion.
 
 ### Step 4: Verify No Issues Remain Assigned
 
@@ -94,8 +93,8 @@ for ISSUE in $AGENT_ISSUES; do
   echo "Cleared assignment from issue #$ISSUE"
 done
 
-# Step 3: Flip the agent's registry status to terminated — BLOCKED (no frozen-CLI verb).
-# <!-- DECOUPLE-BLOCKED ai-maestro#76: issue-label assignment has no frozen-CLI verb (agent --label is a persona name, not a GitHub-issue label). Pending a follow-up verb. -->
+# Step 3: Delete the agent with the amcos-agent-termination skill (approval first).
+# Its registry entry follows; the status is never set by hand.
 
 # Step 4: Verify
 gh issue list --label "assign:implementer-1"
@@ -106,9 +105,9 @@ gh issue list --label "assign:implementer-1"
 
 | Error | Cause | Solution |
 |-------|-------|----------|
-| No issues found | Agent had no assignments | Continue with registry removal |
+| No issues found | Agent had no assignments | Continue with Step 3 |
 | Label removal fails | Network or permission issue | Retry after brief delay |
-| Registry update blocked | No frozen-CLI verb for issue-label registry writes | Clear the labels via `gh` only until the verb ships (ai-maestro#76) |
+| Agent still on the roster | Termination not approved, or not finished | Complete it with the `amcos-agent-termination` skill |
 
 ## Considerations
 

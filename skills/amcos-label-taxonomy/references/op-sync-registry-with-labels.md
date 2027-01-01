@@ -1,9 +1,9 @@
 ---
 name: op-sync-registry-with-labels
-description: Operation procedure for synchronizing team registry with GitHub issue labels.
+description: Operation procedure for checking GitHub assignment labels against the team roster.
 ---
 
-# Operation: Sync Registry with Labels
+# Operation: Check Assignment Labels Against the Roster
 
 
 ## Contents
@@ -12,26 +12,19 @@ description: Operation procedure for synchronizing team registry with GitHub iss
 - [When to Use](#when-to-use)
 - [Prerequisites](#prerequisites)
 - [Procedure](#procedure)
-  - [Step 1: Load Current Registry](#step-1-load-current-registry)
-  - [Step 2: For Each Agent, Compare Registry vs Labels](#step-2-for-each-agent-compare-registry-vs-labels)
-  - [Step 3: Identify Discrepancies](#step-3-identify-discrepancies)
-  - [Step 4: Reconcile Registry to Match Labels](#step-4-reconcile-registry-to-match-labels)
-  - [Step 5: Handle Orphaned Labels](#step-5-handle-orphaned-labels)
-  - [Step 6: Log Sync Results](#step-6-log-sync-results)
-- [Example](#example)
-- [Automated Sync Script](#automated-sync-script)
+  - [Step 1: Load the Roster](#step-1-load-the-roster)
+  - [Step 2: List Each Agent and Its Issues](#step-2-list-each-agent-and-its-issues)
+  - [Step 3: Find Orphaned Labels](#step-3-find-orphaned-labels)
+  - [Step 4: Log the Result](#step-4-log-the-result)
 - [Error Handling](#error-handling)
 
 ## Purpose
 
-Ensure the team registry stays synchronized with GitHub issue assignment labels. Detect and resolve discrepancies.
+Find assignment labels that name an agent no longer on the team.
 
-> **Note**: The registry side of this sync — reading and writing an agent's
-> `current_issues` from GitHub issue labels — has **no** frozen-CLI verb yet.
-> <!-- DECOUPLE-BLOCKED ai-maestro#76: issue-label assignment has no frozen-CLI verb (agent --label is a persona name, not a GitHub-issue label). Pending a follow-up verb. -->
-> Until that verb ships, the registry-update steps below are blocked; the
-> GitHub-label side (via `gh`) and the team-roster read (via the
-> `ai-maestro-agents-management` skill) remain available.
+The `assign:*` label is the only record of which issues an agent holds. The team
+registry does not store issues, so there is no second copy to keep in step: the
+only thing that can go wrong is a label left behind for an agent that is gone.
 
 ## When to Use
 
@@ -48,116 +41,47 @@ Ensure the team registry stays synchronized with GitHub issue assignment labels.
 
 ## Procedure
 
-### Step 1: Load Current Registry
+### Step 1: Load the Roster
 
 ```bash
 # Read the team roster via the ai-maestro-agents-management skill, then take
-# each agent's name. (Save the skill's JSON output to /tmp/amcos-registry.json.)
-AGENTS=$(jq -r '.[].name' /tmp/amcos-registry.json)
+# each agent name. (Save the JSON output to /tmp/amcos-registry.json.)
+AGENTS=$(jq -r ".[].name" /tmp/amcos-registry.json)
 ```
 
-### Step 2: For Each Agent, Compare Registry vs Labels
+### Step 2: List Each Agent and Its Issues
 
 ```bash
 for AGENT in $AGENTS; do
-  # Get issues currently labeled for this agent from GitHub
-  LABELED=$(gh issue list --label "assign:$AGENT" --json number --jq '.[].number' | sort)
-
-  # The per-agent registry `current_issues` read has no frozen-CLI verb yet.
-  # <!-- DECOUPLE-BLOCKED ai-maestro#76: issue-label assignment has no frozen-CLI verb (agent --label is a persona name, not a GitHub-issue label). Pending a follow-up verb. -->
-
   echo "Agent: $AGENT"
-  echo "  Labeled:  $LABELED"
+  gh issue list --label "assign:$AGENT" --state open --json number --jq ".[].number" | sort
 done
 ```
 
-### Step 3: Identify Discrepancies
-
-For each agent:
-
-| Situation | Meaning | Action |
-|-----------|---------|--------|
-| In registry, not labeled | Registry stale | Remove from registry |
-| Labeled, not in registry | Registry outdated | Add to registry |
-| Both match | Synchronized | No action needed |
-
-### Step 4: Reconcile Registry to Match Labels
-
-Labels are source of truth. The registry write that records each agent's
-`current_issues` from its GitHub labels has **no** frozen-CLI verb yet:
-
-```bash
-for AGENT in $AGENTS; do
-  # Get actual labeled issues (the label side, via gh, stays available)
-  LABELED_ISSUES=$(gh issue list --label "assign:$AGENT" --state open --json number --jq '[.[].number]')
-
-  # Write LABELED_ISSUES into the agent's registry current_issues — BLOCKED.
-  # <!-- DECOUPLE-BLOCKED ai-maestro#76: issue-label assignment has no frozen-CLI verb (agent --label is a persona name, not a GitHub-issue label). Pending a follow-up verb. -->
-done
-```
-
-### Step 5: Handle Orphaned Labels
-
-Find labels for agents not in the team roster:
+### Step 3: Find Orphaned Labels
 
 ```text
-# Get all assign:* labels in repo
+# Every assign:* label in the repo, checked against the roster from Step 1
 ALL_ASSIGN_LABELS=$(gh label list --json name --jq '.[] | select(.name | startswith("assign:")) | .name')
 
-# Read the team roster once via the ai-maestro-agents-management skill into
-# /tmp/amcos-registry.json, then check each label's agent against it.
 for LABEL in $ALL_ASSIGN_LABELS; do
   AGENT_NAME=$(echo $LABEL | sed 's/assign://')
   EXISTS=$(jq -r --arg n "$AGENT_NAME" '.[] | select(.name == $n) | .name' /tmp/amcos-registry.json)
 
   if [ -z "$EXISTS" ]; then
     echo "WARNING: Label '$LABEL' exists but agent not in roster"
-    # Either register agent or remove labels
   fi
 done
 ```
 
-### Step 6: Log Sync Results
+`assign:human` and `assign:orchestrator` are roles, not agents, so ignore them in
+the output. For any other orphaned label, register the agent or clear the label as in
+[op-terminate-agent-clear-assignments](op-terminate-agent-clear-assignments.md).
+
+### Step 4: Log the Result
 
 ```bash
-echo "Sync completed at $(date -u +%Y-%m-%dT%H:%M:%SZ)" >> docs_dev/sync-log.txt
-```
-
-## Example
-
-**Scenario:** Check sync for agent `implementer-1`.
-
-```text
-# Get labeled issues (the label side, via gh, stays available)
-LABELED=$(gh issue list --label "assign:implementer-1" --json number --jq '.[].number' | sort)
-echo "Labeled: $LABELED"
-
-# Reading the agent's registry current_issues, and writing them back from the
-# labels, both require a registry verb that does not exist yet.
-# <!-- DECOUPLE-BLOCKED ai-maestro#76: issue-label assignment has no frozen-CLI verb (agent --label is a persona name, not a GitHub-issue label). Pending a follow-up verb. -->
-```
-
-## Automated Sync Script
-
-For scheduled sync, create a script:
-
-```text
-#!/bin/bash
-# scripts/amcos_sync_labels.sh
-
-# Get all agents from the team roster via the ai-maestro-agents-management
-# skill, saving its JSON to /tmp/amcos-registry.json.
-AGENTS=$(jq -r '.[].name' /tmp/amcos-registry.json)
-
-for AGENT in $AGENTS; do
-  # Get labeled issues (open only) — the label side, via gh, stays available
-  LABELED=$(gh issue list --label "assign:$AGENT" --state open --json number --jq '[.[].number]')
-
-  # Writing LABELED into the agent's registry current_issues — BLOCKED.
-  # <!-- DECOUPLE-BLOCKED ai-maestro#76: issue-label assignment has no frozen-CLI verb (agent --label is a persona name, not a GitHub-issue label). Pending a follow-up verb. -->
-done
-
-echo "Sync complete: $(date)"
+echo "Label check completed at $(date -u +%Y-%m-%dT%H:%M:%SZ)" >> docs_dev/sync-log.txt
 ```
 
 ## Error Handling

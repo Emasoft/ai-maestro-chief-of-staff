@@ -16,8 +16,7 @@ parent-skill: amcos-label-taxonomy
   - [Step 2: Remove Existing Assignment (if any)](#step-2-remove-existing-assignment-if-any)
   - [Step 3: Add Assignment Label](#step-3-add-assignment-label)
   - [Step 4: Update Status from Backlog to Ready](#step-4-update-status-from-backlog-to-ready)
-  - [Step 5: Update Team Registry](#step-5-update-team-registry)
-  - [Step 6: Verify Assignment](#step-6-verify-assignment)
+  - [Step 5: Verify Assignment](#step-5-verify-assignment)
 - [Example](#example)
 - [Error Handling](#error-handling)
 - [Rollback](#rollback)
@@ -70,15 +69,10 @@ gh issue edit $ISSUE_NUMBER --add-label "assign:$AGENT_NAME"
 gh issue edit $ISSUE_NUMBER --remove-label "status:backlog" --add-label "status:ready"
 ```
 
-### Step 5: Update Team Registry
+The `assign:*` label is the only record of the assignment. The team registry does
+not store issues, so there is nothing else to update.
 
-The registry write that records this issue on the agent's `current_issues` has
-**no** frozen-CLI verb yet — the GitHub-label side (Steps 1-4, via `gh`) is the
-source of truth and remains available.
-
-<!-- DECOUPLE-BLOCKED ai-maestro#76: issue-label assignment has no frozen-CLI verb (agent --label is a persona name, not a GitHub-issue label). Pending a follow-up verb. -->
-
-### Step 6: Verify Assignment
+### Step 5: Verify Assignment
 
 ```bash
 gh issue view $ISSUE_NUMBER --json labels --jq '.labels[].name'
@@ -96,10 +90,7 @@ gh issue edit 42 --add-label "assign:implementer-1"
 # Step 2: Update status
 gh issue edit 42 --remove-label "status:backlog" --add-label "status:ready"
 
-# Step 3: Record the issue on the agent's registry current_issues — BLOCKED (no frozen-CLI verb).
-# <!-- DECOUPLE-BLOCKED ai-maestro#76: issue-label assignment has no frozen-CLI verb (agent --label is a persona name, not a GitHub-issue label). Pending a follow-up verb. -->
-
-# Step 4: Verify
+# Step 3: Verify
 gh issue view 42 --json labels --jq '.labels[].name'
 ```
 
@@ -110,7 +101,6 @@ gh issue view 42 --json labels --jq '.labels[].name'
 | Label not found | `assign:*` label doesn't exist | Create with `gh label create "assign:$AGENT_NAME"` |
 | Permission denied | Insufficient repo access | Verify GitHub token has repo scope |
 | Issue not found | Invalid issue number | Verify with `gh issue list` |
-| Registry update blocked | No frozen-CLI verb for issue-label registry writes | Track the issue via the GitHub label only until the verb ships (ai-maestro#76) |
 
 ## Rollback
 

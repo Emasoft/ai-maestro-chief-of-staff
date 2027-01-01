@@ -4,7 +4,6 @@
 
 - [AMCOS Label Commands](#amcos-label-commands)
 - [Agent Registry and Labels](#agent-registry-and-labels)
-- [Sync Check](#sync-check)
 - [Example 1: Spawning Agent and Assigning to Issue](#example-1-spawning-agent-and-assigning-to-issue)
 - [Example 2: Terminating Agent and Clearing Assignments](#example-2-terminating-agent-and-clearing-assignments)
 - [Example 3: Handling Blocked Agent](#example-3-handling-blocked-agent)
@@ -47,24 +46,12 @@ gh issue edit $ISSUE_NUMBER --remove-label "assign:$AGENT_NAME" --add-label "ass
 
 ## Agent Registry and Labels
 
-AMCOS keeps the team registry synchronized with the GitHub assignment labels.
-The per-agent registry read/write that exposes `current_issues` has **no**
-frozen-CLI verb yet:
+The `assign:*` label is the only record of which issues an agent holds. The team
+registry does not store issues, so query the labels:
 
 ```bash
-# Read an agent's registry current_issues — BLOCKED (no frozen-CLI verb).
-# <!-- DECOUPLE-BLOCKED ai-maestro#76: issue-label assignment has no frozen-CLI verb (agent --label is a persona name, not a GitHub-issue label). Pending a follow-up verb. -->
-# (When available it would return: {"session_name": "code-impl-01", "status": "active", "current_issues": [42, 43]})
-```
-
-## Sync Check
-
-```bash
-# Find issues assigned to agent from GitHub labels (the label side stays available)
-LABELED=$(gh issue list --label "assign:implementer-1" --json number --jq '.[].number' | sort)
-
-# Compare with the agent's registry current_issues — BLOCKED (no frozen-CLI verb).
-# <!-- DECOUPLE-BLOCKED ai-maestro#76: issue-label assignment has no frozen-CLI verb (agent --label is a persona name, not a GitHub-issue label). Pending a follow-up verb. -->
+# Issues currently assigned to an agent
+gh issue list --label "assign:implementer-1" --json number --jq '.[].number' | sort
 ```
 
 ## Example 1: Spawning Agent and Assigning to Issue
@@ -78,10 +65,7 @@ gh issue edit 42 --add-label "assign:implementer-1"
 # Step 2: Update status from backlog to ready
 gh issue edit 42 --remove-label "status:backlog" --add-label "status:todo"
 
-# Step 3: Record the issue on the agent's registry current_issues — BLOCKED (no frozen-CLI verb).
-# <!-- DECOUPLE-BLOCKED ai-maestro#76: issue-label assignment has no frozen-CLI verb (agent --label is a persona name, not a GitHub-issue label). Pending a follow-up verb. -->
-
-# Step 4: Verify
+# Step 3: Verify
 gh issue view 42 --json labels --jq '.labels[].name'
 # Output: assign:implementer-1, status:todo
 ```
@@ -100,8 +84,8 @@ for ISSUE in $AGENT_ISSUES; do
   echo "Cleared assignment from issue #$ISSUE"
 done
 
-# Step 3: Flip the agent's registry status to terminated — BLOCKED (no frozen-CLI verb).
-# <!-- DECOUPLE-BLOCKED ai-maestro#76: issue-label assignment has no frozen-CLI verb (agent --label is a persona name, not a GitHub-issue label). Pending a follow-up verb. -->
+# Step 3: Delete the agent with the amcos-agent-termination skill (approval first).
+# Its registry entry follows; the status is never set by hand.
 
 # Step 4: Verify no issues remain assigned
 gh issue list --label "assign:implementer-1"

@@ -19,7 +19,7 @@ AMCOS manages **per-team** agent lifecycle. One Chief of Staff instance exists p
 | Governance | Single-manager approval | **AI Maestro governance** (GovernanceRequests, dual-manager approval) |
 | Communication | Direct HTTP | **AMP messaging protocol** |
 | Role system | Flat roles | **3-role governance** (manager / chief-of-staff / member) |
-| Agent registry | File-based JSON | **REST API** for team registry |
+| Agent registry | File-based JSON | **AI Maestro CLI** (`aimaestro-teams.sh`) for team registry |
 | Distribution | emasoft-plugins marketplace | **Bundled with AI Maestro v0.26.0+** |
 
 ## Communication Hierarchy

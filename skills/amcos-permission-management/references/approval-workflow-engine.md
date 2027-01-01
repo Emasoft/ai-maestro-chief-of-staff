@@ -332,14 +332,13 @@ pending --> approved --> executing --> completed
 
 ### 3.3 Moving requests from pending to history
 
-When a request receives a decision or times out:
-
-1. **Remove from `pending` array**
-2. **Add to `history` array** with final status
-3. **Update via REST API** (AI Maestro handles persistence)
+When a request receives a decision or times out, the server removes it from
+`pending` and adds it to `history` with its final status. You do not move it
+yourself. To see the result:
 
 ```bash
-# Uses AI Maestro REST API (not file-based)
+aimaestro-governance.sh requests
+```
 
 ## 4. Forwarding requests to manager via AMAMA
 

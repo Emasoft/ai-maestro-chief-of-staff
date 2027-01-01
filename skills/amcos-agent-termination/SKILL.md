@@ -22,7 +22,7 @@ Handles clean shutdown of agent instances including work verification, state pre
 
 - AI Maestro running, `ai-maestro-agents-management` skill and the `ai-maestro-plugin:agent-messaging` skill available
 - Target agent in RUNNING or HIBERNATED state
-- Team registry accessible via REST API
+- Team registry accessible through `amcos_team_registry.py`
 
 ## Instructions
 

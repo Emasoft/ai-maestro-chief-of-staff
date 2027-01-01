@@ -87,7 +87,7 @@ Copy this checklist and track your progress:
 
 ## API Response (Primary)
 
-When the API is available, the authoritative response comes from the REST API:
+When the AI Maestro server is reachable, the authoritative response comes through `aimaestro-governance.sh`:
 
 ```json
 {
