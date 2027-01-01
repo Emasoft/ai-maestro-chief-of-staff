@@ -16,7 +16,7 @@
 - [3. Tracking approval request status lifecycle](#3-tracking-approval-request-status-lifecycle)
   - [3.1 Status definitions and transitions](#31-status-definitions-and-transitions)
   - [3.2 Pending approvals request structure](#32-pending-approvals-request-structure)
-  - [3.3 Moving requests from pending to history](#33-moving-requests-from-pending-to-history)
+  - [3.3 When a request is decided](#33-when-a-request-is-decided)
 - [4. Forwarding requests to manager via AMAMA](#4-forwarding-requests-to-manager-via-amama)
   - [4.1 AI Maestro message format for approval requests](#41-ai-maestro-message-format-for-approval-requests)
   - [4.2 Setting priority levels](#42-setting-priority-levels)
@@ -85,7 +85,7 @@ Complete reference for the AMCOS approval workflow system, covering request subm
 - [3. Tracking approval request status lifecycle](#3-tracking-approval-request-status-lifecycle)
   - [3.1 Status definitions and transitions](#31-status-definitions-and-transitions)
   - [3.2 Pending approvals file structure](#32-pending-approvals-file-structure)
-  - [3.3 Moving requests from pending to history](#33-moving-requests-from-pending-to-history)
+  - [3.3 When a request is decided](#33-when-a-request-is-decided)
 - [4. Forwarding requests to manager via AMAMA](#4-forwarding-requests-to-manager-via-amama)
   - [4.1 AI Maestro message format for approval requests](#41-ai-maestro-message-format-for-approval-requests)
   - [4.2 Setting priority levels](#42-setting-priority-levels)
@@ -309,28 +309,10 @@ pending --> approved --> executing --> completed
 
 **Source**: `aimaestro-governance.sh requests --status pending` (frozen CLI over the governance API, not file-based)
 
-```json
-{
-  "pending": [
-    {
-      "request_id": "AR-1706795200-abc123",
-      "type": "agent_spawn",
-      "requester": "amcos-lifecycle-manager",
-      "submitted_at": "2026-02-01T12:00:00Z",
-      "timeout_at": "2026-02-01T12:02:00Z",
-      "last_reminder_at": null,
-      "reminder_count": 0
-    }
-  ],
-  "history": []
-}
-```
+Each request carries its `id`, `type` and `status`, among other fields. There is one
+list: a decided request stays in it with its final status.
 
-**Fields**:
-- `pending`: Array of currently pending approval requests (awaiting decision)
-- `history`: Array of completed requests (moved here after decision or timeout)
-
-### 3.3 Moving requests from pending to history
+### 3.3 When a request is decided
 
 When a request receives a decision or times out, its `status` changes and it no
 longer appears under `--status pending`. You do not move it yourself. To see all
@@ -447,7 +429,7 @@ For types: `agent_spawn`, `agent_terminate`, `agent_replace`, `plugin_install`
 
 **Procedure**:
 1. Auto-reject the timed-out request via the CLI: `aimaestro-governance.sh reject AR-xxx --reason "timeout — no manager response within 120s"` (auth via AID — R28; no password)
-2. Move request to history (handled by AI Maestro on the reject)
+2. Nothing to move: the request keeps its final status
 3. Log timeout to audit trail
 4. Notify requester via AI Maestro:
    ```
@@ -477,7 +459,7 @@ For type: `critical_operation`
 If critical operation receives no response after extended timeout:
 
 1. Update status to "timeout"
-2. Move to history
+2. Nothing to move: the request keeps its final status
 3. Log final auto-reject
 4. Notify requester:
    ```
@@ -523,7 +505,7 @@ If validation fails: Log error, notify AMAMA of invalid decision message.
 | Decision | Action |
 |----------|--------|
 | `approved` | Proceed to execution (see section 8) |
-| `rejected` | Cancel operation, notify requester with reason, move to history |
+| `rejected` | Cancel operation, notify requester with reason |
 | `revision_needed` | Return to requester with feedback, keep status as pending |
 
 **Rejected**: Terminal state, operation will NOT be executed.
@@ -589,7 +571,7 @@ Expected result format:
 On success:
 
 1. Update status to "completed"
-2. Move to history
+2. Nothing to move: the request keeps its final status
 3. Log completion to audit trail:
    ```
    [2026-02-01T12:00:52Z] [AR-xxx] [EXEC_DONE] result=success duration=6000ms
@@ -906,7 +888,7 @@ Set `enabled: false` and log revocation:
 
 ### 12.4 Duplicate request ID handling
 
-**Detection**: Request ID already exists in pending or history
+**Detection**: Request ID already exists
 
 **Action**:
 1. Reject duplicate

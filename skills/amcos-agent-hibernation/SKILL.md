@@ -50,7 +50,7 @@ SPAWNING -> RUNNING <-> HIBERNATED
 3. **Send warning** via `amp-send` (type: `hibernation-warning`)
 4. **Request state capture** - Agent saves context/handoff
 5. **Execute** via `ai-maestro-agents-management`
-6. **Confirm registry** - It shows "hibernated" by itself (`amcos_team_registry.py list --team <team>`); never set a status by hand
+6. **Confirm** the agent is hibernated via `ai-maestro-agents-management`; never set a status by hand
 7. **Log event**
 
 ### Wake Procedure
@@ -60,7 +60,7 @@ SPAWNING -> RUNNING <-> HIBERNATED
 3. **Execute wake** via `ai-maestro-agents-management` (`--continue`)
 4. **Verify responsive** - Expect response within 30s
 5. **Restore state** - Agent reads saved handoff/context
-6. **Confirm registry** - It shows "running" by itself; never set a status by hand
+6. **Confirm** the agent is awake via `ai-maestro-agents-management`; never set a status by hand
 7. **Log event**
 
 ### Resource Limits
@@ -77,8 +77,8 @@ Remote host ops require GovernanceRequest; state replicated via GovernanceSyncMe
 
 | Operation | Expected Output |
 |-----------|----------------|
-| Hibernate | State saved, session suspended, registry "hibernated" |
-| Wake | Session resumed, agent responsive, registry "running" |
+| Hibernate | State saved, session suspended |
+| Wake | Session resumed, agent responsive |
 
 ## Error Handling
 
@@ -95,15 +95,13 @@ Remote host ops require GovernanceRequest; state replicated via GovernanceSyncMe
 ### Hibernate an Idle Agent
 
 ```bash
-# Warn -> wait 2min -> hibernate -> confirm the registry shows "hibernated"
-uv run python scripts/amcos_team_registry.py list --team svgbbox-team
+# Warn -> wait 2min -> hibernate -> confirm with ai-maestro-agents-management
 ```
 
 ### Wake a Hibernated Agent
 
 ```bash
-# Wake (--continue) -> notify -> confirm the registry shows "running"
-uv run python scripts/amcos_team_registry.py list --team svgbbox-team
+# Wake (--continue) -> notify -> confirm with ai-maestro-agents-management
 ```
 
 ## Checklist

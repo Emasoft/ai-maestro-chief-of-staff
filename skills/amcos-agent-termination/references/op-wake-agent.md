@@ -18,7 +18,7 @@ version: 1.0.0
   - [Step 3: Execute Wake Command](#step-3-execute-wake-command)
   - [Step 4: Verify Agent Is Responsive](#step-4-verify-agent-is-responsive)
   - [Step 5: Restore State (If Needed)](#step-5-restore-state-if-needed)
-  - [Step 6: Update Team Registry](#step-6-update-team-registry)
+  - [Step 6: Confirm the Result](#step-6-confirm-the-result)
   - [Step 7: Log Wake Event](#step-7-log-wake-event)
 - [Checklist](#checklist)
 - [Examples](#examples)
@@ -99,14 +99,11 @@ If the agent needs context restoration, send a state restoration request via the
 
 **Verify**: confirm delivery via the `amp-inbox` CLI.
 
-### Step 6: Update Team Registry
+### Step 6: Confirm the Result
 
-There is nothing to write. The registry status follows what the agent is really
-doing, and `update-status` is refused by design. Confirm that it shows `running`:
-
-```bash
-uv run python scripts/amcos_team_registry.py list --team "<team>"
-```
+There is nothing to write. The registry follows what the agent is really doing, and
+`update-status` is refused by design. Confirm that the agent is awake with the
+`ai-maestro-agents-management` skill.
 
 ### Step 7: Log Wake Event
 
@@ -125,7 +122,7 @@ Copy this checklist and track your progress:
 - [ ] Send wake notification via the `amp-send` CLI
 - [ ] Wait for agent confirmation response
 - [ ] Request state restoration if needed
-- [ ] Update team registry to "running"
+- [ ] Confirm the agent is awake (the registry follows by itself)
 - [ ] Log wake event with timestamp
 
 ## Examples
@@ -148,7 +145,7 @@ For agent `dev-frontend-bob`:
 4. Use the `ai-maestro-agents-management` skill to verify status is "running"
 5. Send a wake notification via the `amp-send` CLI:
    `amp-send dev-frontend-bob "Good Morning - Wake Notification" "You have been woken for the morning work session. Please confirm operational and restore your previous context." --type wake-notification --priority high`
-6. Confirm that the registry now shows `running`: `uv run python scripts/amcos_team_registry.py list --team "<team>"`
+6. Use the `ai-maestro-agents-management` skill to confirm that the agent is awake. Write nothing to the registry
 7. Log the event (no `log` subcommand exists — send a team notification via
    the `amp-send` CLI instead): "Morning work session start."
 

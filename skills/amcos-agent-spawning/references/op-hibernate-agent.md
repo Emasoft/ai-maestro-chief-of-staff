@@ -15,7 +15,7 @@ parent-skill: amcos-agent-spawning
   - [Step 2: Send Hibernation Warning](#step-2-send-hibernation-warning)
   - [Step 3: Request State Capture](#step-3-request-state-capture)
   - [Step 4: Execute Hibernation](#step-4-execute-hibernation)
-  - [Step 5: Update Team Registry](#step-5-update-team-registry)
+  - [Step 5: Confirm the Result](#step-5-confirm-the-result)
   - [Step 6: Log Hibernation Event](#step-6-log-hibernation-event)
 - [Checklist](#checklist)
 - [Examples](#examples)
@@ -82,14 +82,11 @@ Use the `ai-maestro-agents-management` skill to hibernate the agent.
 
 This suspends the tmux session while preserving state.
 
-### Step 5: Update Team Registry
+### Step 5: Confirm the Result
 
-There is nothing to write. The registry status follows what the agent is really
-doing, and `update-status` is refused by design. Confirm that it shows `hibernated`:
-
-```bash
-uv run python scripts/amcos_team_registry.py list --team "<team>"
-```
+There is nothing to write. The registry follows what the agent is really doing, and
+`update-status` is refused by design. Confirm that the agent is hibernated with the
+`ai-maestro-agents-management` skill.
 
 ### Step 6: Log Hibernation Event
 
@@ -106,7 +103,7 @@ Copy this checklist and track your progress:
 - [ ] Wait for state capture confirmation
 - [ ] Execute hibernation via `ai-maestro-agents-management` skill
 - [ ] Verify agent status changed to "hibernated"
-- [ ] Update team registry status
+- [ ] Confirm the agent is hibernated (the registry follows by itself)
 - [ ] Log hibernation event with timestamp
 - [ ] Note expected wake time if scheduled
 
@@ -129,7 +126,7 @@ For agent `dev-frontend-bob`:
    - **Content**: type `hibernation-warning`, message: "End of day hibernation in 30 seconds."
 4. Wait 30 seconds
 5. Use the `ai-maestro-agents-management` skill to hibernate agent `dev-frontend-bob`
-6. Confirm that the registry now shows `hibernated`: `uv run python scripts/amcos_team_registry.py list --team "<team>"`
+6. Use the `ai-maestro-agents-management` skill to confirm that the agent is hibernated. Write nothing to the registry
 7. Log the event (no `log` subcommand exists — send a team notification via
    the `amp-send` CLI instead): "End of day - scheduled hibernation."
 

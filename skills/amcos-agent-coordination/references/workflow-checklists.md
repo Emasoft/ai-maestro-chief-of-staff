@@ -104,7 +104,7 @@
 **Execute hibernation:**
 - [ ] Save agent context to disk
 - [ ] Update agent status in AI Maestro to `hibernated`
-- [ ] Update team registry status to `hibernated`
+- [ ] Confirm the agent is hibernated (the registry follows by itself)
 - [ ] Configure agent to ignore messages (sleep mode)
 
 **Post-hibernation:**
@@ -124,7 +124,7 @@
 **Execute wake:**
 - [ ] Restore agent context from snapshot
 - [ ] Update agent status in AI Maestro to `active`
-- [ ] Update team registry status to `active`
+- [ ] Confirm the agent is awake (the registry follows by itself)
 - [ ] Re-enable message processing
 
 **Verify wake:**
