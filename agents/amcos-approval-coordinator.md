@@ -274,4 +274,3 @@ Local YAML files at `.claude/approvals/{pending,completed}/` serve as:
 - **Communication record**: Stores AMP notification metadata
 
 Local YAML is NOT authoritative. Run `amcos_approval_manager.py sync` to reconcile.
-

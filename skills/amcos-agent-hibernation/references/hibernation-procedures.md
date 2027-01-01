@@ -112,7 +112,7 @@ design/memory/agents/
     "current_task": "Implement login validation",
     "current_file": "src/auth/login.py",
     "current_line": 145,
-    "project": "/Users/dev/myproject"
+    "project": "~/myproject"
   },
   "progress": {
     "tasks_completed": 3,
@@ -168,8 +168,8 @@ context:
   task_description: "Add validation for login form inputs"
   current_file: "src/auth/login.py"
   current_line: 145
-  project: "/Users/dev/myproject"
-  working_directory: "/Users/dev/myproject/src/auth"
+  project: "~/myproject"
+  working_directory: "~/myproject/src/auth"
 
 # Progress
 progress:
@@ -198,7 +198,7 @@ patterns:
 
 # Environment
 environment:
-  PYTHON_PATH: "/Users/dev/myproject/src"
+  PYTHON_PATH: "~/myproject/src"
   DEBUG: "true"
 
 # Wake instructions

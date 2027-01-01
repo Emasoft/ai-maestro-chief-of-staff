@@ -104,13 +104,13 @@ For `bulk-config`, `params.operations` is an array of `{ "operation": "<type>", 
 Before configuring plugins, read the **amcos-plugin-management** skill SKILL.md for complete procedures.
 
 > For installation procedures, see `amcos-plugin-management/references/installation-procedures.md`
-
+>
 > For configuration procedures, see `amcos-plugin-management/references/local-configuration.md`
-
+>
 > For validation procedures, see `amcos-plugin-management/references/plugin-validation.md`
-
+>
 > For troubleshooting (duplicate hooks, version issues), see `amcos-plugin-management/SKILL.md`
-
+>
 > For restart notification templates, see `amcos-post-op-notification/references/post-operation-notifications.md`
 
 ## Commands

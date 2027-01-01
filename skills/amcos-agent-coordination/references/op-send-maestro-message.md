@@ -133,14 +133,10 @@ Send via the `amp-send` CLI: `amp-send dev-frontend-bob "Hibernation Warning - 6
 
 ### Example: Team Broadcast Message
 
-To broadcast to all running agents:
+To broadcast to your team:
 
-1. Get all running agent names from the team registry (`list` only supports
-   `--team`, no `--filter-status`/`--names-only`; its output is a plain-text
-   table — filter it yourself):
-   ```bash
-   AGENTS=$(aimaestro-agent.sh list --status online --json | jq -r "(if type == \"array\" then . else .agents end)[].name")
-   ```
+1. List the members of your own team that are online, with the
+   `ai-maestro-agents-management` skill. Never include agents outside your team.
 2. For each agent, send via the `amp-send` CLI: `amp-send <agent> "Team Announcement" "<message>" --type notification --priority normal`.
    - **Recipient**: the agent session name
    - **Subject**: `Team Announcement`

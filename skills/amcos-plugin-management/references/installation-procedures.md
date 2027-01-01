@@ -162,7 +162,7 @@ claude --plugin-dir /path/to/local/plugin
 **Example:**
 
 ```bash
-claude --plugin-dir /Users/dev/my-plugins/perfect-skill-suggester
+claude --plugin-dir ~/my-plugins/perfect-skill-suggester
 ```
 
 **Multiple Plugins:**

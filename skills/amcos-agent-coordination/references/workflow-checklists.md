@@ -1,24 +1,13 @@
 # Agent Lifecycle Workflow Checklists
 
-## Contents
+## Table of Contents
 
-### When You Need to Create a New Agent
-- [1.1 Spawning New Agent Checklist](#checklist-spawning-new-agent) - Complete checklist for spawning a new agent from approval to post-spawn tasks
-
-### When You Need to Stop an Agent
-- [2.1 Terminating Agent Checklist](#checklist-terminating-agent) - Complete checklist for safely terminating an agent
-
-### When You Need to Put an Inactive Agent to Sleep
-- [3.1 Hibernating Agent Checklist](#checklist-hibernating-agent) - Checklist for hibernating an idle agent to save resources
-
-### When You Need to Resume a Hibernated Agent
-- [4.1 Waking Agent Checklist](#checklist-waking-agent) - Checklist for waking a hibernated agent and restoring its state
-
-### When You Need to Create a New Project Team
-- [5.1 Completing the Team Checklist](#checklist-completing-the-team) - Complete the MANAGER-created team base + add mandated MEMBERs
-
-### When You Need to Modify Team Membership or Agent Status
-- [6.1 Updating Team Registry Checklist](#checklist-updating-team-registry) - Checklist for adding/removing agents or updating their status
+- [Checklist: Spawning New Agent](#checklist-spawning-new-agent)
+- [Checklist: Terminating Agent](#checklist-terminating-agent)
+- [Checklist: Hibernating Agent](#checklist-hibernating-agent)
+- [Checklist: Waking Agent](#checklist-waking-agent)
+- [Checklist: Completing the Team](#checklist-completing-the-team)
+- [Checklist: Updating Team Registry](#checklist-updating-team-registry)
 
 ---
 

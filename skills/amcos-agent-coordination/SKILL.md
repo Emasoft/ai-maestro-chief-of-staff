@@ -125,9 +125,9 @@ Copy this checklist and track your progress:
   - [Error Handling](#error-handling)
   - [Related Operations](#related-operations)
 - [workflow-checklists](references/workflow-checklists.md) — Agent lifecycle checklists
-  - 1.1 Spawning New Agent Checklist
-  - 2.1 Terminating Agent Checklist
-  - 3.1 Hibernating Agent Checklist
-  - 4.1 Waking Agent Checklist
-  - 5.1 Completing the Team Checklist
-  - 6.1 Updating Team Registry Checklist
+  - Checklist: Spawning New Agent
+  - Checklist: Terminating Agent
+  - Checklist: Hibernating Agent
+  - Checklist: Waking Agent
+  - Checklist: Completing the Team
+  - Checklist: Updating Team Registry

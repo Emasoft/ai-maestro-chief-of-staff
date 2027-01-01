@@ -289,7 +289,7 @@ Send via the `amp-send` CLI:
 - **Recipient**: `amama-assistant-manager`
 - **Subject**: `[APPROVAL REQUEST] Spawn: frontend-dev-02`
 - **Priority**: `high`
-- **Content**: type `approval_request`, message: "Requesting approval to spawn frontend development agent". Include `request_id`: "spawn-req-2025-02-02-004", `operation`: "spawn", `details`: { `agent_name`: "frontend-dev-02", `agent_role`: "frontend-developer", `task`: "Implement React components for dashboard", `working_directory`: "/Users/dev/project/frontend", `expected_duration`: "4 hours", `resource_requirements`: "standard", `tags`: ["react", "dashboard", "frontend"] }, `justification`: "Dashboard implementation requires dedicated frontend agent. Design doc AMAA-DASH-003 specifies React component implementation."
+- **Content**: type `approval_request`, message: "Requesting approval to spawn frontend development agent". Include `request_id`: "spawn-req-2025-02-02-004", `operation`: "spawn", `details`: { `agent_name`: "frontend-dev-02", `agent_role`: "frontend-developer", `task`: "Implement React components for dashboard", `working_directory`: "~/project/frontend", `expected_duration`: "4 hours", `resource_requirements`: "standard", `tags`: ["react", "dashboard", "frontend"] }, `justification`: "Dashboard implementation requires dedicated frontend agent. Design doc AMAA-DASH-003 specifies React component implementation."
 
 ### Example: Hibernate Request
 

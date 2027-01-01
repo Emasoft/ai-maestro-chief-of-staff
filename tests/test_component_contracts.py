@@ -499,7 +499,7 @@ def test_components_never_check_for_a_running_agent_status() -> None:
         for d in (SKILLS_DIR, AGENTS_DIR, COMMANDS_DIR)
         for p in sorted(d.rglob("*.md"))
         for i, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1)
-        if "\"running\"" in line
+        if "\"running\"" in line or re.search(r"(status|expected): running\b", line)
     ]
     assert not offenders, f"line(s) check for a status the server does not have: {offenders}"
 

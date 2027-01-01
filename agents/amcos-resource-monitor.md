@@ -33,11 +33,11 @@ You monitor system resources (CPU, memory, disk, Claude Code instance count) and
 - `amcos-resource-monitoring/SKILL.md` - Full monitoring procedures and commands
 
 > For monitoring commands (CPU, memory, disk, instance count), see `amcos-resource-monitoring/references/monitoring-commands.md`. Always prefix Bash resource-check commands with `timeout 10` (e.g., `timeout 10 df -h`, `timeout 10 free -m`) to prevent indefinite hangs on slow or network-mounted filesystems. If a command times out, treat the corresponding metric as UNKNOWN and report SPAWN_BLOCKED for that resource.
-
+>
 > For alert escalation procedures, see `amcos-resource-monitoring/references/resource-alerts.md`.
-
+>
 > For emergency procedures (high memory, high CPU, low disk), see `amcos-resource-monitoring/references/resource-alerts.md`.
-
+>
 > For sub-agent role boundaries, see `amcos-agent-coordination/references/sub-agent-role-boundaries-template.md`.
 
 ## Output Format

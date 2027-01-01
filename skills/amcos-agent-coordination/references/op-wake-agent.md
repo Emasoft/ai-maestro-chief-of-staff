@@ -62,17 +62,8 @@ Verify the state file exists at `~/.ai-maestro/agent-states/<agent-session-name>
 
 ### Step 2: Check Resource Availability
 
-Count the agents that are online now:
-
-```bash
-RUNNING_COUNT=$(aimaestro-agent.sh list --status online --json | jq "if type == \"array\" then length else (.agents // [] | length) end")
-MAX_AGENTS=5
-
-if [ "$RUNNING_COUNT" -ge "$MAX_AGENTS" ]; then
-  echo "WARNING: At max capacity. Hibernate another agent first."
-  exit 1
-fi
-```
+Count the members of your team that are online, with the `ai-maestro-agents-management`
+skill. The limit is 5. At the limit, hibernate another agent first.
 
 ### Step 3: Execute Wake Command
 
@@ -82,7 +73,7 @@ This resumes the suspended tmux session.
 
 ### Step 4: Verify Agent Is Responsive
 
-Use the `ai-maestro-agents-management` skill to check the agent's status. Expected status: running.
+Use the `ai-maestro-agents-management` skill to check that the agent is online.
 
 Then send via the `amp-send` CLI: `amp-send <target-session> "Wake Confirmation" "<message>" --type notification --priority high`
 - **Recipient**: the target agent session name
@@ -141,11 +132,7 @@ For agent `dev-frontend-bob`:
    uv run python scripts/amcos_team_registry.py list --team "<team>"
    # Read status for dev-frontend-bob from the output
    ```
-2. Check capacity:
-   ```bash
-   RUNNING=$(aimaestro-agent.sh list --status online --json | jq "if type == \"array\" then length else (.agents // [] | length) end")
-   echo "Currently running: $RUNNING / 5"
-   ```
+2. Check capacity: count the team members that are online with the `ai-maestro-agents-management` skill. At 5, hibernate another agent first
 3. Use the `ai-maestro-agents-management` skill to wake agent `dev-frontend-bob`
 4. Use the `ai-maestro-agents-management` skill to verify that the agent is online
 5. Send via the `amp-send` CLI: `amp-send dev-frontend-bob "Good Morning - Wake Notification" "You have been woken for the morning work session. Please confirm operational and restore your previous context." --type notification --priority high`

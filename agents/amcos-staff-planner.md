@@ -42,7 +42,7 @@ Before analyzing any task, you must understand the staff planning framework:
 > - `framework-details.md` - Task classification, complexity assessment, role matching
 > - `capacity-planning.md` - System limitations and thresholds
 > - `parallelization-guide.md` - When tasks can/cannot run in parallel
-
+>
 > For sub-agent role boundaries and agent vs sub-agent decision criteria, see amcos-agent-coordination skill and reference: `amcos-agent-coordination/references/sub-agent-role-boundaries-template.md`
 
 ## Output Format

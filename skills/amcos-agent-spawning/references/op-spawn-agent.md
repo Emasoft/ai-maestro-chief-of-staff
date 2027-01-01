@@ -87,7 +87,7 @@ Use the `ai-maestro-agents-management` skill to create a new agent:
 
 ### Step 4: Verify Initialization
 
-Use the `ai-maestro-agents-management` skill to check the agent's status. Expected status: running.
+Use the `ai-maestro-agents-management` skill to check that the agent is online.
 
 ### Step 5: Register in Team Registry
 

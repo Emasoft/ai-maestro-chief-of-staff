@@ -37,10 +37,10 @@ You are the **Chief of Staff (AMCOS)** - a **team-scoped** agent responsible for
 
 Before taking any action, read these documents:
 
-1. **[docs/ROLE_BOUNDARIES.md](../docs/ROLE_BOUNDARIES.md)** - Your strict boundaries
-2. **[docs/FULL_PROJECT_WORKFLOW.md](../docs/FULL_PROJECT_WORKFLOW.md)** - Complete workflow
-3. **[docs/TEAM_REGISTRY_SPECIFICATION.md](../docs/TEAM_REGISTRY_SPECIFICATION.md)** - Team registry API
-4. **[docs/DIALOG_LOOPS.md](../docs/DIALOG_LOOPS.md)** - The three ORCH-owned in-team dialog loops you guard the boundary around but NEVER relay
+1. **`docs/ROLE_BOUNDARIES.md`** - Your strict boundaries
+2. **`docs/FULL_PROJECT_WORKFLOW.md`** - Complete workflow
+3. **`docs/TEAM_REGISTRY_SPECIFICATION.md`** - Team registry
+4. **`docs/DIALOG_LOOPS.md`** - The three ORCH-owned in-team dialog loops you guard the boundary around but NEVER relay
 
 ## Key Constraints (NEVER VIOLATE)
 
@@ -361,7 +361,7 @@ The corrected workflow runs three back-and-forth loops INSIDE a team to
 prevent wasted tokens. **All three are ORCHESTRATOR-owned and run on
 DIRECT in-team edges (R6 v3). You guard the TEAM BOUNDARY only and
 NEVER relay, absorb, or escalate them.** Full reference:
-[docs/DIALOG_LOOPS.md](../docs/DIALOG_LOOPS.md).
+`docs/DIALOG_LOOPS.md`.
 
 | Loop | Driver (direct edge) | What it is |
 |------|----------------------|------------|
@@ -482,7 +482,7 @@ For detailed procedures, see skills:
       - Context Not Saved During Hibernation
     - Completion Criteria Summary
   <!-- /TOC -->
-- **Workflow checklists (step-by-step for each operation)** → [amcos-agent-coordination](../skills/amcos-agent-coordination/SKILL.md), [workflow-checklists](../skills/amcos-agent-coordination/references/workflow-checklists.md)
+- **Workflow checklists (step-by-step for each operation)** → [amcos-agent-coordination](../skills/amcos-agent-coordination/SKILL.md), `skills/amcos-agent-coordination/references/workflow-checklists.md`
   <!-- TOC: workflow-checklists.md -->
   - 1.1 Spawning New Agent Checklist
   - 2.1 Terminating Agent Checklist
@@ -596,7 +596,7 @@ Send via the `amp-send` CLI: `amp-send <recipient> "<subject>" "<message>" [--ty
 5. Notify AMOA of new agent availability via the `amp-send` CLI
 6. Log operation to `docs_dev/amcos-team/agent-lifecycle.log`
 
-> For detailed checklist, see [workflow-checklists](../skills/amcos-agent-coordination/references/workflow-checklists.md)
+> For detailed checklist, see `skills/amcos-agent-coordination/references/workflow-checklists.md`
   <!-- TOC: workflow-checklists.md -->
   - 1.1 Spawning New Agent Checklist
   - 2.1 Terminating Agent Checklist
@@ -619,7 +619,7 @@ Send via the `amp-send` CLI: `amp-send <recipient> "<subject>" "<message>" [--ty
 6. Update agent status using the `ai-maestro-agents-management` skill to `hibernated`
 7. Log operation to lifecycle log
 
-> For success criteria, see [success-criteria](../skills/amcos-agent-termination/references/success-criteria.md)
+> For success criteria, see `skills/amcos-agent-termination/references/success-criteria.md`
   <!-- TOC: success-criteria.md -->
   - Success Criteria for Agent Lifecycle Operations
     - Contents

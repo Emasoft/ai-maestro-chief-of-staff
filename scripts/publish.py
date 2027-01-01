@@ -5,8 +5,8 @@ Auto-detects plugin name, version, marketplace, git root, and plugin root.
 Handles subfolder plugins where git root != plugin root.
 
 **NO SKIP POLICY (enforced):**
-Every validation step (tests, lint, CPV --strict validate, version consistency)
-MUST pass with zero errors before the version bump, commit, and push are
+Every validation step (tests, lint, secret scan, CPV --strict validate, version
+consistency) MUST pass with zero errors before the version bump, commit, and push are
 allowed. There are NO flags, environment variables, or configuration options
 to bypass any validation step. If a step fails, the pipeline exits with the
 failing step's exit code and no git state is changed.
@@ -36,8 +36,10 @@ import argparse
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path
@@ -700,6 +702,15 @@ def language_lint_step(info: ProjectInfo) -> None:
         if (info.root / "pyproject.toml").exists():
             run(["uv", "run", "--with", "ruff", "ruff", "check", "."], cwd=info.root)
             print(f"{GREEN}ok ruff passed{NC}")
+            # mypy and bandit are enabled in .mega-linter.yml, so a finding that
+            # only CI sees would surface after the tag is already public.
+            # bandit blocks at MEDIUM and above: the LOW rules fire on every
+            # list-argument subprocess call, which is the safe form.
+            if (info.root / "scripts").is_dir():
+                run(["uv", "run", "--with", "mypy", "mypy", "scripts/", "--ignore-missing-imports"], cwd=info.root)
+                print(f"{GREEN}ok mypy passed{NC}")
+                run(["uv", "run", "--with", "bandit", "bandit", "-q", "-r", "scripts/", "-ll"], cwd=info.root)
+                print(f"{GREEN}ok bandit passed (MEDIUM and above){NC}")
 
     if info.has_kind(ProjectKind.NODEJS):
         pj = info.root / "package.json"
@@ -740,7 +751,6 @@ def language_lint_step(info: ProjectInfo) -> None:
     # Fail fast when the tool is missing — a silent skip recreates the hole.
     workflows = info.root / ".github" / "workflows"
     if workflows.is_dir() and any(workflows.glob("*.y*ml")):
-        import shutil
         if shutil.which("actionlint") is None:
             print(
                 f"{RED}✗ actionlint is required to lint .github/workflows/ but "
@@ -1011,10 +1021,10 @@ def ensure_cliff_gitignore(root: Path) -> None:
 # ── Helpers ──────────────────────────────────────────────────────────────────
 
 
-def run(cmd: list[str], cwd: Path, *, check: bool = True) -> subprocess.CompletedProcess[str]:
+def run(cmd: list[str], cwd: Path, *, check: bool = True, timeout: int = 600) -> subprocess.CompletedProcess[str]:
     """Run a command, print it, stream output, and fail fast on error."""
     print(f"  $ {' '.join(cmd)}")
-    result = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=600)
+    result = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=timeout)
     if result.stdout.strip():
         print(result.stdout.strip())
     if result.stderr.strip():
@@ -1023,6 +1033,74 @@ def run(cmd: list[str], cwd: Path, *, check: bool = True) -> subprocess.Complete
         print(f"\n{RED}✗ FAILED (exit {result.returncode}): {' '.join(cmd)}{NC}", file=sys.stderr)
         sys.exit(result.returncode)
     return result
+
+
+def secret_scan_step(root: Path) -> None:
+    """Step 3b: scan everything that can ship for credentials with trufflehog.
+
+    The .mega-linter.yml comment that leaves gitleaks out of CI says publish.py
+    does this scan, so nothing else covers it. Fails closed: a missing tool, a
+    timeout or an unexpected exit code means "not scanned", which is not clean.
+    Findings are printed as detector + file only. run() is not used here because
+    it echoes stdout, and the JSON on stdout holds the secret itself.
+    """
+    trufflehog = shutil.which("trufflehog")
+    if trufflehog is None:
+        print(
+            f"{RED}✗ trufflehog is required to scan for secrets but is not "
+            f"installed — install it with: brew install trufflehog{NC}",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+    scan_root = str(root.resolve())
+    # Only untracked AND ignored paths are left out of the walk: a tracked file
+    # ships even when .gitignore also matches it, so it stays in the scan.
+    ignored = subprocess.run(
+        ["git", "ls-files", "-z", "--others", "--ignored", "--exclude-standard", "--directory"],
+        cwd=root, capture_output=True, text=True, timeout=120, check=True,
+    ).stdout.split("\0")
+    skip_paths = [".git", *(rel.rstrip("/") for rel in ignored if rel)]
+    # re.escape writes "\ " for a space, which the Go regex engine rejects.
+    excluded = ["^" + re.escape(f"{scan_root}/{rel}").replace("\\ ", " ") + "(/|$)" for rel in skip_paths]
+    with tempfile.TemporaryDirectory() as tmp:
+        exclude_file = Path(tmp) / "exclude.txt"
+        exclude_file.write_text("\n".join(excluded) + "\n", encoding="utf-8")
+        try:
+            result = subprocess.run(
+                [
+                    trufflehog, "filesystem", scan_root, "--json", "--no-update", "--fail",
+                    # The default set omits expired or unreachable credentials,
+                    # and a committed secret is a leak in any state.
+                    "--results=verified,unknown,unverified,filtered_unverified",
+                    "-x", str(exclude_file),
+                ],
+                cwd=root, capture_output=True, text=True, timeout=900,
+            )
+        except subprocess.TimeoutExpired:
+            print(f"{RED}✗ trufflehog timed out — the tree was NOT fully scanned.{NC}", file=sys.stderr)
+            sys.exit(1)
+    if result.returncode == 0:
+        print(f"{GREEN}ok no credentials detected (trufflehog){NC}")
+        return
+    if result.returncode != 183:  # 183 is the --fail code for "findings"
+        print(
+            f"{RED}✗ trufflehog exited {result.returncode} — the scan did not complete.{NC}\n{result.stderr}",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+    for line in result.stdout.splitlines():
+        if not line.startswith("{"):
+            continue
+        finding = json.loads(line)
+        source = finding.get("SourceMetadata", {}).get("Data", {}).get("Filesystem", {})
+        print(
+            f"{RED}✗ {finding.get('DetectorName', '?')} credential in "
+            f"{source.get('file', '?')}:{source.get('line', '?')}{NC}",
+            file=sys.stderr,
+        )
+    print(f"{RED}✗ Credentials found. Remove them, and rotate any that were real.{NC}", file=sys.stderr)
+    sys.exit(1)
+
 
 def claude_plugin_validate_step(info: ProjectInfo, plugin_root: Path, cwd: Path) -> None:
     """Step 5b: Claude Code-native plugin validation (CC 2.1.283+).
@@ -1040,7 +1118,6 @@ def claude_plugin_validate_step(info: ProjectInfo, plugin_root: Path, cwd: Path)
     print(f"\n{BLUE}=== Step 5b: claude plugin validate (CC-native, mandatory) ==={NC}")
     # actionlint semantics: fail fast when the binary is missing — a silent
     # skip would recreate the unvalidated-instrument hole.
-    import shutil
     if shutil.which("claude") is None:
         print(
             f"{RED}✗ claude (Claude Code CLI) is required to validate the plugin "
@@ -1461,6 +1538,11 @@ Examples:
     print(f"\n{BLUE}=== Step 3: Language-native lint (mandatory) ==={NC}")
     language_lint_step(info)
 
+    # ── Step 3b: Secret scan (MANDATORY) ──
+    # Before the slow CPV steps, so a leaked credential stops the run early.
+    print(f"\n{BLUE}=== Step 3b: Secret scan (mandatory) ==={NC}")
+    secret_scan_step(plugin_root)
+
     # ── Step 4: CPV lint — applies when the repo is a claude-plugin ──
     # cpv-remote-validate lint runs markdownlint/ruff/mypy/yamllint/toml
     # across the whole tree. Any non-zero exit fails the pipeline. NO bypass.
@@ -1470,7 +1552,7 @@ Examples:
             # Pinned to the CPV release the pipeline was migrated with, so a
             # future stricter CPV release cannot silently red-light this gate
             # (Reliability #1: a floating ref is a mid-release behavior change).
-            "uvx", "--from", "git+https://github.com/Emasoft/claude-plugins-validation@v5.21.1",
+            "uvx", "--from", "git+https://github.com/Emasoft/claude-plugins-validation@v5.39.8",
             "--with", "pyyaml", "cpv-remote-validate", "lint", str(plugin_root),
         ], cwd=git_root)
         print(f"{GREEN}ok CPV lint passed with zero errors{NC}")
@@ -1484,11 +1566,11 @@ Examples:
     if info.has_kind(ProjectKind.CLAUDE_PLUGIN):
         print(f"\n{BLUE}=== Step 5: CPV strict validate plugin (mandatory) ==={NC}")
         run([
-            # Same @v5.21.1 pin as the lint step above — CI and the local gate
+            # Same @v5.39.8 pin as the lint step above — CI and the local gate
             # must run the same validator generation.
-            "uvx", "--from", "git+https://github.com/Emasoft/claude-plugins-validation@v5.21.1",
+            "uvx", "--from", "git+https://github.com/Emasoft/claude-plugins-validation@v5.39.8",
             "--with", "pyyaml", "cpv-remote-validate", "plugin", str(plugin_root), "--strict",
-        ], cwd=git_root)
+        ], cwd=git_root, timeout=1800)
         print(f"{GREEN}ok CPV strict validation passed{NC}")
     else:
         print(f"\n{YELLOW}=== Step 5: CPV strict validate — skipped (not a claude plugin){NC}")

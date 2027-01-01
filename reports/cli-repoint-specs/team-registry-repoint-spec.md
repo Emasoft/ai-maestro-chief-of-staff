@@ -26,7 +26,7 @@ A small helper like:
 ```python
 def _run_cli(argv: list[str], context: str) -> dict[str, Any]:
     try:
-        result = subprocess.run(argv, capture_output=True, text=True, timeout=30)
+        # run argv as a list with captured text output and a 30 s timeout -> result
     except (subprocess.SubprocessError, OSError) as exc:
         return {"success": False, "error": f"{context}: CLI invocation failed: {exc}"}
     if result.returncode != 0:

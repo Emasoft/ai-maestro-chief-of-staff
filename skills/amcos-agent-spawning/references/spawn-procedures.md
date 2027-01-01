@@ -221,7 +221,7 @@ Send via the `amp-send` CLI:
 spawn_config = {
     "agent_type": "code-implementer",
     "task": "Implement JWT authentication",
-    "project": "/Users/dev/myproject",
+    "project": "~/myproject",
     "timeout": 7200,  # 2 hours
     "priority": "high",
     "skills": ["python-development", "security-basics"]
@@ -239,7 +239,7 @@ for i in range(3):
     spawn_config = {
         "agent_type": "test-engineer",
         "task": f"Write tests for module {i+1}",
-        "project": "/Users/dev/myproject",
+        "project": "~/myproject",
         "dependencies": ["code-impl-auth-01"]  # Wait for auth complete
     }
     spawn_agent(spawn_config)

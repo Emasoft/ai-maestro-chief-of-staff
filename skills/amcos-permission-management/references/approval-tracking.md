@@ -298,7 +298,7 @@ active_requests:
       agent_name: "backend-api-03"
       agent_role: "backend-developer"
       task: "Implement user settings API endpoints"
-      working_directory: "/Users/dev/project/api"
+      working_directory: "~/project/api"
       expected_duration: "3 hours"
       resource_requirements: "standard"
 
@@ -393,7 +393,7 @@ entry = register_request(
         "agent_name": "docs-writer-01",
         "agent_role": "documentation-writer",
         "task": "Generate API documentation",
-        "working_directory": "/Users/dev/project/docs",
+        "working_directory": "~/project/docs",
         "expected_duration": "2 hours",
         "resource_requirements": "low"
     },

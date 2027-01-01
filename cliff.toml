@@ -7,18 +7,26 @@ header = """
 
 All notable changes to this project will be documented in this file.
 """
+# Every line starts at column 0 and no line ends in spaces: CPV strict lints the
+# generated CHANGELOG.md, and an indented "## [x]" is not parsed as a heading.
+# The blank line comes BEFORE each section and group, never after: the oldest
+# section ends the file, and a trailing blank line there fails MD012.
 body = """
-{% if version %}    ## [{{ version | trim_start_matches(pat="v") }}] - {{ timestamp | date(format="%Y-%m-%d") }}
-{% else %}    ## [Unreleased]
-{% endif %}{% for group, commits in commits | group_by(attribute="group") %}
-    ### {{ group | upper_first }}
-    {% for commit in commits %}
-        - {% if commit.breaking %}[**breaking**] {% endif %}{{ commit.message | upper_first }}    {% endfor %}
-{% endfor %}
+{% if version %}
+## [{{ version | trim_start_matches(pat="v") }}] - {{ timestamp | date(format="%Y-%m-%d") }}
+{% else %}
+## [Unreleased]
+{% endif -%}
+{% for group, commits in commits | group_by(attribute="group") %}
+### {{ group | upper_first }}
 
+{% for commit in commits -%}
+- {% if commit.breaking %}[**breaking**] {% endif %}{{ commit.message | trim | upper_first }}
+{% endfor -%}
+{% endfor -%}
 """
 trim = true
-footer = ""
+# No `footer` key: an empty footer still writes a newline at the end of the file.
 
 [git]
 conventional_commits = true

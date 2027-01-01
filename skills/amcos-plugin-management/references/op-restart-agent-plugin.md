@@ -72,7 +72,7 @@ For slow systems, use a longer wait time option if available.
 
 #### Step 4: Verify Agent Resumed
 
-Use the `ai-maestro-agents-management` skill to check the agent's status. Expected status: running.
+Use the `ai-maestro-agents-management` skill to check that the agent is online.
 
 Then via the `amp-send` CLI, send a confirmation request:
 - **Recipient**: the target agent session name
@@ -127,7 +127,7 @@ For agent `dev-backend-alice`:
 2. Wait 30 seconds
 3. Use the `ai-maestro-agents-management` skill to restart agent `dev-backend-alice`
 4. Wait for restart to complete
-5. Use the `ai-maestro-agents-management` skill to check the agent's status (expected: running)
+5. Use the `ai-maestro-agents-management` skill to check that the agent is online
 6. Via the `amp-send` CLI, send a confirmation request:
    - **Recipient**: `dev-backend-alice`
    - **Subject**: `Restart Complete`

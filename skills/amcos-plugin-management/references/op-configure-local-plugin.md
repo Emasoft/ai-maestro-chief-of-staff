@@ -154,8 +154,8 @@ claude --plugin-dir /path/to/my-plugin
 ```bash
 # Launch with two plugins
 claude \
-  --plugin-dir /Users/dev/projects/plugin-alpha \
-  --plugin-dir /Users/dev/projects/plugin-beta
+  --plugin-dir ~/projects/plugin-alpha \
+  --plugin-dir ~/projects/plugin-beta
 
 # Verify both loaded
 /hooks
@@ -168,7 +168,7 @@ When spawning an agent with a local plugin:
 
 ```bash
 SESSION_NAME="amoa-test-orchestrator"
-PLUGIN_SOURCE="/Users/dev/projects/ai-maestro-orchestrator-agent"
+PLUGIN_SOURCE="~/projects/ai-maestro-orchestrator-agent"
 PLUGIN_DEST="$HOME/agents/$SESSION_NAME/.claude/plugins/ai-maestro-orchestrator-agent"
 
 # Create destination
