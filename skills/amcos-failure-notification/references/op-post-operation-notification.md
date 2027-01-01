@@ -49,7 +49,7 @@ Verify the operation succeeded before notifying.
 
 Use the `ai-maestro-agents-management` skill to check the target agent's status:
 - For skill installation: verify the skill is registered on the agent
-- For agent restart: verify the agent session is active and status shows "running"
+- For agent restart: verify the agent session is active and the agent is online
 - For configuration changes: verify the change took effect
 
 ### Step 2: Compose Success Message

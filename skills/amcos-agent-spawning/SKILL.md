@@ -71,7 +71,7 @@ Required: `repo`, `project`, `read:project`. If missing, request human to run `g
 |------|----------------|
 | Pre-flight | OAuth scopes confirmed |
 | Spawn | tmux session created, agent running |
-| Registry | Agent registered as "running" |
+| Registry | Agent registered and online |
 
 ## Error Handling
 

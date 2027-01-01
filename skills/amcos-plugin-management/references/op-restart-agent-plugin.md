@@ -101,7 +101,7 @@ Copy this checklist and track your progress:
 - [ ] Wait for acknowledgment (or timeout)
 - [ ] Execute restart via `ai-maestro-agents-management` skill
 - [ ] Wait for agent to come back online
-- [ ] Verify status is "running"
+- [ ] Verify the agent is online
 - [ ] Send confirmation request
 - [ ] Log restart event in registry
 
@@ -151,7 +151,7 @@ For agents `dev-backend-alice` and `dev-frontend-bob`:
 | Error | Cause | Resolution |
 |-------|-------|------------|
 | Agent not responding after restart | Restart failed | Check tmux session, retry restart via the skill |
-| Status not "running" | Claude Code crashed | Check logs, try force restart via the skill |
+| Agent not online | Claude Code crashed | Check logs, try force restart via the skill |
 | Old plugins still loaded | Cache issue | Clear plugin cache before restart |
 | New hooks not appearing | Plugin not properly installed | Verify plugin installation before restart |
 | Restart hangs | Long-running task interrupted | Use force option if available |

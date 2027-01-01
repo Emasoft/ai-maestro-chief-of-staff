@@ -279,6 +279,10 @@ This timeout is consistent to simplify timeout handling logic.
 
 ### 3.1 Status definitions and transitions
 
+These are the states you record in your own audit trail. The server knows only
+`pending`, `local-approved`, `remote-approved`, `dual-approved`, `executed` and
+`rejected`; use those with `aimaestro-governance.sh requests --status`.
+
 ```
 pending --> approved --> executing --> completed
    |            |           |
@@ -458,7 +462,7 @@ For type: `critical_operation`
 
 If critical operation receives no response after extended timeout:
 
-1. Update status to "timeout"
+1. Reject the request via the CLI, and record "timeout" in the audit trail
 2. Nothing to move: the request keeps its final status
 3. Log final auto-reject
 4. Notify requester:
@@ -570,7 +574,7 @@ Expected result format:
 
 On success:
 
-1. Update status to "completed"
+1. Record "completed" in the audit trail
 2. Nothing to move: the request keeps its final status
 3. Log completion to audit trail:
    ```
@@ -586,7 +590,7 @@ On success:
 
 On failure:
 
-1. Update status to "failed"
+1. Record "failed" in the audit trail
 2. Log failure to audit trail:
    ```
    [2026-02-01T13:00:10Z] [AR-xxx] [EXEC_DONE] result=failure duration=2000ms error="Directory already exists"
@@ -648,7 +652,7 @@ Log rollback completion:
 
 **If rollback fails**:
 
-1. Update status to "failed" with `rollback_failed: true` flag
+1. Record "failed" in the audit trail with `rollback_failed: true` flag
 2. Log rollback failure:
    ```
    [2026-02-01T13:00:15Z] [AR-xxx] [ROLLBACK_DONE] result=failure error="Cannot remove tmux session: permission denied"

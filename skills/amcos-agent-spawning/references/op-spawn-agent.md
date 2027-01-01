@@ -119,7 +119,7 @@ Copy this checklist and track your progress:
 - [ ] Verify plugin exists in marketplace cache
 - [ ] Copy plugin to agent's local folder
 - [ ] Create agent via `ai-maestro-agents-management` skill
-- [ ] Verify agent status is "running"
+- [ ] Verify the agent is online
 - [ ] Register agent in team registry
 - [ ] Send welcome message via `amp-send`
 - [ ] Confirm agent acknowledgment received
@@ -135,7 +135,7 @@ Copy this checklist and track your progress:
    - **Directory**: `~/agents/amoa-svgbbox-orchestrator`
    - **Task**: `Orchestrate tasks for svgbbox-library-team`
    - **Program args**: include `--dangerously-skip-permissions`, `--chrome`, `--add-dir /tmp`, `--plugin-dir ~/agents/amoa-svgbbox-orchestrator/.claude/plugins/ai-maestro-orchestrator-agent`, `--agent ai-maestro-orchestrator-main-agent`
-4. Use the `ai-maestro-agents-management` skill to verify status is "running"
+4. Use the `ai-maestro-agents-management` skill to verify that the agent is online
 5. Register in team registry:
    ```bash
    uv run python scripts/amcos_team_registry.py add-agent \
@@ -155,7 +155,7 @@ Copy this checklist and track your progress:
    - **Directory**: `~/agents/svgbbox-programmer-001`
    - **Task**: `Implement authentication module for svgbbox`
    - **Program args**: include `--dangerously-skip-permissions`, `--chrome`, `--add-dir /tmp`, `--plugin-dir ~/agents/svgbbox-programmer-001/.claude/plugins/ai-maestro-programmer-agent`, `--agent ai-maestro-programmer-main-agent`
-4. Use the `ai-maestro-agents-management` skill to verify status is "running"
+4. Use the `ai-maestro-agents-management` skill to verify that the agent is online
 5. Register in team registry:
    ```bash
    uv run python scripts/amcos_team_registry.py add-agent \
@@ -173,7 +173,7 @@ Copy this checklist and track your progress:
 | Plugin not found in cache | Plugin not installed from marketplace | Install the plugin from the marketplace first |
 | Session name already exists | Name collision | Choose a different unique session name |
 | tmux session creation failed | tmux not installed or permission issue | Install tmux or check permissions |
-| Agent status not "running" | Initialization failed | Check agent logs, retry with debug options |
+| Agent not online | Initialization failed | Check agent logs, retry with debug options |
 | AI Maestro unreachable | Service not running | Start AI Maestro service |
 
 ## Related Operations

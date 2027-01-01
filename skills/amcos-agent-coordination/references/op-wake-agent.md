@@ -62,11 +62,10 @@ Verify the state file exists at `~/.ai-maestro/agent-states/<agent-session-name>
 
 ### Step 2: Check Resource Availability
 
-`list` has no `--filter-status`/`--count` — list the team and count "running"
-entries yourself:
+Count the agents that are online now:
 
 ```bash
-RUNNING_COUNT=$(uv run python scripts/amcos_team_registry.py list --team "<team>" | awk '$NF=="running"' | wc -l)
+RUNNING_COUNT=$(aimaestro-agent.sh list --status online --json | jq "if type == \"array\" then length else (.agents // [] | length) end")
 MAX_AGENTS=5
 
 if [ "$RUNNING_COUNT" -ge "$MAX_AGENTS" ]; then
@@ -124,7 +123,7 @@ Copy this checklist and track your progress:
 - [ ] Verify hibernation state file exists
 - [ ] Check resource availability (running agent count)
 - [ ] Execute wake via `ai-maestro-agents-management` skill
-- [ ] Verify agent status is "running"
+- [ ] Verify the agent is online
 - [ ] Send wake notification via `amp-send`
 - [ ] Wait for agent confirmation response
 - [ ] Request state restoration if needed
@@ -144,11 +143,11 @@ For agent `dev-frontend-bob`:
    ```
 2. Check capacity:
    ```bash
-   RUNNING=$(uv run python scripts/amcos_team_registry.py list --team "<team>" | awk '$NF=="running"' | wc -l)
+   RUNNING=$(aimaestro-agent.sh list --status online --json | jq "if type == \"array\" then length else (.agents // [] | length) end")
    echo "Currently running: $RUNNING / 5"
    ```
 3. Use the `ai-maestro-agents-management` skill to wake agent `dev-frontend-bob`
-4. Use the `ai-maestro-agents-management` skill to verify status is "running"
+4. Use the `ai-maestro-agents-management` skill to verify that the agent is online
 5. Send via the `amp-send` CLI: `amp-send dev-frontend-bob "Good Morning - Wake Notification" "You have been woken for the morning work session. Please confirm operational and restore your previous context." --type notification --priority high`
    - **Recipient**: `dev-frontend-bob`
    - **Subject**: `Good Morning - Wake Notification`

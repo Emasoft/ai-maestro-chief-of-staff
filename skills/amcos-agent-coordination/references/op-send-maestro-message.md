@@ -139,7 +139,7 @@ To broadcast to all running agents:
    `--team`, no `--filter-status`/`--names-only`; its output is a plain-text
    table — filter it yourself):
    ```bash
-   AGENTS=$(uv run python scripts/amcos_team_registry.py list --team "<team>" | awk '$NF=="running"{print $1}')
+   AGENTS=$(aimaestro-agent.sh list --status online --json | jq -r "(if type == \"array\" then . else .agents end)[].name")
    ```
 2. For each agent, send via the `amp-send` CLI: `amp-send <agent> "Team Announcement" "<message>" --type notification --priority normal`.
    - **Recipient**: the agent session name

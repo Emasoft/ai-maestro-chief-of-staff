@@ -69,7 +69,7 @@ Copy this checklist and track your progress:
 1. Check the setup: `amp-project-info.sh --team <team-id>` and `amp-project-repos.sh --team <team-id>`. If the project or its repositories are missing, ask the MANAGER.
 2. Add any missing base member with the `amcos-agent-spawning` skill. The MANAGER's team-creation mandate covers this (R30.1). The team stays frozen until Architect, Orchestrator, Integrator and Member are all present.
 3. Have each agent clone the project repositories into its own work directory: `amp-clone-repo.sh <url>`. `amp-list-local-repos.sh` shows what it has.
-4. Run PROCEDURE 1 for each new agent.
+4. Run PROCEDURE 1 for each new agent. In its handoff give the repository path and its GitHub `owner/repo`: with several repositories, every git command uses `git -C <path>` and every `gh` command uses `--repo <owner/repo>`.
 5. Report the roster to the MANAGER with `amp-send.sh`. The MANAGER then sends the requirements to the Architect.
 
 ### Validate Handoff Document

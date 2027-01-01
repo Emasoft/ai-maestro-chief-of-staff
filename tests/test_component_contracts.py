@@ -488,6 +488,22 @@ def test_components_never_teach_the_refused_update_status_command() -> None:
     assert not offenders, f"component(s) teach a command that always fails: {offenders}"
 
 
+def test_components_never_check_for_a_running_agent_status() -> None:
+    """No component may tell an agent to look for an agent status called "running".
+
+    The server has no such status, so the check never succeeds and the wake
+    capacity count built on it was always zero. Agents are checked as online.
+    """
+    offenders = [
+        f"{p.relative_to(PLUGIN_ROOT)}:{i}"
+        for d in (SKILLS_DIR, AGENTS_DIR, COMMANDS_DIR)
+        for p in sorted(d.rglob("*.md"))
+        for i, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1)
+        if "\"running\"" in line
+    ]
+    assert not offenders, f"line(s) check for a status the server does not have: {offenders}"
+
+
 @pytest.mark.parametrize("agent", AGENT_FILES, ids=[_id(p) for p in AGENT_FILES])
 def test_agent_declares_no_model_pin(agent: Path) -> None:
     """No agent — main or sub — may pin `model:` (RP-MODEL-01, role-plugins-spec 1.1.0).

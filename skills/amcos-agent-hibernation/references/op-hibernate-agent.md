@@ -33,7 +33,7 @@ parent-skill: amcos-agent-hibernation
 
 ## Prerequisites
 
-- Agent exists and is in "running" state
+- Agent exists and is online
 - AI Maestro is running locally
 - The `ai-maestro-agents-management` skill is available
 - The `amp-send`/`amp-inbox`/`amp-read`/`amp-reply` CLIs are available

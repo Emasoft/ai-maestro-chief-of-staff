@@ -33,7 +33,7 @@ parent-skill: amcos-agent-termination
 
 ## Prerequisites
 
-- Agent exists and is in "running" state
+- Agent exists and is online
 - AI Maestro is running locally
 - The `ai-maestro-agents-management` skill is available
 - The `amp-send`/`amp-inbox` CLIs are available
