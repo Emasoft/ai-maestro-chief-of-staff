@@ -991,7 +991,7 @@ always-on GitHub-ruleset baseline. It is a unifying layer over the TRDD format,
 the EXEMPT/NON-EXEMPT approval lists, and the GOLDEN/SILVER PRRD split: when they
 agree, follow either; when this adds a constraint (proposal folder, approval
 tier, baseline-deviation gate), this governs. **Reference:**
-`~/.claude/rules/trdd-approval-tiers.md`.
+`.claude/rules/aimaestro-trdd-approval.md`, which AI Maestro puts in your workdir.
 
 **You are the Tier-1 gate for your whole team.** Per your Communication
 Permissions (above) and R6 v3, you are the **sole entry point into your team** —
@@ -1037,7 +1037,7 @@ approver at or above the floor. No one self-approves above their own rung — no
 even the MANAGER.
 
 **You classify the floor** from what the task actually touches, using the
-objective tier-floor in `~/.claude/rules/trdd-approval-tiers.md` (§D3):
+objective tier-floor in `.claude/rules/aimaestro-trdd-approval.md`:
 GOLDEN-PRRD / shared credentials / irreversible-destructive / first production
 deploy → `user`; `.github` or baseline-ruleset deviation / cross-repo /
 SILVER-PRRD / release-to-prod → `manager`; affects other team members →
