@@ -77,9 +77,12 @@ llm_externalizer_output/
 .tldr/
 .tldr_session_*
 
-# Agent reports (private data — never commit; see agent-reports-location rule)
-/reports/
+# reports/ is tracked: final reports only, run through sanitize-reports first.
+# Raw, intermediate and private agent output goes to reports_dev/. The two
+# janitor folders hold run logs about one machine, so they stay out.
 /reports_dev/
+/reports/janitor-memory-subconscious-agent/
+/reports/trdd-reconciliation/
 
 # Added by CPV standardize
 .coverage
