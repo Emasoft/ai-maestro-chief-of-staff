@@ -2,3 +2,6 @@
 # their changes did not ship, so the changelog must not list them.
 b4af73625a456acc886f81d2108a33e8b02ae73e
 e321d52a0472c8a73859da7cd295a044281ea0a1
+# The two merge commits that close old branches: housekeeping, not a change.
+6bc4cf8ccf9f7698ec3b16dd18abf672573e975b
+3dea7f60616509902f1c754e5dd277b636005f3c
