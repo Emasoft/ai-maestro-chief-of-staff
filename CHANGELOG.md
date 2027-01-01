@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.37.1] - 2027-01-01
+
+### Bug Fixes
+
+- List and remove-agent read the real team record (#34)
+
 ## [2.37.0] - 2027-01-01
 
 ### Bug Fixes
@@ -48,6 +54,7 @@ All notable changes to this project will be documented in this file.
 - Leave out two March commits whose changes did not ship
 - Leave the two branch-closing merges out
 - Keep only what is current before the move to the cloud
+- V2.37.0
 
 ### Styling
 
