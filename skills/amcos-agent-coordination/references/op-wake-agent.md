@@ -107,11 +107,11 @@ If the agent needs context restoration, send via the `amp-send` CLI: `amp-send <
 
 ### Step 6: Update Team Registry
 
+There is nothing to write. The registry status follows what the agent is really
+doing, and `update-status` is refused by design. Confirm that it shows `running`:
+
 ```bash
-uv run python scripts/amcos_team_registry.py update-status \
-  --team "<team>" \
-  --agent-name "<agent-session-name>" \
-  --status "running"
+uv run python scripts/amcos_team_registry.py list --team "<team>"
 ```
 
 ### Step 7: Log Wake Event
@@ -157,13 +157,7 @@ For agent `dev-frontend-bob`:
    - **Subject**: `Good Morning - Wake Notification`
    - **Priority**: `high`
    - **Content**: type `wake-notification`, message: "You have been woken for the morning work session. Please confirm operational and restore your previous context."
-6. Update registry:
-   ```bash
-   uv run python scripts/amcos_team_registry.py update-status \
-     --team "<team>" \
-     --agent-name "dev-frontend-bob" \
-     --status "running"
-   ```
+6. Confirm that the registry now shows `running`: `uv run python scripts/amcos_team_registry.py list --team "<team>"`
 7. Log the event (no `log` subcommand exists — send a team notification via
    `amp-send` instead): "Morning work session start."
 

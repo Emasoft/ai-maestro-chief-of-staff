@@ -50,7 +50,7 @@ Determine which registry operation is needed:
 |-------|---------|
 | New agent | `add-agent` |
 | Agent removed | `remove-agent` |
-| Status change | `update-status` |
+| Status change | None: it follows hibernate, wake or delete |
 
 `amcos_team_registry.py` has no `update-role` and no `log` subcommand — a role
 change or event log is not tracked by this script; use `amp-send` to
@@ -75,13 +75,8 @@ uv run python scripts/amcos_team_registry.py remove-agent \
   --agent-name "<agent-session-name>"
 ```
 
-**Update status:**
-```bash
-uv run python scripts/amcos_team_registry.py update-status \
-  --team "<team>" \
-  --agent-name "<agent-session-name>" \
-  --status "<running|hibernated|terminated>"
-```
+**Status change:** there is no command for this. The status follows the lifecycle
+action (hibernate, wake or delete), and `update-status` is refused by design.
 
 ### Step 3: Verify Update
 
@@ -146,11 +141,7 @@ uv run python scripts/amcos_team_registry.py list --team "$TEAM_NAME"
 SESSION_NAME="dev-frontend-bob"
 TEAM_NAME="webapp-team"
 
-# Update status
-uv run python scripts/amcos_team_registry.py update-status \
-  --team "$TEAM_NAME" \
-  --agent-name "$SESSION_NAME" \
-  --status "hibernated"
+# Nothing to write: hibernating the agent already changed its status
 
 # Log hibernation — no log subcommand exists; use amp-send instead:
 # "Idle timeout exceeded (30 min)"
@@ -165,7 +156,7 @@ uv run python scripts/amcos_team_registry.py list --team "$TEAM_NAME"
 | Error | Cause | Resolution |
 |-------|-------|------------|
 | Registry file not found | First run or file deleted | Run `create` command to initialize registry |
-| Agent already exists | Duplicate add-agent call | Use update-status instead or remove first |
+| Agent already exists | Duplicate add-agent call | Already registered: nothing to do, or remove it first to add it again |
 | Agent not found | Wrong name or already removed | Check agent name with `list` command |
 | Permission denied | File permissions issue | Check write permissions on .ai-maestro directory |
 | JSON parse error | Corrupt registry file | Restore from backup or recreate |
@@ -175,5 +166,5 @@ uv run python scripts/amcos_team_registry.py list --team "$TEAM_NAME"
 
 - [op-spawn-agent.md](op-spawn-agent.md) - Spawn agent (calls add-agent)
 - [op-terminate-agent.md](op-terminate-agent.md) - Terminate agent (calls remove-agent)
-- [op-hibernate-agent.md](op-hibernate-agent.md) - Hibernate agent (calls update-status)
-- [op-wake-agent.md](op-wake-agent.md) - Wake agent (calls update-status)
+- [op-hibernate-agent.md](op-hibernate-agent.md) - Hibernate agent (the status follows by itself)
+- [op-wake-agent.md](op-wake-agent.md) - Wake agent (the status follows by itself)

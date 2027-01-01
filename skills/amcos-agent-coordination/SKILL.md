@@ -33,7 +33,7 @@ Manages team registry, messaging, role boundaries, and delegation.
 
 ### Team Registry
 
-Commands: `create`, `add-agent`, `remove-agent`, `update-status`, `list`, `kanban-velocity`
+Commands: `create`, `add-agent`, `remove-agent`, `list`, `kanban-velocity`. An agent's status is never set by hand: it follows hibernate, wake and delete
 
 **Steps:** Identify type -> Execute -> Verify via `list`
 

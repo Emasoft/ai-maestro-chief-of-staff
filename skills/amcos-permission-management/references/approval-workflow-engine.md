@@ -332,9 +332,9 @@ pending --> approved --> executing --> completed
 
 ### 3.3 Moving requests from pending to history
 
-When a request receives a decision or times out, the server removes it from
-`pending` and adds it to `history` with its final status. You do not move it
-yourself. To see the result:
+When a request receives a decision or times out, its `status` changes and it no
+longer appears under `--status pending`. You do not move it yourself. To see all
+requests with their status:
 
 ```bash
 aimaestro-governance.sh requests

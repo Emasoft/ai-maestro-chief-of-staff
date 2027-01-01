@@ -179,7 +179,7 @@
 - [ ] Run appropriate command:
   - Add agent: `uv run python scripts/amcos_team_registry.py add-agent --team <team> --agent-name <agent-name> --role <role> --plugin <plugin> --host <host>`
   - Remove agent: `uv run python scripts/amcos_team_registry.py remove-agent --team <team> --agent-name <agent-name>`
-  - Update status: `uv run python scripts/amcos_team_registry.py update-status --team <team> --agent-name <agent-name> --status <status>`
+  - Status: nothing to run. It follows hibernate, wake and delete
 - [ ] Verify registry updated correctly: `uv run python scripts/amcos_team_registry.py list --team <team>`
 
 **Notify affected agents:**

@@ -75,11 +75,11 @@ This suspends the tmux session while preserving state.
 
 ### Step 5: Update Team Registry
 
+There is nothing to write. The registry status follows what the agent is really
+doing, and `update-status` is refused by design. Confirm that it shows `hibernated`:
+
 ```bash
-uv run python scripts/amcos_team_registry.py update-status \
-  --team "<team>" \
-  --agent-name "<agent-session-name>" \
-  --status "hibernated"
+uv run python scripts/amcos_team_registry.py list --team "<team>"
 ```
 
 ### Step 6: Log Hibernation Event
@@ -114,13 +114,7 @@ For agent `dev-frontend-bob`:
    `amp-send dev-frontend-bob "Hibernation Notice" "End of day hibernation in 30 seconds." --type hibernation-warning --priority high`
 4. Wait 30 seconds
 5. Use the `ai-maestro-agents-management` skill to hibernate agent `dev-frontend-bob`
-6. Update registry:
-   ```bash
-   uv run python scripts/amcos_team_registry.py update-status \
-     --team "<team>" \
-     --agent-name "dev-frontend-bob" \
-     --status "hibernated"
-   ```
+6. Confirm that the registry now shows `hibernated`: `uv run python scripts/amcos_team_registry.py list --team "<team>"`
 7. Log the event (no `log` subcommand exists — send a team notification via
    the `amp-send` CLI instead): "End of day - scheduled hibernation."
 

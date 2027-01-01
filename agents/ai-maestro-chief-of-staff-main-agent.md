@@ -539,7 +539,7 @@ For detailed procedures, see skills:
 ```bash
 uv run python scripts/amcos_team_registry.py <command> [args]
 ```
-Commands: `create`, `add-agent`, `remove-agent`, `update-status`, `list`, `kanban-velocity`
+Commands: `create`, `add-agent`, `remove-agent`, `list`, `kanban-velocity`. An agent's status is never set by hand: it follows hibernate, wake and delete
 
 **Agent Creation:**
 

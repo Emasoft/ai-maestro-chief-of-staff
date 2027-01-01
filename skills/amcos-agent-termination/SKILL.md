@@ -58,7 +58,7 @@ Always attempt graceful first.
 | Step | Expected Output |
 |------|----------------|
 | Termination | tmux session destroyed, process stopped |
-| Registry | Agent removed, status "terminated" |
+| Registry | Agent removed |
 | Cleanup | Resources freed, log entry written |
 
 ## Error Handling

@@ -473,6 +473,21 @@ def test_components_never_teach_direct_server_api_use() -> None:
     )
 
 
+def test_components_never_teach_the_refused_update_status_command() -> None:
+    """No component may tell an agent to run `amcos_team_registry.py update-status`.
+
+    The script refuses it permanently (ai-maestro#76: status reflects reality), yet
+    the hibernate, wake and registry docs still taught it as a required step.
+    """
+    offenders = [
+        f"{p.relative_to(PLUGIN_ROOT)}"
+        for d in (SKILLS_DIR, AGENTS_DIR, COMMANDS_DIR)
+        for p in sorted(d.rglob("*.md"))
+        if "amcos_team_registry.py update-status" in p.read_text(encoding="utf-8")
+    ]
+    assert not offenders, f"component(s) teach a command that always fails: {offenders}"
+
+
 @pytest.mark.parametrize("agent", AGENT_FILES, ids=[_id(p) for p in AGENT_FILES])
 def test_agent_declares_no_model_pin(agent: Path) -> None:
     """No agent — main or sub — may pin `model:` (RP-MODEL-01, role-plugins-spec 1.1.0).

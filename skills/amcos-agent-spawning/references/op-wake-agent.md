@@ -101,11 +101,11 @@ If the agent needs context restoration, send a state restoration request via the
 
 ### Step 6: Update Team Registry
 
+There is nothing to write. The registry status follows what the agent is really
+doing, and `update-status` is refused by design. Confirm that it shows `running`:
+
 ```bash
-uv run python scripts/amcos_team_registry.py update-status \
-  --team "<team>" \
-  --agent-name "<agent-session-name>" \
-  --status "running"
+uv run python scripts/amcos_team_registry.py list --team "<team>"
 ```
 
 ### Step 7: Log Wake Event
@@ -148,13 +148,7 @@ For agent `dev-frontend-bob`:
 4. Use the `ai-maestro-agents-management` skill to verify status is "running"
 5. Send a wake notification via the `amp-send` CLI:
    `amp-send dev-frontend-bob "Good Morning - Wake Notification" "You have been woken for the morning work session. Please confirm operational and restore your previous context." --type wake-notification --priority high`
-6. Update registry:
-   ```bash
-   uv run python scripts/amcos_team_registry.py update-status \
-     --team "<team>" \
-     --agent-name "dev-frontend-bob" \
-     --status "running"
-   ```
+6. Confirm that the registry now shows `running`: `uv run python scripts/amcos_team_registry.py list --team "<team>"`
 7. Log the event (no `log` subcommand exists — send a team notification via
    the `amp-send` CLI instead): "Morning work session start."
 
