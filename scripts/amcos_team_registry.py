@@ -243,7 +243,7 @@ def create_team(
         return result
 
     # COS#11 / #26: after a successful create, ensure the new board carries the
-    # canonical 14-stage column set (the TRDD `column:` enum, which COS owns).
+    # canonical 22-column set (the TRDD `column:` enum, which COS owns).
     # design (c) verify-and-correct: this GETs the board and only --sets on
     # drift, so the common case (server default already matches) is a no-op.
     # Fail-fast — propagate any CLI error from the column-ensure as the create

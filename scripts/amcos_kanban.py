@@ -7,7 +7,7 @@ PRESENTATION (label/color/icon) via its `DEFAULT_KANBAN_COLUMNS`. This module
 enforces that layer boundary:
 
   - `KANBAN_BOARD_COLUMN_IDS` is COS's single source of truth for the set
-    (14 lifecycle stages + 3 orthogonal exception states).
+    (19 lifecycle stages + 3 orthogonal exception states).
   - `ensure_kanban_columns()` (design (c) "verify-and-correct") reads a team's
     live column config, compares the returned id SET to the canonical set, and
     only `--set`s a fallback config when they DRIFT. The common case — a team
@@ -121,7 +121,7 @@ def ensure_kanban_columns(
     run_cli: Callable[[list[str], str], dict[str, Any]],
     teams_cli: str,
 ) -> dict[str, Any]:
-    """Ensure team `team_id`'s board carries the canonical 14-stage column set.
+    """Ensure team `team_id`'s board carries the canonical 22-column set.
 
     Design (c) verify-and-correct:
       1. `kanban-config <team_id> --get` and read the returned column-id SET.
@@ -174,7 +174,7 @@ def ensure_kanban_columns(
         "team_id": team_id,
         "message": (
             f"kanban columns drifted (had {sorted(set(current_ids))}); "
-            "set to the canonical 14-stage set"
+            "set to the canonical 22-column set"
         ),
     }
 
