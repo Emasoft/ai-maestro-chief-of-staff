@@ -6,7 +6,7 @@
 **Distribution**: Bundled with AI Maestro v0.26.0+.
 
 > **Scope note.** This document covers AMCOS *agent-lifecycle operations*. The authoritative **task workflow / kanban model** lives in [FULL_PROJECT_WORKFLOW.md](FULL_PROJECT_WORKFLOW.md) and [ROLE_BOUNDARIES.md](ROLE_BOUNDARIES.md), and the runtime source of truth is the TRDD `column:` pipeline (universal `prrd-trdd-kanban` skill in `ai-maestro-plugin`; the per-team `amcos-prrd-trdd-kanban` skill defers to it). Do not treat the kanban summary in §15 as a competing model — it points back to those.
-
+>
 > **Corrected fleet model (R6 v3).** The COS guards the **team boundary** and is the sole entry/exit point between its team and the governance layer; the MANAGER reaches team-internal agents only via the COS. Inside the team, ORCHESTRATOR ⇄ ARCHITECT / INTEGRATOR / MEMBER are DIRECT edges. The three in-team dialog loops (comprehension handshake before coding, in-dev blocker dialog, pre-PR "done?" gate) are ORCHESTRATOR-owned and the COS never relays them. The **INTEGRATOR** owns the column → `complete` flip; nobody self-marks completed.
 
 ---
@@ -522,7 +522,7 @@ All operations use intent-based skill references:
 > **The task lifecycle is NOT owned by the COS and is not defined here.** The
 > authoritative model is the TRDD `column:` pipeline; see
 > [FULL_PROJECT_WORKFLOW.md → "Kanban — the canonical TRDD `column:` pipeline"](FULL_PROJECT_WORKFLOW.md)
-> and the runtime granular `ama-*` skills (`ai-maestro-plugin` >= 2.7.9 —
+> and the runtime granular `ama-*` skills (`ai-maestro-plugin` >= 3.0.0 —
 > `ama-trdd-transition` et al., which replaced the monolithic
 > `prrd-trdd-kanban`), which the per-team `amcos-prrd-trdd-kanban` skill defers to.
 

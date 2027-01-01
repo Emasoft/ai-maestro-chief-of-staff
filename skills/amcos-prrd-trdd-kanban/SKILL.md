@@ -25,7 +25,7 @@ and `approval-tiers-and-zones.md` are the shared source of truth.
 
 ## Prerequisites
 
-- The granular `ama-*` skills (ai-maestro-plugin >= 2.7.9) for the shared
+- The granular `ama-*` skills (ai-maestro-plugin >= 3.0.0) for the shared
   PRRD/TRDD/kanban mechanics: `ama-prrd-get` / `ama-prrd-find` (read rules),
   `ama-prrd-propose` (relay a SILVER-PRRD change on a team agent's behalf,
   `--routed-via <cos-session>`), `ama-proposal-approvals` (relay a proposal's

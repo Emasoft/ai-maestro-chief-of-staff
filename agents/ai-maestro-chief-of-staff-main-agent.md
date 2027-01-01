@@ -265,7 +265,7 @@ MANAGER request, not N pings. That batching IS your load-absorption.
 > mechanism (recurring waved-through escalations become new
 > COS-AUTONOMOUS entries via a PRRD proposal): see
 > the `cos-delegation-authority.md` reference of the `ama-trdd-transition`
-> skill (`ai-maestro-plugin` >= 2.7.9 — the granular skills that replaced
+> skill (`ai-maestro-plugin` >= 3.0.0 — the granular skills that replaced
 > the monolithic `prrd-trdd-kanban`).
 
 ## A Refusal Is a Design Review — You Are a GUIDE, Not a GATE (CRITICAL — USER-ratified 2026-07-16)
