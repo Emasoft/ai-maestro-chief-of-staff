@@ -61,10 +61,6 @@
   - [12.3 AMAMA unreachable retry logic](#123-amama-unreachable-retry-logic)
   - [12.4 Duplicate request ID handling](#124-duplicate-request-id-handling)
 
-# Example: Approve a request (records the decision server-side)
-aimaestro-governance.sh approve AR-1706795200-abc123
-```
-
 ---
 
 Complete reference for the AMCOS approval workflow system, covering request submission, decision processing, timeout handling, and escalation procedures.
