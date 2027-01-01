@@ -329,9 +329,16 @@ def add_agent(
     return _run_cli(argv, f"Add agent '{agent_name}' to team '{team_id}'")
 
 
-def remove_agent(team_id: str, agent_id: str) -> dict[str, Any]:
-    """Remove an agent from a team via the immutable CLI (aimaestro-teams.sh remove-agent)."""
-    argv = [TEAMS_CLI, "remove-agent", team_id, agent_id]
+def remove_agent(team: dict[str, Any], agent_id: str) -> dict[str, Any]:
+    """Remove an agent from a team by sending the remaining members.
+
+    Not `aimaestro-teams.sh remove-agent`: that verb reads the current members
+    from the wrong level of the response, so it sends an empty list and drops
+    everybody (ai-maestro#194). `update --agents` takes the whole list from us.
+    """
+    team_id = str(team["id"])
+    remaining = [str(a) for a in team.get("agentIds", []) if a != agent_id]
+    argv = [TEAMS_CLI, "update", team_id, "--agents", ",".join(remaining)]
     return _run_cli(argv, f"Remove agent '{agent_id}' from team '{team_id}'")
 
 
@@ -383,8 +390,13 @@ def list_teams() -> dict[str, Any]:
 
 
 def get_team_by_name(team_name: str) -> dict[str, Any] | None:
-    """Find a team by name from the CLI. Returns the team dict or None."""
+    """Find a team by name from the CLI. Returns the team dict or None.
+
+    Raises if the teams cannot be read: "no such team" would be a false answer.
+    """
     data = list_teams()
+    if not data.get("success"):
+        raise RuntimeError(data.get("error", "List teams failed"))
     teams = data.get("teams", [])
     for team in teams:
         if team.get("name") == team_name:
@@ -401,51 +413,96 @@ def _resolve_team_id(team_name: str) -> str:
     return str(team.get("id") or team.get("_id") or team["name"])
 
 
+def _agents_by_id() -> dict[str, dict[str, Any]]:
+    """Index every registered agent by UUID (aimaestro-agent.sh list --json).
+
+    A team record holds only `agentIds`; names, titles and hosts live on the
+    agent records. Raises if the registry cannot be read: a roster without
+    names would look like a real answer.
+    """
+    result = _run_cli([AGENT_CLI, "list", "--json"], "List agents")
+    if not result.get("success"):
+        raise RuntimeError(result.get("error", "List agents failed"))
+    agents = result.get("data")
+    if not isinstance(agents, list):
+        raise RuntimeError("List agents: expected a JSON array")
+    return {str(a["id"]): a for a in agents if a.get("id")}
+
+
+def _agent_states() -> tuple[dict[str, str], str | None]:
+    """Map agent UUID to running | hibernated | crashed | never_woken.
+
+    Agent.status cannot tell these apart: a hibernated and a crashed agent both
+    read "offline". Returns (states, None), or ({}, error) when the roster
+    cannot be read, so the caller can still list the members and say why the
+    states are missing.
+    """
+    result = _run_cli([AGENT_CLI, "hibernation", "--json"], "Read agent states")
+    if not result.get("success"):
+        return {}, str(result.get("error", "Read agent states failed"))
+    data = result.get("data")
+    if not isinstance(data, dict) or not isinstance(data.get("agents"), list):
+        return {}, "Read agent states: unexpected response shape"
+    return {
+        str(a["agentId"]): str(a.get("state", "unknown"))
+        for a in data["agents"]
+        if a.get("agentId")
+    }, None
+
+
 def _resolve_agent_id(team: dict[str, Any], agent_name: str) -> str:
-    """Resolve an agent name to its id within a team. Raises if not found."""
-    agents = team.get("agents", [])
-    for agent in agents:
-        if agent.get("name") == agent_name:
-            return str(agent.get("id") or agent.get("_id") or agent["name"])
+    """Resolve an agent name to its UUID within a team. Raises if not found."""
+    agents = _agents_by_id()
+    for agent_id in team.get("agentIds", []):
+        if agents.get(agent_id, {}).get("name") == agent_name:
+            return str(agent_id)
     raise ValueError(
         f"Agent '{agent_name}' not found in team '{team.get('name', '?')}'"
     )
 
 
-def format_team_list(team: dict[str, Any]) -> str:
-    """Format a single team's agents as a readable list."""
-    lines = []
-    team_name = team.get("name", "unknown")
-    lines.append(f"Team: {team_name}")
-    lines.append(f"Repository: {team.get('repository', 'N/A')}")
-    lines.append("")
-    lines.append("Agents:")
-    lines.append("-" * 80)
-    lines.append(f"{'Name':<25} {'Role':<15} {'Host':<20} {'Status':<10}")
-    lines.append("-" * 80)
-
-    for agent in team.get("agents", []):
+def format_team_list(
+    team: dict[str, Any],
+    agents: dict[str, dict[str, Any]],
+    states: dict[str, str],
+) -> str:
+    """Format a single team's members as a readable table."""
+    github = team.get("githubProject") or {}
+    repository = "/".join(str(github[k]) for k in ("owner", "repo") if github.get(k))
+    lines = [
+        f"Team: {team.get('name', 'unknown')}",
+        f"Repository: {repository or 'N/A'}",
+        "",
+        "Agents:",
+        "-" * 80,
+        f"{'Name':<30} {'Title':<18} {'Host':<18} {'State':<12}",
+        "-" * 80,
+    ]
+    for agent_id in team.get("agentIds", []):
+        agent = agents.get(agent_id)
+        if agent is None:
+            lines.append(f"{agent_id} (not in the agent registry)")
+            continue
+        host = agent.get("hostName") or agent.get("hostId") or "?"
         lines.append(
-            f"{agent.get('name', '?'):<25} {agent.get('role', '?'):<15} "
-            f"{agent.get('host', '?'):<20} {agent.get('status', '?'):<10}"
+            f"{agent.get('name', '?'):<30} {agent.get('governanceTitle') or '-':<18} "
+            f"{host:<18} {states.get(agent_id, 'unknown'):<12}"
         )
-
     lines.append("")
-    lines.append(f"Last Updated: {team.get('contacts_last_updated', 'N/A')}")
+    lines.append(f"Last Updated: {team.get('updatedAt', 'N/A')}")
     return "\n".join(lines)
 
 
-def format_all_teams(data: dict[str, Any]) -> str:
-    """Format all teams as a readable summary."""
-    teams = data.get("teams", [])
+def format_listing(teams: list[dict[str, Any]]) -> str:
+    """Format the members of every given team, resolving names and states once."""
     if not teams:
         return "No teams registered."
-
-    lines = []
-    for team in teams:
-        lines.append(format_team_list(team))
-        lines.append("")
-    return "\n".join(lines)
+    agents = _agents_by_id()
+    states, states_error = _agent_states()
+    blocks = [format_team_list(team, agents, states) for team in teams]
+    if states_error:
+        blocks.append(f"States unknown. {states_error}")
+    return "\n\n".join(blocks)
 
 
 def main() -> int:
@@ -561,9 +618,8 @@ Examples:
             team = get_team_by_name(args.team)
             if team is None:
                 raise ValueError(f"Team '{args.team}' not found")
-            team_id = str(team.get("id") or team.get("_id") or team["name"])
             agent_id = _resolve_agent_id(team, args.agent_name)
-            result = remove_agent(team_id, agent_id)
+            result = remove_agent(team, agent_id)
             out.log(f"Remove agent '{args.agent_name}' from team '{args.team}'")
             out.log_json(result, label="remove-agent")
             print(json.dumps(result, separators=(",", ":")))
@@ -614,12 +670,15 @@ Examples:
                 team = get_team_by_name(args.team)
                 if team is None:
                     raise ValueError(f"Team '{args.team}' not found")
-                out.log(format_team_list(team))
+                teams = [team]
             else:
                 data = list_teams()
                 if not data.get("success"):
                     raise RuntimeError(data.get("error", "List teams failed"))
-                out.log(format_all_teams(data))
+                teams = data["teams"]
+            listing = format_listing(teams)
+            out.log(listing)
+            print(listing)
             out.summary("DONE", "Team listing complete")
             out.close()
             return 0
