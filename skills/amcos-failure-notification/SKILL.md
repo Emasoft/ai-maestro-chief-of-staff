@@ -88,4 +88,3 @@ Copy this checklist and track your progress:
 - [ ] Log failure and escalate if needed
 
 ## Resources
-

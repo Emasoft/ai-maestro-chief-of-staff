@@ -170,4 +170,3 @@ Send via the `amp-send` CLI to request emergency handoff:
 - **Subject**: `[EMERGENCY] Work handoff required`
 - **Priority**: `urgent`
 - **Content**: type `emergency-handoff-request`, message explaining the failure and deadline urgency, including failed agent name, critical tasks list, and action requested "reassign_critical_tasks`"
-

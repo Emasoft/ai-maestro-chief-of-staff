@@ -189,4 +189,3 @@ All handoff files are stored in: `docs_dev/handoffs/`
 4. **In Progress** - Recipient actively working on task
 5. **Completed** - Task finished, status: completed
 6. **Rejected** - Recipient cannot accept, status: rejected (with reason)
-

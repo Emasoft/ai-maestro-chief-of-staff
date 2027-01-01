@@ -5,7 +5,6 @@ parent-skill: amcos-recovery-execution
 
 # Operation: Emergency Work Handoff
 
-
 ## Contents
 
 - [Purpose](#purpose)

@@ -5,7 +5,6 @@ parent-skill: amcos-onboarding
 
 # Execute Onboarding Checklist
 
-
 ## Contents
 
 - [When to Apply](#when-to-apply)

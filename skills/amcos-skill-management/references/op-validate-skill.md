@@ -7,7 +7,6 @@ version: 1.0.0
 
 # Validate Skill Structure
 
-
 ## Contents
 
 - [When to Use](#when-to-use)

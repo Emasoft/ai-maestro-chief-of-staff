@@ -11,7 +11,6 @@
 
 ---
 
-
 | Priority | Action |
 |----------|--------|
 | URGENT | Interrupt current task, process immediately |

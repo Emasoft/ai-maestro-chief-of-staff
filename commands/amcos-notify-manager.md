@@ -96,7 +96,6 @@ Send via the `amp-send` CLI: `amp-send <recipient> "<subject>" "<message>" [--ty
 
 ## Message Content Structure
 
-
 Notifications to AMAMA include the following content fields:
 - **type**: the notification type (e.g., `issue_report`, `status_update`, `alert`)
 - **message**: the full notification message
@@ -195,4 +194,3 @@ If AMAMA is offline, messages are queued:
 - `/amcos-check-approval-status` - Check approval/notification status
 - `/amcos-staff-status` - View all agent status
 - `/amcos-resource-report` - Generate resource utilization report
-

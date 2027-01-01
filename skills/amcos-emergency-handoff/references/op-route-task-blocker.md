@@ -5,7 +5,6 @@ parent-skill: amcos-emergency-handoff
 
 # Operation: Route Task Blocker
 
-
 ## Contents
 
 - [Purpose](#purpose)

@@ -5,7 +5,6 @@ parent-skill: amcos-skill-management
 
 # Generate Agent Prompt XML
 
-
 ## Contents
 
 - [When to Use](#when-to-use)

@@ -5,7 +5,6 @@ parent-skill: amcos-plugin-management
 
 # Install Plugin from Marketplace
 
-
 ## Contents
 
 - [When to Use](#when-to-use)
@@ -107,7 +106,6 @@ After restart:
 ## Checklist
 
 Copy this checklist and track your progress:
-
 
 - [ ] Verify marketplace is registered
 - [ ] Update marketplace cache

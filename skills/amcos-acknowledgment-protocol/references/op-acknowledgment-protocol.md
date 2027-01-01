@@ -5,7 +5,6 @@ parent-skill: amcos-acknowledgment-protocol
 
 # Acknowledgment Protocol
 
-
 ## Contents
 
 - [When to Apply](#when-to-apply)
@@ -164,4 +163,3 @@ Send reminders at 10s and 20s. Proceed immediately after 30s regardless.
 - [op-post-operation-notification.md](op-post-operation-notification.md) - Verification is similar
 - [op-failure-notification.md](op-failure-notification.md) - May follow timeout
 - [acknowledgment-protocol.md](acknowledgment-protocol.md) - Complete reference documentation
-

@@ -55,7 +55,6 @@ Required: `repo`, `project`, `read:project`. If missing, request human to run `g
 
 ### The --agent Flag
 
-
 > **Unattended headless hosts:** prefer `--permission-prompts none` (Claude Code v2.1.259+) over bypass-style flags — anything that would prompt is denied automatically while the active permission mode keeps deciding, making it the safer default for unattended runs.
 
 | Role | --agent Flag Value |
@@ -110,4 +109,3 @@ Copy this checklist and track your progress:
 - [ ] Register in team registry and send welcome message
 
 ## Resources
-

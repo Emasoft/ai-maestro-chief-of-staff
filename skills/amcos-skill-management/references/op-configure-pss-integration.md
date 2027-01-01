@@ -5,7 +5,6 @@ parent-skill: amcos-skill-management
 
 # Configure PSS Integration
 
-
 ## Contents
 
 - [When to Use](#when-to-use)

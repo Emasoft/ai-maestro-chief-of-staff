@@ -5,7 +5,6 @@ parent-skill: amcos-failure-detection
 
 # Operation: Emergency Work Handoff
 
-
 ## Contents
 
 - [Purpose](#purpose)

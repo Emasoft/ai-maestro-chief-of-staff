@@ -5,7 +5,6 @@ parent-skill: amcos-skill-management
 
 # Reindex Skills for PSS
 
-
 ## Contents
 
 - [When to Use](#when-to-use)

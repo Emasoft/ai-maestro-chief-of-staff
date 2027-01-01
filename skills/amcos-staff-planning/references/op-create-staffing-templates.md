@@ -5,7 +5,6 @@ parent-skill: amcos-staff-planning
 
 # Create Staffing Templates
 
-
 ## Contents
 
 - [When to Use](#when-to-use)

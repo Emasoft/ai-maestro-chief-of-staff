@@ -227,7 +227,6 @@ Request reassignment via the `amp-send` CLI:
 
 Non-critical tasks should be held, not reassigned.
 
-
 Notify the orchestrator via the `amp-send` CLI:
 - **Recipient**: `amoa-orchestrator`
 - **Subject**: `[INFO] Tasks being held for replacement agent`
@@ -271,7 +270,6 @@ Request AMOA to coordinate emergency handoff via the `amp-send` CLI:
   - What AMCOS will handle (continue replacement, notify when ready, reconcile work)
 
 ### 5.6.2 Task Reassignment Notification
-
 
 Notify the receiving agent via the `amp-send` CLI:
 - **Recipient**: the receiving agent session name

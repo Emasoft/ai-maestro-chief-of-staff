@@ -5,7 +5,6 @@ parent-skill: amcos-agent-coordination
 
 # Send AI Maestro Message
 
-
 ## Contents
 
 - [When to Use](#when-to-use)

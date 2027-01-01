@@ -5,7 +5,6 @@ parent-skill: amcos-performance-tracking
 
 # Operation: Analyze Strengths and Weaknesses
 
-
 ## Contents
 
 - [Purpose](#purpose)

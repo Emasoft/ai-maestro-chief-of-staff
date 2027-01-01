@@ -5,7 +5,6 @@ parent-skill: amcos-acknowledgment-protocol
 
 # Post-Operation Notification
 
-
 ## Contents
 
 - [When to Use](#when-to-use)

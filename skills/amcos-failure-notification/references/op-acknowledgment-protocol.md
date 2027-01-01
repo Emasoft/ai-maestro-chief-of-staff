@@ -5,7 +5,6 @@ parent-skill: amcos-failure-notification
 
 # Acknowledgment Protocol
 
-
 ## Contents
 
 - [When to Use](#when-to-use)

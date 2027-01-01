@@ -112,4 +112,3 @@ Copy this checklist and track your progress:
   - [Quick Reference: AMCOS Label Responsibilities](#quick-reference-amcos-label-responsibilities)
   - [Labels AMCOS Never Sets](#labels-amcos-never-sets)
   - [Checklist](#checklist)
-

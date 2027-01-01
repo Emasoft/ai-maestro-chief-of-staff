@@ -123,4 +123,3 @@ Copy this checklist and track your progress:
     - [Get approval decisions from current month](#get-approval-decisions-from-current-month)
     - [Trace specific operation by request ID](#trace-specific-operation-by-request-id)
   - [Best Practices](#best-practices)
-

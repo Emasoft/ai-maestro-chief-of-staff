@@ -67,7 +67,6 @@ Initiate emergency handoff when ALL of the following are true:
 
 **Decision matrix:**
 
-
 | Failure Type | Time to Deadline | Initiate Emergency Handoff? |
 |--------------|------------------|----------------------------|
 | Transient | Any | No - wait for recovery |
@@ -113,7 +112,6 @@ Send notification via the `amp-send` CLI:
   - This is a notification only (not awaiting approval)
 
 **Verify**: confirm message delivery via the `ai-maestro-plugin:agent-messaging` skill's sent messages feature.
-
 
 ---
 
@@ -196,16 +194,13 @@ git log --oneline --author="libs-svg-svgbbox" -10
 git diff --name-only HEAD~5..HEAD
 ```
 
-
 **From previous messages:**
 
 Use the `amp-inbox` CLI to list recent messages sent by the failed agent (limit to last 5 messages).
 
-
 ---
 
 ## 5.5 Reassigning Work During Failure
-
 
 ### 5.5.1 Temporary Reassignment to Other Agents
 
@@ -301,7 +296,6 @@ Send detailed instructions via the `amp-send` CLI:
   - Reporting structure (progress to AMCOS, blockers to AMOA, completion to both)
 
 **Verify**: confirm message delivery via the `ai-maestro-plugin:agent-messaging` skill's sent messages feature.
-
 
 ---
 
@@ -418,7 +412,6 @@ Report resolution via the `amp-send` CLI:
 ---
 
 ## Emergency Handoff Message Template (Complete)
-
 
 Send the complete emergency handoff message via the `amp-send` CLI:
 - **Recipient**: the target agent session name

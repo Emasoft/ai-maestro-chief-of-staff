@@ -5,7 +5,6 @@ parent-skill: amcos-plugin-management
 
 # Install Plugin on Remote Agent
 
-
 ## Contents
 
 - [When to Use](#when-to-use)

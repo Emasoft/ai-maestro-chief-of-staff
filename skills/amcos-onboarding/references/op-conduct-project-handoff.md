@@ -5,7 +5,6 @@ parent-skill: amcos-onboarding
 
 # Conduct Project Handoff
 
-
 ## Contents
 
 - [When to Use](#when-to-use)

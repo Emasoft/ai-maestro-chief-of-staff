@@ -138,7 +138,6 @@ Send via the `amp-send` CLI: `amp-send <recipient> "<subject>" "<message>" [--ty
 
 ### 3.4.3 Hard Restart Procedure
 
-
 A hard restart forcefully terminates the agent process and starts a new one. Use only when soft restart fails.
 
 **IMPORTANT**: Hard restart requires coordination with the user who controls that host.
@@ -161,18 +160,15 @@ Send via the `amp-send` CLI:
 - **Priority**: `urgent`
 - **Content**: type `user-action-required`, message: "Please restart the Claude Code session for agent [agent-name]. The session is unresponsive and cannot be recovered remotely." Include `instructions` listing the steps: find the terminal, press Ctrl+C, run claude --resume, verify responsiveness. Include `agent` and `urgency`: "Please complete within 10 minutes".
 
-
 **Verify**: confirm message delivery via the `amp-send` CLI's confirmation output.
 
 **Step 3: Wait for restart confirmation**
 
 ### 3.4.4 Post-Restart Verification
 
-
 After restart (soft or hard), verify the agent is functional:
 
 **Step 1: Wait 60 seconds for agent to initialize**
-
 
 **Step 2: Send verification heartbeat**
 
@@ -189,7 +185,6 @@ Send via the `amp-send` CLI:
 ---
 
 ## 3.5 Strategy: Hibernate-Wake Cycle
-
 
 ### 3.5.1 When to Use Hibernate-Wake
 

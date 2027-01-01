@@ -5,7 +5,6 @@ parent-skill: amcos-resource-monitoring
 
 # Operation: Check System Resources
 
-
 ## Contents
 
 - [Purpose](#purpose)

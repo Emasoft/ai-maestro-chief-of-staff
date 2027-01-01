@@ -16,7 +16,6 @@
 
 ---
 
-
 STOP and verify ALL of the following:
 
 ### 1. Acceptance Criteria Met

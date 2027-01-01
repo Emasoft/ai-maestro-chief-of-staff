@@ -5,7 +5,6 @@ parent-skill: amcos-staff-planning
 
 # Plan Agent Capacity
 
-
 ## Contents
 
 - [When to Use](#when-to-use)

@@ -5,7 +5,6 @@ parent-skill: amcos-post-op-notification
 
 # Acknowledgment Protocol
 
-
 ## Contents
 
 - [When to use](#when-to-use)
@@ -68,7 +67,6 @@ Via the `amp-send` CLI: `amp-send <recipient> "<subject>" "<message>" [--type T]
 Track elapsed time from request sent. Default timeout: 60 seconds. Reminder intervals: 15s, 30s, 45s.
 
 ### Step 3: Send Reminders
-
 
 At each reminder interval, if no response, via the `amp-send` CLI, send a reminder:
 - **Recipient**: the target agent session name

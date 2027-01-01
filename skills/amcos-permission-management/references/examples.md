@@ -1,6 +1,5 @@
 # Permission Management Examples
 
-
 ## Table of Contents
 
 - Table of Contents (Use-Case Oriented)

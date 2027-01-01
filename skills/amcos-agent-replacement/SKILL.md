@@ -104,4 +104,3 @@ Copy this checklist and track your progress:
 - [ ] Create replacement agent and send handoff docs
 
 ## Resources
-

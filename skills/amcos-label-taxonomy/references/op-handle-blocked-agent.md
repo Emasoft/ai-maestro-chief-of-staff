@@ -5,7 +5,6 @@ parent-skill: amcos-label-taxonomy
 
 # Operation: Handle Blocked Agent
 
-
 ## Contents
 
 - [Purpose](#purpose)
@@ -134,4 +133,3 @@ Blocker resolved. Agent can proceed."
 | Label conflict | Multiple status labels | Remove all status labels first, then add blocked |
 | AI Maestro unreachable | Service down | Log message and retry later |
 | Human not available | No human monitoring | Add priority:critical and create GitHub notification |
-

@@ -139,4 +139,3 @@ Result: status=dual-approved after 75s
 | Architect | `amaa-` |
 | Orchestrator | `amoa-` |
 | Integrator | `amia-` |
-

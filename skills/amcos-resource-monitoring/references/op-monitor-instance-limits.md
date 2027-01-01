@@ -5,7 +5,6 @@ parent-skill: amcos-resource-monitoring
 
 # Operation: Monitor Instance Limits
 
-
 ## Contents
 
 - [Purpose](#purpose)

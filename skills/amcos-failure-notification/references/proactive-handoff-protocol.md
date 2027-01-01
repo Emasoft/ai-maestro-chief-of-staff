@@ -26,7 +26,6 @@
 
 ---
 
-
 This agent MUST automatically write a handoff document when:
 
 1. **Task Completion**: Before reporting task done
@@ -341,7 +340,6 @@ All UUIDs are registered in: `$CLAUDE_PROJECT_DIR/docs_dev/.uuid-registry.json`
 ```
 
 ### UUID Propagation Rules
-
 
 1. **Handoff creates new UUID**: Every handoff gets a unique UUID
 2. **Include parent UUIDs**: Reference triggering handoff UUID

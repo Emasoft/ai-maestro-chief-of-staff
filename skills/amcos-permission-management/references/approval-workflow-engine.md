@@ -1,6 +1,5 @@
 # Approval Workflow Engine
 
-
 ## Table of Contents
 
 - [1. Submitting an approval request for an operation](#1-submitting-an-approval-request-for-an-operation)
@@ -803,10 +802,10 @@ Set `enabled: false` and log revocation:
 | Reminder sent | `[REMIND] count=<n> elapsed=<s>s remaining=<s>s` |
 | Decision received | `[DECIDE] decision=<dec> by=<who> reason=<reason>` |
 | Execution started | `[EXEC_START] operation=<op>` |
-| Execution completed | `[EXEC_DONE] result=<success|failure> duration=<ms>ms` |
+| Execution completed | `[EXEC_DONE] result=<success or failure> duration=<ms>ms` |
 | Rollback initiated | `[ROLLBACK_START] reason=<reason>` |
-| Rollback completed | `[ROLLBACK_DONE] result=<success|failure>` |
-| Timeout | `[TIMEOUT] action=<auto_reject|escalate>` |
+| Rollback completed | `[ROLLBACK_DONE] result=<success or failure>` |
+| Timeout | `[TIMEOUT] action=<auto_reject or escalate>` |
 | Autonomous execution | `[AUTONOMOUS] type=<type> operation=<op> count=<n>/<max>` |
 
 ### 11.2 Recording submissions, decisions, executions, rollbacks

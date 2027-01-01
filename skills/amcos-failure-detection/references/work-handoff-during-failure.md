@@ -428,4 +428,4 @@ via the `amp-send` CLI, send the complete emergency handoff message:
 | `failed_agent` | string | Name of the failed agent |
 | `failure_reason` | string | Human-readable failure explanation |
 | `failure_type` | string | One of: `transient`, `recoverable`, `terminal` |
-| `failure_time` | string |
+| `failure_time` | string | ISO 8601 time of the failure |

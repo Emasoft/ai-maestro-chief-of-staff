@@ -5,7 +5,6 @@ parent-skill: amcos-agent-replacement
 
 # Operation: Replace Agent
 
-
 ## Contents
 
 - [Purpose](#purpose)

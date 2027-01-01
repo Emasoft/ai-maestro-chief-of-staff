@@ -78,7 +78,6 @@ Attempt recovery strategies 1-4 in order
 
 **CRITICAL**: Never proceed with replacement without manager approval.
 
-
 ---
 
 ## New replacement agent fails to register
@@ -147,4 +146,3 @@ Attempt recovery strategies 1-4 in order
 - **Subject**: `[INCIDENT] Deadline missed - post-mortem required`
 - **Priority**: `high`
 - **Content**: type `incident-report`, message: "Emergency handoff for [agent-name] did not prevent deadline miss. Post-mortem recommended." Include `deadline_missed` timestamp and `work_completed_at` timestamp.
-

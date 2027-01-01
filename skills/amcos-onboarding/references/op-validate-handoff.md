@@ -7,7 +7,6 @@ version: 1.0.0
 
 # Validate Handoff Document
 
-
 ## Contents
 
 - [When to Use](#when-to-use)

@@ -5,7 +5,6 @@ parent-skill: amcos-failure-detection
 
 # Operation: Replace Agent
 
-
 ## Contents
 
 - [Purpose](#purpose)

@@ -140,7 +140,6 @@ Team names must be **globally unique** across all projects managed by AMCOS. The
 
 ### Components
 
-
 | Component | Description | Examples |
 |-----------|-------------|----------|
 | `team-prefix` | Short form of repo name | `svgbbox`, `maestro`, `myapp` |

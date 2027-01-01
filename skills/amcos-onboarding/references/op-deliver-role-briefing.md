@@ -5,7 +5,6 @@ parent-skill: amcos-onboarding
 
 # Deliver Role Briefing
 
-
 ## Contents
 
 - [When to Use](#when-to-use)

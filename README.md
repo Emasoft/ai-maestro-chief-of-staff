@@ -249,7 +249,6 @@ remote CPV validator (the same `--strict` gate `scripts/publish.py` enforces),
 so the rules can never drift from upstream. Findings are fixed by devitalizing
 or removing the offending content, never by suppressing or exempting a rule.
 
-
 ## Claude Code compatibility notes (Sep–Oct 2026, CC 2.1.259–2.1.287)
 
 - **v2.1.277 AGENTS.md**: when a project has no `CLAUDE.md`, Claude Code 2.1.277+ reads `AGENTS.md` instead (configurable via `/config` → Project instructions).

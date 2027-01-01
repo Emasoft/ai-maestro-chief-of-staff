@@ -5,7 +5,6 @@ parent-skill: amcos-emergency-handoff
 
 # Operation: Emergency Work Handoff
 
-
 ## Contents
 
 - [Purpose](#purpose)

@@ -3,7 +3,7 @@
 **CRITICAL: This document defines the strict boundaries between agent roles. Violating these boundaries breaks the system architecture.**
 
 > **Authoritative source**: The `team-governance` skill is the runtime authority for governance rules. This document is a local reference copy.
-
+>
 > **Corrected fleet model (R6 v3).** The COS guards the **team boundary** only: it is the sole entry/exit point between the team layer and the governance layer, and the MANAGER reaches any team-internal agent **only via the COS**. Inside the team, the ORCHESTRATOR (AMOA) talks **directly** to the ARCHITECT (AMAA), the MEMBER agents, and the INTEGRATOR (AMIA) — these are direct team-layer edges, NOT routed through the COS. The three in-team dialog loops (comprehension handshake, in-dev blocker dialog, pre-PR gate) are ORCHESTRATOR-owned and direct; the COS never relays them. The **INTEGRATOR** owns the column → `complete` flip — nobody self-marks completed, and the ORCHESTRATOR does NOT own that flip.
 
 ---
@@ -210,7 +210,6 @@ Cross-team operations (e.g., borrowing an agent, sharing resources) require a `G
 ---
 
 ## Interaction Patterns
-
 
 ### Creating an Agent for a Team
 

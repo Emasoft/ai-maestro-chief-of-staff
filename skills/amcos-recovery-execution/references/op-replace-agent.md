@@ -5,7 +5,6 @@ parent-skill: amcos-recovery-execution
 
 # Operation: Replace Agent
 
-
 ## Contents
 
 - [Purpose](#purpose)

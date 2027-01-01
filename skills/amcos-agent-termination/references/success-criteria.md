@@ -1,6 +1,5 @@
 # Success Criteria for Agent Lifecycle Operations
 
-
 ## Contents
 
 - [Agent Spawned Successfully](#agent-spawned-successfully)
@@ -178,7 +177,6 @@ Verify ALL criteria met:
 
 **Verification Steps:**
 
-
 1. Check approval log: `grep "<request-id>" docs_dev/chief-of-staff/approval-requests.log`
 2. Verify audit trail entry: `tail -n 50 docs_dev/chief-of-staff/approval-audit.log | grep "<request-id>"`
 3. Use the `amp-inbox` CLI to check inbox for messages from AMAMA containing approval decisions related to the request ID.
@@ -189,7 +187,6 @@ Verify ALL criteria met:
 ## Common Self-Check Failures and Solutions
 
 ### Agent Does Not Respond to Health Check
-
 
 **Symptom**: Health check message times out after 30s
 

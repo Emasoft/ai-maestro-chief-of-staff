@@ -80,7 +80,6 @@ Before proceeding with replacement, AMCOS must document that recovery is impossi
 
 **Confirmation checklist:**
 
-
 ```markdown
 ## Recovery Exhaustion Confirmation
 
@@ -112,7 +111,6 @@ Confirmation timestamp: [ISO_TIMESTAMP]
 ### 4.3.2 Identifying Recoverable Artifacts
 
 Even when the agent cannot be recovered, some work products may be salvageable:
-
 
 **Artifact categories:**
 

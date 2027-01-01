@@ -5,7 +5,6 @@ parent-skill: amcos-performance-tracking
 
 # Operation: Collect Performance Metrics
 
-
 ## Contents
 
 - [Purpose](#purpose)

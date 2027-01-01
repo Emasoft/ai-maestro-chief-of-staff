@@ -5,7 +5,6 @@ description: Operation procedure for checking GitHub assignment labels against t
 
 # Operation: Check Assignment Labels Against the Roster
 
-
 ## Contents
 
 - [Purpose](#purpose)

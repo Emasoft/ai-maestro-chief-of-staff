@@ -5,7 +5,6 @@ parent-skill: amcos-team-coordination
 
 # Assign Agent Roles
 
-
 ## Contents
 
 - [When to Use](#when-to-use)

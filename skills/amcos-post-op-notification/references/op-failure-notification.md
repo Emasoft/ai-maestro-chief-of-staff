@@ -5,7 +5,6 @@ parent-skill: amcos-post-op-notification
 
 # Failure Notification
 
-
 ## Contents
 
 - [When to Use](#when-to-use)

@@ -5,7 +5,6 @@ parent-skill: amcos-permission-management
 
 # Operation: Handle Approval Timeout
 
-
 ## Contents
 
 - [Purpose](#purpose)

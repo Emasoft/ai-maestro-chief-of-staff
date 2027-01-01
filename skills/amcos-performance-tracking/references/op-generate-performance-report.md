@@ -5,7 +5,6 @@ parent-skill: amcos-performance-tracking
 
 # Operation: Generate Performance Report
 
-
 ## Contents
 
 - [Purpose](#purpose)
@@ -238,4 +237,3 @@ $CLAUDE_PROJECT_DIR/.amcos/reports/
 - [performance-reporting.md](performance-reporting.md) - Complete reporting guide
 - [report-formats.md](report-formats.md) - Format templates
 - [performance-metrics.md](performance-metrics.md) - Metric definitions
-

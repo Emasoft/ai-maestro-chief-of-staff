@@ -5,7 +5,6 @@ parent-skill: amcos-label-taxonomy
 
 # Operation: Assign Agent to Issue
 
-
 ## Contents
 
 - [Purpose](#purpose)

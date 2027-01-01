@@ -12,7 +12,6 @@ Sent to newly spawned agents to establish their role and task.
 
 > **Note**: Send via the `amp-send` CLI. The JSON structure below shows the message content.
 
-
 ```json
 {
   "to": "{agent-session-name}",
@@ -81,7 +80,6 @@ Detailed briefing sent after agent acknowledges onboarding.
 ### 3. Termination Warning Message
 
 Sent when agent will be terminated due to timeout or resource constraints.
-
 
 > **Note**: Send via the `amp-send` CLI. The JSON structure below shows the message content.
 
@@ -171,7 +169,6 @@ Request for detailed performance metrics from an agent.
 
 > **Note**: Send via the `amp-send` CLI. The JSON structure below shows the message content.
 
-
 ```json
 {
   "to": "{target-agent-session}",
@@ -208,7 +205,6 @@ Request for detailed performance metrics from an agent.
 
 > **Note**: Send via the `amp-send` CLI. The JSON structure below shows the message content.
 
-
 ```json
 {
   "to": "amcos-session",
@@ -229,7 +225,6 @@ Request for detailed performance metrics from an agent.
 ### 9. Completion Signal
 
 > **Note**: Send via the `amp-send` CLI. The JSON structure below shows the message content.
-
 
 ```json
 {
@@ -271,8 +266,6 @@ Request for detailed performance metrics from an agent.
 
 > **Note**: Send via the `amp-send` CLI. The JSON structure below shows the message content.
 
-
-
 ```json
 {
   "to": "{requesting-agent-session}",
@@ -308,7 +301,6 @@ Request for detailed performance metrics from an agent.
 ```
 
 ### 13. Error / Issue Report
-
 
 > **Note**: Send via the `amp-send` CLI. The JSON structure below shows the message content.
 

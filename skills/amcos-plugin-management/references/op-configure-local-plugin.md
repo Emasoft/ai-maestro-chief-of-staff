@@ -5,7 +5,6 @@ parent-skill: amcos-plugin-management
 
 # Configure Local Plugin Directory
 
-
 ## Contents
 
 - [When to Use](#when-to-use)

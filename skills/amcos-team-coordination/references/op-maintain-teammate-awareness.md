@@ -5,7 +5,6 @@ parent-skill: amcos-team-coordination
 
 # Maintain Teammate Awareness
 
-
 ## Contents
 
 - [When to Use](#when-to-use)

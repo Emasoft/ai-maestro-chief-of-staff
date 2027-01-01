@@ -1,6 +1,5 @@
 # AI Maestro Message Templates for AMCOS
 
-
 ## Contents
 
 - [1. Standard Message Format (AMP)](#1-standard-message-format-amp)
@@ -22,7 +21,6 @@ All messages use the AMP protocol via `amp-send.sh`. Never call the HTTP API dir
 ## 1. Standard Message Format (AMP)
 
 All messages are sent using `amp-send.sh`. Messages are automatically Ed25519-signed by the AMP transport layer.
-
 
 **Setup (once per agent):**
 ```bash
@@ -48,7 +46,6 @@ amp-send.sh "amama-main" "APPROVAL REQUIRED: <operation_type>" "Operation: <desc
 ```
 
 **Expected response fields:** `decision` (approved|rejected|revision_needed), `reason`, `conditions` (optional).
-
 
 ---
 
@@ -83,7 +80,6 @@ amp-send.sh "<target-agent>" "NOTICE: <operation_type> in <seconds>s" "Operation
   --priority high --type notification
 ```
 
-
 **Standard countdown times:** Hibernation: 30s, Termination: 30s, Project move: 60s.
 
 ---
@@ -98,7 +94,6 @@ amp-send.sh "<requesting_agent>" "RESULT: <operation_type> - <SUCCESS|FAILED>" "
 ```
 
 **Priority:** `normal` for success, `high` for failure.
-
 
 ---
 
@@ -116,7 +111,6 @@ amp-send.sh "<orchestrator-session>" "NEW AGENT: <agent_name> available" "Agent:
 ## 7. When Requesting Team Status from AMOA
 
 **Use case:** Checking current status of all team members.
-
 
 ```bash
 amp-send.sh "<orchestrator-session>" "REQUEST: Team status report" "Requesting: active agents, hibernated agents, pending tasks, idle agents. Request-ID: <uuid>" \
@@ -137,7 +131,6 @@ for agent in <agent1> <agent2> <agent3>; do
     --priority normal --type notification
 done
 ```
-
 
 **Broadcast actions:** `refresh_registry`, `update_roles`, `member_removed`, `member_added`.
 

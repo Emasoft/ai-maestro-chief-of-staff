@@ -239,4 +239,3 @@ Use `--format json` for structured output:
 ## CLI Reference
 
 Full documentation: `ai-maestro-agents-management` skill
-

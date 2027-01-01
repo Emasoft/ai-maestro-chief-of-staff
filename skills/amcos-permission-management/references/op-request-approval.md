@@ -5,7 +5,6 @@ parent-skill: amcos-permission-management
 
 # Operation: Request Approval
 
-
 ## Contents
 
 - [Purpose](#purpose)

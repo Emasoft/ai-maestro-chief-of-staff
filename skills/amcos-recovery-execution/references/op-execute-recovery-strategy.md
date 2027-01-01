@@ -5,7 +5,6 @@ parent-skill: amcos-recovery-execution
 
 # Operation: Execute Recovery Strategy
 
-
 ## Contents
 
 - [Purpose](#purpose)

@@ -135,4 +135,3 @@ Copy this checklist and track your progress:
     - 3.5.5 Work resumption - Continuing interrupted tasks
   - 3.6 Examples - Hibernation and wake scenarios
   - 3.7 Troubleshooting - Hibernation issues
-

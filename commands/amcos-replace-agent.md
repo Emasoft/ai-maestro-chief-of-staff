@@ -12,7 +12,6 @@ user-invocable: true
 
 Replace a failed, terminated, or unhealthy agent with a new one. This command orchestrates a full replacement workflow including approval, handoff generation, and work transfer.
 
-
 ## Usage
 
 ```!
@@ -161,7 +160,6 @@ Use the `ai-maestro-agents-management` skill to check health of the new agent:
 
 **Verify**: health check reports "HEALTHY" with acceptable response time.
 
-
 ## Output Format
 
 ```
@@ -200,9 +198,7 @@ Use the `ai-maestro-agents-management` skill to check health of the new agent:
 ═══════════════════════════════════════════════════════════════
 ```
 
-
 ## Error Handling
-
 
 | Error | Cause | Solution |
 |-------|-------|----------|

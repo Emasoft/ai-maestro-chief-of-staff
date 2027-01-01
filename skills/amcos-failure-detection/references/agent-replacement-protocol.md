@@ -80,7 +80,6 @@ Before proceeding with replacement, AMCOS must document that recovery is impossi
 
 **Confirmation checklist:**
 
-
 ```markdown
 ## Recovery Exhaustion Confirmation
 

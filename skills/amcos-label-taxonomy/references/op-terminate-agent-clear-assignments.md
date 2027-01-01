@@ -20,7 +20,6 @@ description: Terminate agent and clear issue assignments.
 - [Error Handling](#error-handling)
 - [Considerations](#considerations)
 
-
 ## Purpose
 
 When an agent is being terminated, clear all its issue assignments and return issues to backlog for reassignment.

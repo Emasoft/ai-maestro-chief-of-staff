@@ -5,7 +5,6 @@ parent-skill: amcos-failure-detection
 
 # Operation: Execute Recovery Strategy
 
-
 ## Contents
 
 - [Purpose](#purpose)

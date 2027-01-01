@@ -5,7 +5,6 @@ parent-skill: amcos-pre-op-notification
 
 # Pre-Operation Notification
 
-
 ## Contents
 
 - [When to Use](#when-to-use)

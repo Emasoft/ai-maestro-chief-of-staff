@@ -5,7 +5,6 @@ parent-skill: amcos-agent-hibernation
 
 # Hibernate Agent
 
-
 ## Contents
 
 - [When to Use](#when-to-use)

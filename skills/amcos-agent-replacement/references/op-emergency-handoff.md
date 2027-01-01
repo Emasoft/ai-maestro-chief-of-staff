@@ -5,7 +5,6 @@ parent-skill: amcos-agent-replacement
 
 # Operation: Emergency Work Handoff
 
-
 ## Contents
 
 - [Purpose](#purpose)

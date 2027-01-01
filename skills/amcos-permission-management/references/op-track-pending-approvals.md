@@ -5,7 +5,6 @@ description: Operation procedure for tracking multiple pending approval requests
 
 # Operation: Track Pending Approvals
 
-
 ## Contents
 
 - [Purpose](#purpose)

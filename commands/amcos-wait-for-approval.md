@@ -200,4 +200,3 @@ If wait is interrupted (Ctrl+C):
 - `/amcos-request-approval` - Submit approval request (prerequisite)
 - `/amcos-check-approval-status` - Check status without waiting
 - `/amcos-notify-manager` - Send follow-up notification
-

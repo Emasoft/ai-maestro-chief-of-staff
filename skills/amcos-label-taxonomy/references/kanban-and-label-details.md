@@ -72,7 +72,6 @@ AMCOS monitors all status changes:
 
 ## Quick Reference: AMCOS Label Responsibilities
 
-
 | Action | Labels Involved |
 |--------|-----------------|
 | Spawn agent | Add `assign:<agent>`, update `status:pending` |
@@ -91,7 +90,6 @@ AMCOS monitors all status changes:
 
 ## Checklist
 
-
 Copy this checklist and track your progress:
 
 - [ ] Identify label category (assign/status/priority)
@@ -99,4 +97,3 @@ Copy this checklist and track your progress:
 - [ ] Remove conflicting labels if needed
 - [ ] Apply new label via `gh issue edit --add-label`
 - [ ] Verify label appears correctly
-

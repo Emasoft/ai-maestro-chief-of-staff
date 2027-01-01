@@ -1,6 +1,5 @@
 # Record-Keeping and Logging
 
-
 ## Contents
 
 - [Lifecycle Log](#lifecycle-log)

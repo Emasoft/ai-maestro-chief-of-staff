@@ -1,6 +1,5 @@
 # Edge Case Protocols for Chief of Staff Agent
 
-
 ## Table of Contents
 
 - 1.0 AI Maestro Unavailable

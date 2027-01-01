@@ -5,7 +5,6 @@ parent-skill: amcos-failure-detection
 
 # Operation: Classify Failure Severity
 
-
 ## Contents
 
 - [Purpose](#purpose)

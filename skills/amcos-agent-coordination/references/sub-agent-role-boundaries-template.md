@@ -1,6 +1,5 @@
 # Sub-Agent Role Boundaries Template
 
-
 ## Contents
 
 - [Agent File Structure](#agent-file-structure)

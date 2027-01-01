@@ -5,7 +5,6 @@ parent-skill: amcos-resource-monitoring
 
 # Operation: Handle Resource Alert
 
-
 ## Contents
 
 - [Purpose](#purpose)
@@ -199,4 +198,3 @@ After completing this operation:
 - [resource-alerts.md](resource-alerts.md) - Complete alert handling guide
 - [system-resources.md](system-resources.md) - Resource monitoring
 - [monitoring-commands.md](monitoring-commands.md) - Command reference
-
