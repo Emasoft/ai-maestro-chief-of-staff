@@ -8,6 +8,9 @@ All notable changes to this project will be documented in this file.
 
 - Restore exec bit lost in 5bf9877
 - Report the 22-column board, not the retired 14-stage one (#22)
+- Require ai-maestro-plugin 3.x (#33)
+- Track the scripts_dev helpers properly; repair a dead rule pointer
+- Make the ruleset probe pass the publish lint
 
 ### Documentation
 
@@ -44,10 +47,19 @@ All notable changes to this project will be documented in this file.
 - Ignore credential files (janitor TRDD-V4DQJ1NV)
 - Leave out two March commits whose changes did not ship
 - Leave the two branch-closing merges out
+- Keep only what is current before the move to the cloud
+
+### Styling
+
+- Clear the remaining markdown lint the publish gate reports
 
 ### Tests
 
 - Accept the life-stage status value trddgrep writes
+
+### Ci
+
+- Move to CPV v5.39.8 and clear its strict findings
 
 ## [2.36.2] - 2026-09-29
 
