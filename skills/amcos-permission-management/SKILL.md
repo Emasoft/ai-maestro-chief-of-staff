@@ -16,7 +16,7 @@ agent: ai-maestro-chief-of-staff-main-agent
 
 ## Overview
 
-Uses the **GovernanceRequest** state machine to authorize privileged operations. Requests transition: `pending -> remote-approved/local-approved -> dual-approved -> executed/rejected`
+Uses the **GovernanceRequest** state machine to authorize privileged operations. Same host: `pending -> local-approved` or `rejected`. Another host: the server ends at `executed` or `rejected`
 
 **Same host (the normal case):** the MANAGER decides, asked by AMP. The server takes requests for an agent on **another host** only; it refuses its own host.
 
@@ -35,8 +35,8 @@ Since Claude Code v2.1.259, `managedMcpServers` (organization-managed servers) n
 | Operation | Scope | Approval Type |
 |-----------|-------|---------------|
 | Agent Spawn | local | sourceManager |
-| Agent Spawn | another host | not possible on the server |
-| Agent Terminate | any | sourceManager (+ target if another host) |
+| Spawn/Terminate | another host | not possible on the server |
+| Agent Terminate | local | sourceManager |
 | Hibernate/Wake | local | sourceManager |
 | Plugin Install | any | sourceManager (+ target if another host) |
 | Critical Op | any | sourceManager (+ target if another host) (R28 portfolio mandate/approval token — no agent password, R32) |

@@ -13,8 +13,10 @@ Submit a **GovernanceRequest** for sensitive agent operations via the `amcos-per
 ## GovernanceRequest States
 
 ```
-pending → local-approved / remote-approved → dual-approved → executed
-        → rejected
+Same host:     pending → local-approved → you execute
+                       → rejected
+Another host:  pending → executed by the server
+                       → rejected
 ```
 
 ## Usage

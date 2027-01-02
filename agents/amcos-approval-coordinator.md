@@ -43,10 +43,10 @@ You manage **GovernanceRequest** workflows. You submit requests with `amcos_appr
 ## GovernanceRequest State Machine
 
 ```
-pending → local-approved  ──┐
-        → remote-approved ──┼──→ dual-approved → executed
-        → rejected          │
-                            └──→ executed (local-only ops skip dual)
+Same host:     pending → local-approved (the MANAGER approved; you may execute)
+                       → rejected
+Another host:  pending → remote-approved / local-approved / dual-approved → executed (by the server)
+                       → rejected
 ```
 
 **Approver tracking fields:** `sourceCOS`, `sourceManager`, `targetCOS`, `targetManager`

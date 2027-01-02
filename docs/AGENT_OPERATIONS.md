@@ -80,12 +80,12 @@ Cross-team operations require a GovernanceRequest sent to the MANAGER:
 | Spawn agent for own team | Yes (sourceManager only) |
 | Message own team members | No |
 
-**GovernanceRequest format** (sent via the `amp-send` CLI: `amp-send <recipient> "<subject>" "<message>" --type request --priority high`):
-- **Recipient**: MANAGER session name
-- **Subject**: `GovernanceRequest: <operation>`
-- **Content type**: `request`
-- **Priority**: `high`
-- **Body**: operation description, justification, target team/agent
+Ask with the approval script. It finds the MANAGER, sends the message and records the request; do not write the message yourself:
+
+```bash
+uv run python scripts/amcos_approval_manager.py create --type <operation> --scope cross-team \
+  --agent <target-agent-or-team> --reason "<what and why>"
+```
 
 ---
 

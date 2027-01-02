@@ -126,7 +126,7 @@ Result: status=local-approved (local ops need only sourceManager)
 The agent is on another host, so the request also goes to the server.
 
 > **Known limit:** as far as its code shows, the server does not send one host's approval to the other
-> host, so such a request stays open unless the other host trusts your MANAGER. If `wait` times out, report it to
+> host, so such a request stays open (ai-maestro#195). If `wait` times out, report it to
 > the MANAGER. Do not carry out the operation.
 
 ```
