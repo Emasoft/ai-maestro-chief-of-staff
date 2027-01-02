@@ -2,11 +2,21 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.38.2] - 2027-01-02
+
+### Documentation
+
+- Ask the MANAGER one yes/no question per request (#34)
+
 ## [2.38.1] - 2027-01-02
 
 ### Documentation
 
 - A policy file alone does not approve a replacement (#34)
+
+### Miscellaneous
+
+- V2.38.1
 
 ## [2.38.0] - 2027-01-02
 
