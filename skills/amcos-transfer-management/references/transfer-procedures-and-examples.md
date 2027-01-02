@@ -14,7 +14,7 @@
 ---
 
 > **`transfer resolve <id> --action approve` moves the agent at once.** One call by the source COS or the MANAGER is
-> enough for the server, and it asks nobody else. So ask the MANAGER and the target COS first, and run it last.
+> enough for the server, and it asks nobody else. So ask the target COS first, then the MANAGER, and run it last.
 
 ## Initiating a Transfer (Outbound - from YOUR team)
 
@@ -30,17 +30,17 @@
      --note "<justification for the transfer>"
    ```
 5. **Record the TransferRequest ID** - Save `.request.id` of the answer
-6. **Ask the MANAGER** - Use the approval script and keep its `request_id`:
-   ```bash
-   uv run python scripts/amcos_approval_manager.py create --type transfer-agent --scope cross-team \
-     --agent <agent-name> --reason "TransferRequest <id>: to team <target-team>. <reason>"
-   ```
-7. **Ask the target COS** - Send AMP message:
+6. **Ask the target COS** - Send AMP message:
    ```bash
    amp-send.sh "<target-cos-session>" "Incoming transfer request" \
      "TransferRequest <id>: agent <agent-name> would join your team from <source-team>. Reason: <reason>. Please answer accept or refuse, with this id." --priority high --type request
    ```
-8. **Wait for both answers** - Look in `amp-inbox`. Record the MANAGER's answer with `amcos_approval_manager.py respond`
+7. **Ask the MANAGER, when the target COS accepted** - Use the approval script and keep its `request_id`:
+   ```bash
+   uv run python scripts/amcos_approval_manager.py create --type transfer-agent --scope cross-team \
+     --agent <agent-name> --reason "TransferRequest <id>: to team <target-team>, whose COS accepted. <reason> Please answer by AMP; I run the transfer."
+   ```
+8. **Wait for the answer** - Look in `amp-inbox`. Record it with `amcos_approval_manager.py respond`
 9. **Move the agent** - Only when both said yes:
    ```bash
    aimaestro-governance.sh transfer resolve <id> --action approve
@@ -75,8 +75,8 @@ Copy this checklist and track your progress:
 - [ ] Identify agent and target team
 - [ ] Verify agent is in current team roster
 - [ ] Create TransferRequest with justification
-- [ ] Ask the MANAGER with the approval script
 - [ ] Ask the target COS by AMP
+- [ ] It accepted: ask the MANAGER with the approval script
 - [ ] Both said yes, and both answers name this transfer
 - [ ] Run `transfer resolve <id> --action approve` (moves the agent)
 - [ ] Verify the agent in the target team
@@ -106,13 +106,13 @@ aimaestro-governance.sh transfer create \
   --note "Backend work complete on alpha project. Agent skillset matches beta team needs."
 # Response: {"success": true, "request": {"id": "<transfer-uuid>", "status": "pending", ...}}
 
-# Step 2: Ask the MANAGER
-uv run python scripts/amcos_approval_manager.py create --type transfer-agent --scope cross-team \
-  --agent ampa-alpha-backend --reason "TransferRequest <transfer-uuid>: to team-beta. Backend work on alpha is complete."
-
-# Step 3: Ask the target COS
+# Step 2: Ask the target COS
 amp-send.sh "amcos-beta" "Incoming transfer: ampa-alpha-backend" \
   "TransferRequest <transfer-uuid>: ampa-alpha-backend from team-alpha would join team-beta. Please answer accept or refuse, with this id." --priority high --type request
+
+# Step 3: It accepted. Ask the MANAGER
+uv run python scripts/amcos_approval_manager.py create --type transfer-agent --scope cross-team \
+  --agent ampa-alpha-backend --reason "TransferRequest <transfer-uuid>: to team-beta, whose COS accepted. Backend work on alpha is complete. Please answer by AMP; I run the transfer."
 
 # Step 4: Both said yes. Record the MANAGER's answer, then move the agent
 uv run python scripts/amcos_approval_manager.py respond --id <request_id> --decision approved --comment "<the MANAGER's answer>"

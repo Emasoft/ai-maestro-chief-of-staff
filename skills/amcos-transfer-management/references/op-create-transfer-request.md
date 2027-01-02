@@ -25,7 +25,7 @@ Create a new TransferRequest to move an agent from the source team to a target t
 1. **Validate agent membership** - Confirm the agent belongs to the current (source) team
 2. **Validate target team** - Confirm target team exists and can accept the agent
 3. **Submit request** - Run `aimaestro-governance.sh transfer create --agent <uuid> --from-team <uuid> --to-team <uuid> [--note <text>]` (export `AID_AUTH` first)
-4. **Ask** - Ask the MANAGER with `amcos_approval_manager.py create --type transfer-agent`, and the COS of the target team by AMP. See [op-approve-transfer-request.md](op-approve-transfer-request.md)
+4. **Ask** - Ask the COS of the target team by AMP. When it accepted, ask the MANAGER with `amcos_approval_manager.py create --type transfer-agent`. See [op-approve-transfer-request.md](op-approve-transfer-request.md)
 
 ## Parameters
 

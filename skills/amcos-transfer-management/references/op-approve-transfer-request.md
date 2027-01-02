@@ -23,11 +23,11 @@ End a pending TransferRequest. **`approve` moves the agent at once.** The server
 
 | Who | How they answer | Can run `transfer resolve` |
 |-----|-----------------|----------------------------|
-| MANAGER | AMP answer to `amcos_approval_manager.py create`, or directly on the server | Yes |
+| Target COS, asked first | AMP answer to the source COS | No, the server answers `403` |
+| MANAGER, asked second | AMP answer to `amcos_approval_manager.py create` | Yes, but that moves the agent at once, also if the target COS did not answer yet |
 | Source COS | Runs the command, last | Yes |
-| Target COS | AMP answer to the source COS | No, the server answers `403` |
 
-The server does not check the first and the third row for you. Without both answers, do not run `approve`.
+The server checks none of these answers (ai-maestro#196). Without both, do not run `approve`.
 
 ## Procedure
 

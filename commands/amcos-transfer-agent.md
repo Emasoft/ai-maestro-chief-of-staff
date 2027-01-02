@@ -26,7 +26,7 @@ user-invocable: true
 
 1. **Validate agent** - Confirm `<agent-name>` is a member of the current team
 2. **Create TransferRequest** - `aimaestro-governance.sh transfer create --agent <agent-uuid> --from-team <current-team-uuid> --to-team <team-uuid> [--note <reason>]`. This moves nothing (the immutable CLI wraps the transfers API; auth resolved internally — no manual token)
-3. **Ask** - Ask the MANAGER with `amcos_approval_manager.py create --type transfer-agent --scope cross-team`, and the target COS by AMP. Wait for both answers
+3. **Ask** - Ask the target COS by AMP. When it accepted, ask the MANAGER with `amcos_approval_manager.py create --type transfer-agent --scope cross-team`, for an answer by AMP
 4. **Resolve** - Both said yes: `aimaestro-governance.sh transfer resolve <id> --action approve`. One refused: `--action reject --reject-reason "<why>"`
 5. **Report outcome** - Print final state (`approved` or `rejected`) with details
 

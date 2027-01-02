@@ -36,8 +36,8 @@ This skill is **TEAM-SCOPED**: you can only initiate transfers OUT of your team 
 1. Identify the agent to transfer and the target team
 2. Verify the agent is active in your team and the target team has capacity
 3. Submit a TransferRequest via `aimaestro-governance.sh transfer create` (auth resolved internally; all ids are UUIDs). Nothing moves yet
-4. Ask the MANAGER: `amcos_approval_manager.py create --type transfer-agent --scope cross-team`
-5. Ask the target COS by AMP, with the transfer `id`
+4. Ask the target COS by AMP, with the transfer `id`
+5. It accepted: ask the MANAGER with `amcos_approval_manager.py create --type transfer-agent --scope cross-team`, for an answer by AMP
 6. Both said yes: run `aimaestro-governance.sh transfer resolve <id> --action approve`. One refused: `--action reject --reject-reason "<why>"`
 7. Verify agent appears in target team roster and is removed from source roster
 
@@ -48,7 +48,7 @@ Copy this checklist and track your progress:
 - [ ] Confirm agent is active in source team
 - [ ] Verify target team exists and has capacity
 - [ ] Submit TransferRequest and keep its `id`
-- [ ] MANAGER approved and target COS accepted, both naming this transfer
+- [ ] Target COS accepted, then MANAGER approved, both naming this transfer
 - [ ] Run `transfer resolve` last
 - [ ] Verify the agent in the target team's roster
 
