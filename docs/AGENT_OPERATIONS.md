@@ -538,13 +538,12 @@ What the COS needs to know operationally:
 
 | Script | Purpose |
 |--------|---------|
-| `scripts/amcos_pre_push_hook.py` | Pre-push validation (manifest, hooks, lint, Unicode compliance) |
 | `scripts/amcos_resource_check.py` | Resource availability checking |
 | `scripts/amcos_heartbeat_check.py` | Agent heartbeat monitoring |
 | `scripts/amcos_team_registry.py` | Team registry management |
 | `scripts/amcos_download.py` | Plugin download utility |
 
-> **Note**: This section lists key hook and utility scripts. The complete set of operational scripts (spawning, termination, memory management, notifications, etc.) is available in the `scripts/` directory.
+> **Note**: This section lists key hook and utility scripts. The other scripts are in the `scripts/` directory. Agents are created, hibernated, woken and deleted with the `ai-maestro-agents-management` skill, and messages are sent with the `amp-*` CLIs; this plugin has no scripts for that.
 
 ---
 

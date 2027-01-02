@@ -44,8 +44,8 @@ APPROVALS_DIR = ".claude/approvals"
 PENDING_DIR = f"{APPROVALS_DIR}/pending"
 COMPLETED_DIR = f"{APPROVALS_DIR}/completed"
 
-# Frozen-CLI name, env-overridable exactly like amcos_team_registry.py /
-# amcos_notify_agent.py (#20). The CLI wraps the governance API and resolves
+# Frozen-CLI name, env-overridable exactly like amcos_team_registry.py
+# (#20). The CLI wraps the governance API and resolves
 # auth internally; this script shells out to it and never touches HTTP directly.
 GOV_CLI = os.environ.get("AIMAESTRO_GOVERNANCE_CLI", "aimaestro-governance.sh")
 CLI_TIMEOUT = 30

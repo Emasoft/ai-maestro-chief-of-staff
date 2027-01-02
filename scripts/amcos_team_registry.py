@@ -27,7 +27,7 @@ from typing import Any
 from amcos_kanban import ensure_kanban_columns, kanban_velocity
 from amcos_output_utils import AmcosOutput
 
-# Frozen-CLI names, env-overridable exactly like amcos_notify_agent.py (#20).
+# Frozen-CLI names, env-overridable (#20).
 # The CLIs wrap the teams/agents API and resolve auth internally; this script
 # shells out to them and never touches the HTTP API.
 TEAMS_CLI = os.environ.get("AIMAESTRO_TEAMS_CLI", "aimaestro-teams.sh")
@@ -650,8 +650,8 @@ Examples:
                 "error": (
                     "update-status REFUSED (ai-maestro#76 ruling): agent status "
                     "reflects reality and is never independently writable. Use "
-                    "the lifecycle actions instead — amcos_hibernate_agent.py / "
-                    "amcos_wake_agent.py / aimaestro-agent.sh delete."
+                    "the lifecycle actions instead — aimaestro-agent.sh "
+                    "hibernate / wake / delete."
                 ),
             }
             out.log(f"update-status '{args.agent_name}' -> '{args.status}'")

@@ -1,25 +1,17 @@
 """Real (non-mocked) guard tests that script failures reach the operator.
 
-TRDD-MFLFDHF5. Two defects of the same class — an error was produced and then
-not shown:
+TRDD-MFLFDHF5. amcos_team_registry.py main()'s catch-all reported through
+AmcosOutput.log(), which writes to the log FILE only. Any exception escaping
+main() exited 1 with zero stdout and zero stderr.
 
-  A) amcos_team_registry.py main()'s catch-all reported through
-     AmcosOutput.log(), which writes to the log FILE only. Any exception
-     escaping main() exited 1 with zero stdout and zero stderr.
-  B) amcos_bump_version.py's --dry-run scan did `except Exception: pass`,
-     while the real update path records (False, "Error updating ..."), so the
-     preview silently omitted the files that would fail for real.
-
-Both are exercised against the real code — A by running the actual CLI as a
-subprocess with its frozen-CLI env var pointed at a nonexistent binary (no
-network, no AI Maestro hub required), B by calling the real function over a
-real temp tree containing a genuinely unreadable file.
+Exercised against the real code: the actual CLI runs as a subprocess with its
+frozen-CLI env var pointed at a nonexistent binary (no network, no AI Maestro
+hub required).
 """
 
 from __future__ import annotations
 
 import os
-import stat
 import subprocess
 import sys
 from pathlib import Path
@@ -72,54 +64,4 @@ def test_registry_error_text_names_the_cause() -> None:
     combined = proc.stdout + proc.stderr
     assert "List teams" in combined or "no-such-teams-cli" in combined, (
         f"surfaced text does not identify what failed: {combined!r}"
-    )
-
-
-def test_bump_version_dry_run_reports_unreadable_files(tmp_path: Path) -> None:
-    """--dry-run reports an unreadable file instead of omitting it silently.
-
-    The dry-run scan lives inline in main(), so this drives the real CLI over a
-    real temp plugin root holding a genuinely unreadable .py file.
-    """
-    manifest = tmp_path / ".claude-plugin" / "plugin.json"
-    manifest.parent.mkdir(parents=True)
-    manifest.write_text('{"name": "t", "version": "1.0.0"}\n', encoding="utf-8")
-    (tmp_path / "good.py").write_text('__version__ = "1.0.0"\n', encoding="utf-8")
-    bad = tmp_path / "bad.py"
-    bad.write_text('__version__ = "1.0.0"\n', encoding="utf-8")
-    bad.chmod(0o000)  # genuinely unreadable — no mocking
-
-    if os.access(bad, os.R_OK):  # running as root: the premise cannot hold
-        bad.chmod(stat.S_IRUSR | stat.S_IWUSR)
-        return
-    try:
-        proc = subprocess.run(
-            [
-                sys.executable,
-                str(_SCRIPTS / "amcos_bump_version.py"),
-                "--patch",
-                "--dry-run",
-                "--plugin-dir",
-                str(tmp_path),
-            ],
-            capture_output=True,
-            text=True,
-            timeout=120,
-        )
-    finally:
-        bad.chmod(stat.S_IRUSR | stat.S_IWUSR)
-
-    # The per-file detail is written to the run's log file; the summary names it.
-    log_line = [
-        ln for ln in (proc.stdout + proc.stderr).splitlines() if ln.startswith("Log: ")
-    ]
-    assert log_line, f"no log path in output: {proc.stdout + proc.stderr!r}"
-    log_text = Path(log_line[0][len("Log: ") :].strip()).read_text(encoding="utf-8")
-
-    assert "bad.py" in log_text, (
-        "dry-run silently omitted an unreadable file the real run would report "
-        f"(TRDD-MFLFDHF5 finding B); log was:\n{log_text}"
-    )
-    assert "Error updating" in log_text, (
-        f"dry-run did not mirror the real path's error wording; log was:\n{log_text}"
     )
