@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.37.6] - 2027-01-02
+
+### Documentation
+
+- Correct the last approval states and manual request (#35)
+- Ask first, because one approval moves the agent (#36)
+
 ## [2.37.5] - 2027-01-02
 
 ### Bug Fixes
@@ -9,6 +16,10 @@ All notable changes to this project will be documented in this file.
 - Ask the real manager, once, and wait for both (#35)
 - One way to ask for approval, decided where it counts (#35)
 - The server itself carries out a cross-host request (#35)
+
+### Miscellaneous
+
+- V2.37.5
 
 ## [2.37.4] - 2027-01-02
 

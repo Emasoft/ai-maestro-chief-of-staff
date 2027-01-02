@@ -8,7 +8,7 @@ resolution-markers = [
 
 [[package]]
 name = "ai-maestro-chief-of-staff"
-version = "2.37.5"
+version = "2.37.6"
 source = { virtual = "." }
 
 [package.optional-dependencies]
