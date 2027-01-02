@@ -212,6 +212,12 @@ class GovernanceAPI:
             return result
         return None
 
+    def manager_name(self) -> Optional[str]:
+        """Return the AMP name of this host's MANAGER (a host has exactly one), or None."""
+        result = self._run_gov(["whoami"], "whoami")
+        name = result.get("managerName") if isinstance(result, dict) else None
+        return str(name) if name else None
+
     def get(self, request_id: str) -> Optional[dict[str, Any]]:
         """Fetch one GovernanceRequest by id via ``GOV_CLI requests``.
 
@@ -641,6 +647,14 @@ def _server_id(local: Optional[dict[str, Any]], request_id: str) -> Optional[str
     return request_id if local.get("api_synced") else None
 
 
+def _is_decided(request: dict[str, Any]) -> bool:
+    """Tell whether a request is decided. Another host needs both managers."""
+    status = request.get("status", "")
+    if request.get("target_host"):
+        return status == "dual-approved" or status in TERMINAL_STATUSES
+    return status in TERMINAL_STATUSES or status in APPROVED_STATUSES
+
+
 # ---------------------------------------------------------------------------
 # Core operations (API-first with YAML fallback)
 # ---------------------------------------------------------------------------
@@ -753,8 +767,10 @@ def create_request(
         ),
         "request_id": request_id,
     }
-    message_sent = send_amp_message(
-        to=os.environ.get("AMCOS_MANAGER_SESSION", "ai-maestro-assistant-manager-agent"),
+    # No default name: a wrong one would be accepted by amp-send and read by nobody
+    manager = os.environ.get("AMCOS_MANAGER_SESSION") or api.manager_name()
+    message_sent = bool(manager) and send_amp_message(
+        to=str(manager),
         subject=f"[GOVERNANCE] {operation_type}: {agent_name}",
         content=message_content,
         priority="high" if risk_level in ("high", "critical") else "normal",
@@ -767,6 +783,7 @@ def create_request(
         "api_synced": request_data["api_synced"],
         "filepath": str(filepath),
         "message_sent": message_sent,
+        "manager": manager,
     }
     if not result["success"]:
         # Nobody was asked, so waiting for a decision would be pointless
@@ -815,6 +832,7 @@ def get_request(api: GovernanceAPI, request_id: str) -> dict[str, Any]:
         "decided_by": merged.get("decided_by"),
         "decided_at": merged.get("decided_at"),
         "scope": merged.get("scope", "local"),
+        "target_host": merged.get("target_host") or merged.get("targetHostId"),
         "api_synced": merged.get("api_synced", False),
         "_source": merged.get("_source", "unknown"),
     }
@@ -1016,7 +1034,7 @@ def wait_for_decision(
 
     # Already decided?
     status = initial.get("status", "")
-    if status in TERMINAL_STATUSES or status in APPROVED_STATUSES:
+    if _is_decided(initial):
         return {
             "success": True,
             "request_id": request_id,
@@ -1042,7 +1060,7 @@ def wait_for_decision(
         current = get_request(api, request_id)
         if current.get("success"):
             cur_status = current.get("status", "")
-            if cur_status in TERMINAL_STATUSES or cur_status in APPROVED_STATUSES:
+            if _is_decided(current):
                 return {
                     "success": True,
                     "request_id": request_id,

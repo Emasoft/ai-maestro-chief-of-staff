@@ -5,8 +5,9 @@ any type outside its list. Same-host approvals go to the MANAGER by AMP. The
 script sent every request to the server without the flags the CLI requires, and
 its message had a type amp-send refuses, so a request reached nobody.
 
-The script runs for real. The two CLIs are replaced by stubs that refuse what the
-real ones refuse, and answer with the record of types/governance-request.ts.
+The script runs for real. The two CLIs are replaced by stubs that answer with the
+record of types/governance-request.ts. They refuse a missing flag, AID_AUTH or
+agentId, the own host, an unknown request type and an unknown message type.
 """
 
 from __future__ import annotations
@@ -47,23 +48,30 @@ printf '%s\\n' "$*" >> "{dir}/gov.argv"
 case "$1" in
   request)
     case "$*" in *"--target-host "*"--role "*) ;; *) echo "Error: --type, --target-host and --role are required" >&2; exit 1 ;; esac
+    case "$3" in add-to-team|remove-from-team|assign-cos|remove-cos|transfer-agent|configure-agent) ;; *) echo "Error: HTTP 400 type" >&2; exit 1 ;; esac
+    case "$*" in *"--target-host this-host "*) echo "Error: HTTP 400 Target host cannot be self" >&2; exit 1 ;; esac
+    case "$*" in *'"agentId"'*) ;; *) echo "Error: HTTP 400 payload.agentId" >&2; exit 1 ;; esac
+    [ -n "$AID_AUTH" ] || {{ echo "Error: --password and --requested-by are required without AID_AUTH" >&2; exit 1; }}
     cat "{dir}/record.json" ;;
   requests) printf '[%s]' "$(cat "{dir}/record.json")" ;;
+  whoami) cat "{dir}/whoami.json" ;;
   approve|reject) cat "{dir}/record.json" ;;
   *) exit 1 ;;
 esac
 """
 AMP_STUB = """#!/bin/sh
 [ -e "{dir}/amp-down" ] && exit 1
+to="$1"
 while [ $# -gt 0 ]; do [ "$1" = --type ] && kind="$2"; shift; done
 case "$kind" in request|response|notification|task|status|alert|update|handoff|ack|system) ;; *) echo "Error: Invalid type" >&2; exit 1 ;; esac
-echo "$kind" >> "{dir}/amp.types"
+echo "$to $kind" >> "{dir}/amp.sent"
 """
 
 
 @pytest.fixture
 def host(tmp_path: Path) -> Path:
     """A project folder with both CLIs up."""
+    (tmp_path / "whoami.json").write_text('{"hasManager": true, "managerName": "boss"}', encoding="utf-8")
     (tmp_path / "record.json").write_text(json.dumps(RECORD), encoding="utf-8")
     for name, text in (("gov-cli", GOV_STUB), ("amp-send", AMP_STUB)):
         (tmp_path / name).write_text(text.format(dir=tmp_path), encoding="utf-8")
@@ -71,13 +79,15 @@ def host(tmp_path: Path) -> Path:
     return tmp_path
 
 
-def _run(host: Path, *args: str) -> dict[str, object]:
-    env = dict(
-        os.environ,
+def _run(host: Path, *args: str, **extra_env: str) -> dict[str, object]:
+    env = {k: v for k, v in os.environ.items() if k != "AMCOS_MANAGER_SESSION"}
+    env.update(
         PATH=f"{host}{os.pathsep}{os.environ['PATH']}",
         AIMAESTRO_GOVERNANCE_CLI=str(host / "gov-cli"),
         AIMAESTRO_AGENT_DIR=str(host),
         CLAUDE_PROJECT_DIR=str(host),
+        AID_AUTH="test-token",
+        **extra_env,
     )
     proc = subprocess.run([sys.executable, str(SCRIPT), *args], capture_output=True, text=True, timeout=60, env=env)
     line = next((x for x in proc.stdout.splitlines() if x.startswith("{")), None)
@@ -94,8 +104,8 @@ def _lines(path: Path) -> list[str]:
 def test_a_same_host_request_goes_to_the_manager_only(host: Path) -> None:
     result = _run(host, *LOCAL)
     assert (result["success"], result["message_sent"], result["api_synced"]) == (True, True, False)
-    assert _lines(host / "amp.types") == ["request"]
-    assert _lines(host / "gov.argv") == [], "the server refuses a request to its own host"
+    assert _lines(host / "amp.sent") == ["boss request"], "the server names the manager"
+    assert _lines(host / "gov.argv") == ["whoami"], "the server refuses a request to its own host"
 
 
 def test_create_fails_when_nobody_could_be_asked(host: Path) -> None:
@@ -106,19 +116,36 @@ def test_create_fails_when_nobody_could_be_asked(host: Path) -> None:
     assert Path(str(result["filepath"])).exists()
 
 
+def test_create_fails_when_the_host_has_no_manager(host: Path) -> None:
+    """A guessed name would be accepted by amp-send and read by nobody."""
+    (host / "whoami.json").write_text('{"hasManager": false, "managerName": null}', encoding="utf-8")
+    result = _run(host, *LOCAL)
+    assert (result["success"], result["manager"]) == (False, None)
+    assert _lines(host / "amp.sent") == []
+
+
+@pytest.mark.parametrize(("status", "decided"), [("local-approved", False), ("dual-approved", True)])
+def test_wait_needs_both_managers_for_another_host(host: Path, status: str, decided: bool) -> None:
+    _run(host, *REMOTE)
+    (host / "record.json").write_text(json.dumps({**RECORD, "status": status}), encoding="utf-8")
+    result = _run(host, "wait", "--id", SERVER_ID, "--timeout", "0")
+    assert (result["success"], result["status"]) == (decided, status if decided else "timeout")
+
+
 def test_the_answer_of_the_manager_is_recorded_without_the_server(host: Path) -> None:
     request_id = str(_run(host, *LOCAL)["request_id"])
     _run(host, "respond", "--id", request_id, "--decision", "approved", "--comment", "go")
     assert _run(host, "status", "--id", request_id)["status"] == "local-approved"
-    assert _lines(host / "amp.types") == ["request", "response"]
-    assert _lines(host / "gov.argv") == []
+    assert _lines(host / "amp.sent") == ["boss request", "cos response"]
+    assert _lines(host / "gov.argv") == ["whoami"]
 
 
 def test_a_cross_host_request_is_filed_with_what_the_server_requires(host: Path) -> None:
     result = _run(host, *REMOTE)
     assert (result["request_id"], result["api_synced"]) == (SERVER_ID, True)
     assert _lines(host / "gov.argv") == [
-        f"request --type configure-agent --target-host other-host --role chief-of-staff --payload-json {PAYLOAD}"
+        f"request --type configure-agent --target-host other-host --role chief-of-staff --payload-json {PAYLOAD}",
+        "whoami",
     ]
 
 
@@ -134,7 +161,7 @@ def test_a_cross_host_request_the_server_would_refuse_is_not_sent(host: Path, ar
     result = _run(host, "create", "--agent", "a", "--reason", "r", "--target-host", "other-host", *args)
     assert result["success"] is False
     assert cause in str(result["error"])
-    assert _lines(host / "gov.argv") == _lines(host / "amp.types") == []
+    assert _lines(host / "gov.argv") == _lines(host / "amp.sent") == []
 
 
 def test_a_filed_request_is_listed_once_with_local_names(host: Path) -> None:
@@ -153,7 +180,7 @@ def test_a_filed_request_is_listed_once_with_local_names(host: Path) -> None:
 def test_an_id_given_to_the_manager_still_works_after_a_sync(host: Path) -> None:
     """The server assigns its own id later; decisions must use that one."""
     (host / "server-down").touch()
-    request_id = str(_run(host, *REMOTE)["request_id"])
+    request_id = str(_run(host, *REMOTE, AMCOS_MANAGER_SESSION="boss")["request_id"])
     assert request_id != SERVER_ID
     (host / "server-down").unlink()
     (host / "gov.argv").unlink()

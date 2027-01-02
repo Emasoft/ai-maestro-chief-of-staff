@@ -12,12 +12,9 @@ parent-skill: amcos-permission-management
 - [Prerequisites](#prerequisites)
 - [Procedure](#procedure)
   - [Step 1: Identify Operation Type](#step-1-identify-operation-type)
-  - [Step 2: Generate Request ID](#step-2-generate-request-id)
-  - [Step 3: Compose Approval Request](#step-3-compose-approval-request)
-  - [Step 4: Send Request via AI Maestro](#step-4-send-request-via-ai-maestro)
-  - [Step 5: Register Pending Approval](#step-5-register-pending-approval)
-  - [Step 6: Await Response](#step-6-await-response)
-  - [Step 7: Handle Decision](#step-7-handle-decision)
+  - [Step 2: Submit the Request](#step-2-submit-the-request)
+  - [Step 3: Await Response](#step-3-await-response)
+  - [Step 4: Handle Decision](#step-4-handle-decision)
 - [Example](#example)
 - [Request Message Format](#request-message-format)
 - [Error Handling](#error-handling)
@@ -53,60 +50,37 @@ Request approval from the Assistant Manager (AMAMA) before executing privileged 
 | Wake agent | `wake` | Why resume, task to perform |
 | Install plugin | `plugin_install` | What plugin, why needed |
 
-### Step 2: Generate Request ID
-
-```bash
-REQUEST_ID=$(uuidgen | tr '[:upper:]' '[:lower:]')
-echo "Request ID: $REQUEST_ID"
-```
-
-### Step 3: Compose Approval Request
+### Step 2: Submit the Request
 
 ```bash
 OPERATION_TYPE="spawn"  # or terminate, hibernate, wake, plugin_install
 TARGET="implementer-2"  # agent name or plugin name
 JUSTIFICATION="High priority issue #42 requires dedicated agent for parallel work"
 
-REQUEST_BODY=$(cat <<EOF
-{
-  "to": "amama-main",
-  "subject": "[APPROVAL REQUIRED] $OPERATION_TYPE: $TARGET",
-  "priority": "high",
-  "content": {
-    "type": "approval-request",
-    "message": "AMCOS requests approval for operation: $OPERATION_TYPE",
-    "request_id": "$REQUEST_ID",
-    "operation": "$OPERATION_TYPE",
-    "target": "$TARGET",
-    "justification": "$JUSTIFICATION",
-    "requested_at": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
-    "options": ["approve", "reject", "modify"]
-  }
-}
-EOF
-)
-```
-
-### Step 4: Send Request via AI Maestro
-
-Via the `amp-send` CLI: `amp-send <recipient> "<subject>" "<message>" [--type T] [--priority P]`, send the approval request message to AMAMA with the composed request body.
-
-### Step 5: Register Pending Approval
-
-```bash
-# Does steps 2 to 5 in one call: makes the request id, asks the MANAGER by AMP and records the request.
-# The server is not involved: it takes requests for another host only.
 uv run python scripts/amcos_approval_manager.py create \
   --type "$OPERATION_TYPE" \
   --agent "$TARGET" \
   --reason "$JUSTIFICATION"
 ```
 
-### Step 6: Await Response
+This one call makes the request id, asks the MANAGER by AMP and records the request. Do not send a second
+message yourself: the MANAGER would then answer an id that no record has. The script asks the server who the
+MANAGER is; set `AMCOS_MANAGER_SESSION` to override it.
+
+Keep the returned `request_id`. If `success` is false, nobody was asked: read `error`, and do not wait.
+
+### Step 3: Await Response
 
 Poll for response using the `amp-inbox` CLI to check for unread messages matching the request ID. Check every 10 seconds for up to 120 seconds (2 minutes). When a message with the matching `request_id` is found, extract the `decision` field from the response content.
 
-### Step 7: Handle Decision
+### Step 4: Handle Decision
+
+Record the answer first:
+
+```bash
+uv run python scripts/amcos_approval_manager.py respond \
+  --id "$REQUEST_ID" --decision approved --comment "<the MANAGER's answer>"   # or rejected
+```
 
 ```bash
 case "$DECISION" in
@@ -120,7 +94,7 @@ case "$DECISION" in
     ;;
   "modified")
     echo "Operation modified: $(echo $RESPONSE | jq -r '.content.modifications')"
-    # Apply modifications and proceed
+    # Record the answer as rejected, then submit the modified operation as a new request
     ;;
   *)
     echo "No response within timeout"
@@ -133,31 +107,27 @@ esac
 
 **Scenario:** Request approval to spawn agent `implementer-2` for issue #42.
 
-Generate a request ID, then via the `amp-send` CLI, send:
-- **Recipient**: `amama-main`
-- **Subject**: `[APPROVAL REQUIRED] spawn: implementer-2`
-- **Priority**: `high`
-- **Content**: type `approval-request`, message: "AMCOS requests approval to spawn new agent". Include `request_id`, `operation`: "spawn", `target`: "implementer-2`, `justification`: "High priority issue #42 requires dedicated agent for parallel work on API component.", `requested_at` (ISO-8601 timestamp), `task_assignment`: "Issue #42 - API endpoints for user authentication", `options`: ["approve", "reject", "modify"].
+```bash
+uv run python scripts/amcos_approval_manager.py create --type spawn --agent implementer-2 \
+  --reason "High priority issue #42 requires dedicated agent for parallel work on API component."
+```
 
 Then wait for the AMAMA approval response.
 
 ## Request Message Format
 
-```json
-{
-  "type": "approval-request",
-  "message": "Human-readable summary",
-  "request_id": "uuid",
-  "operation": "spawn|terminate|hibernate|wake|plugin_install",
-  "target": "agent_name or plugin_name",
-  "justification": "Why this operation is needed",
-  "requested_at": "ISO-8601 timestamp",
-  "options": ["approve", "reject", "modify"],
-  "context": {
-    "issue_number": 42,
-    "priority": "high"
-  }
-}
+The MANAGER gets this text, with the subject `[GOVERNANCE] spawn: implementer-2` and the AMP type `request`:
+
+```text
+GovernanceRequest submitted for spawn.
+
+Request ID: GR-<timestamp>-<random>
+Operation: spawn
+Agent/Resource: implementer-2
+Reason: High priority issue #42 requires dedicated agent for parallel work on API component.
+Scope: local
+Risk: low
+Requester: amcos-chief-of-staff
 ```
 
 ## Error Handling
@@ -166,8 +136,8 @@ Then wait for the AMAMA approval response.
 |-------|-------|----------|
 | AI Maestro unreachable | Service down | Log and retry; if critical, request human fallback |
 | AMAMA offline | No manager available | Escalate per timeout procedure |
-| Invalid request format | Missing required fields | Fix format and resend |
-| Duplicate request | Same request sent twice | Use existing request ID |
+| `success` is false | The MANAGER is unknown or the message could not be sent | Read `error`, fix the cause, run `create` again |
+| Duplicate request | Same request sent twice | Use the `request_id` the MANAGER answered |
 
 ## Notes
 

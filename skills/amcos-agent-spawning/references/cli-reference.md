@@ -395,29 +395,29 @@ Read the state with `aimaestro-agent.sh hibernation` (`--json` for scripts). The
 4. **Verify configuration**: Use the skill to show agent details
 5. **Check plugin installation**: Use the skill to list plugins on the agent
 
-**Verify**: agent is online with the correct plugins installed.
+**Verify**: the agent's state is `running` and the correct plugins are installed.
 
 ### 12.2 Batch hibernation for resource management
 
-**Hibernate all online agents except critical ones:**
+**Hibernate all running agents except critical ones:**
 
-1. Use the `ai-maestro-agents-management` skill to list online agents
+1. Run `aimaestro-agent.sh hibernation` and take the agents in state `running`
 2. Define critical agents to keep running (e.g., orchestrator, monitoring)
-3. For each non-critical agent, use the skill to hibernate it
+3. For each non-critical agent, use the `ai-maestro-agents-management` skill to hibernate it
 4. Run `aimaestro-agent.sh hibernation` to verify that they are `hibernated`
 
 **Wake all hibernated agents:**
 
 1. Run `aimaestro-agent.sh hibernation` and take the agents in state `hibernated`
-2. For each hibernated agent, use the skill to wake it
-3. Use the skill to list online agents to verify
+2. For each hibernated agent, use the `ai-maestro-agents-management` skill to wake it
+3. Run `aimaestro-agent.sh hibernation` again to verify that they are `running`
 
 ### 12.3 Mass plugin installation across agent fleet
 
-**Install plugin on all online agents:**
+**Install plugin on all running agents:**
 
-1. Use the `ai-maestro-agents-management` skill to list online agents
-2. For each agent, use the skill to add the marketplace (if not already added)
+1. Run `aimaestro-agent.sh hibernation` and take the agents in state `running`
+2. For each agent, use the `ai-maestro-agents-management` skill to add the marketplace (if not already added)
 3. For each agent, use the skill to install the plugin (auto-restarts)
 4. For each agent, use the skill to list plugins and verify installation
 
