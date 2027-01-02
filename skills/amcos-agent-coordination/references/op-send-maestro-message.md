@@ -116,19 +116,19 @@ Send via the `amp-send` CLI: `amp-send dev-api-charlie "Role Assignment - API De
 
 ### Example: Status Request Message
 
-Send via the `amp-send` CLI: `amp-send amoa-webapp-orchestrator "Status Request - Sprint Progress" "<message>" --type request --priority normal`.
-- **Recipient**: `amoa-webapp-orchestrator`
+Send via the `amp-send` CLI: `amp-send webapp-orchestrator "Status Request - Sprint Progress" "<message>" --type request --priority normal`.
+- **Recipient**: `webapp-orchestrator`
 - **Subject**: `Status Request - Sprint Progress`
 - **Priority**: `normal`
 - **Content**: type `status-request`, message: "Please provide current sprint progress including: completed tasks, in-progress work, blocked items, and estimated completion."
 
 ### Example: Hibernation Warning Message
 
-Send via the `amp-send` CLI: `amp-send dev-frontend-bob "Hibernation Warning - 60 Seconds" "<message>" --type notification --priority urgent`.
+Send via the `amp-send` CLI: `amp-send dev-frontend-bob "Hibernation Warning - 120 Seconds" "<message>" --type notification --priority urgent`.
 - **Recipient**: `dev-frontend-bob`
-- **Subject**: `Hibernation Warning - 60 Seconds`
+- **Subject**: `Hibernation Warning - 120 Seconds`
 - **Priority**: `urgent`
-- **Content**: type `hibernation-warning`, message: "You will be hibernated in 60 seconds due to idle timeout. Please save any transient state and acknowledge."
+- **Content**: type `hibernation-warning`, message: "You will be hibernated in 120 seconds due to idle timeout. Please save any transient state and acknowledge."
 
 ### Example: Team Broadcast Message
 

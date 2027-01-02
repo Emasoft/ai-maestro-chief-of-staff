@@ -140,15 +140,15 @@ Team names must be **globally unique** across all projects managed by AMCOS. The
 ### Format
 
 ```
-<team-prefix>-<role>[-<instance>]
+<project>-<role>[-<instance>]
 ```
 
 ### Components
 
 | Component | Description | Examples |
 |-----------|-------------|----------|
-| `team-prefix` | Short form of repo name | `svgbbox`, `maestro`, `myapp` |
-| `role` | Agent role identifier | `orchestrator`, `architect`, `impl`, `tester` |
+| `project` | Short form of repo name | `svgbbox`, `maestro`, `myapp` |
+| `role` | Agent role identifier | `orchestrator`, `architect`, `integrator`, `impl`, `tester` |
 | `instance` | Instance number (for multiple same-role agents) | `01`, `02`, `03` |
 
 ### Examples
@@ -161,12 +161,12 @@ Team names must be **globally unique** across all projects managed by AMCOS. The
 | svgbbox-library-team | programmer | 2 | `svgbbox-impl-02` |
 | ai-maestro-api-team | tester | 1 | `maestro-tester-01` |
 
-### Organization-Wide Agents (No Team Prefix)
+### Agents Named Another Way
 
 | Agent | Name |
 |-------|------|
 | Manager | `amama-assistant-manager` |
-| Chief of Staff | `amcos-chief-of-staff` |
+| Chief of Staff | `cos-<team>` when the server creates it with the team; the examples in this plugin use `amcos-chief-of-staff` |
 | Shared Integrator | `ai-maestro-integrator` |
 
 ---

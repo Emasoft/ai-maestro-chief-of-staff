@@ -97,7 +97,7 @@ Name the TransferRequest `id` in every message.
 
 ## Example 1: Outbound Transfer (Moving an agent OUT of your team)
 
-**Scenario:** You are COS of team `team-alpha`. Agent `ampa-alpha-backend` has completed their project and is needed by `team-beta`.
+**Scenario:** You are COS of team `team-alpha`. Agent `alpha-impl-01` has completed their project and is needed by `team-beta`.
 
 ```bash
 # Step 1: Create the transfer request (export AID_AUTH first). Nothing moves yet
@@ -107,12 +107,12 @@ aimaestro-governance.sh transfer create \
 # Response: {"success": true, "request": {"id": "<transfer-uuid>", "status": "pending", ...}}
 
 # Step 2: Ask the target COS
-amp-send.sh "amcos-beta" "Incoming transfer: ampa-alpha-backend" \
-  "TransferRequest <transfer-uuid>: ampa-alpha-backend from team-alpha would join team-beta. Please answer accept or refuse, with this id." --priority high --type request
+amp-send.sh "amcos-beta" "Incoming transfer: alpha-impl-01" \
+  "TransferRequest <transfer-uuid>: alpha-impl-01 from team-alpha would join team-beta. Please answer accept or refuse, with this id." --priority high --type request
 
 # Step 3: It accepted. Ask the MANAGER
 uv run python scripts/amcos_approval_manager.py create --type transfer-agent --scope cross-team \
-  --agent ampa-alpha-backend --reason "TransferRequest <transfer-uuid>: to team-beta, whose COS accepted. Backend work on alpha is complete. Please answer by AMP; I run the transfer."
+  --agent alpha-impl-01 --reason "TransferRequest <transfer-uuid>: to team-beta, whose COS accepted. Backend work on alpha is complete. Please answer by AMP; I run the transfer."
 
 # Step 4: Both said yes. Record the MANAGER's answer, then move the agent
 uv run python scripts/amcos_approval_manager.py respond --id <request_id> --decision approved --comment "<the MANAGER's answer>"
@@ -120,13 +120,13 @@ aimaestro-governance.sh transfer resolve <transfer-uuid> --action approve
 
 # Step 5: Verify, then notify
 aimaestro-governance.sh transfer list --agent <agent-uuid> --status approved
-amp-send.sh "ampa-alpha-backend" "Transfer complete" \
+amp-send.sh "alpha-impl-01" "Transfer complete" \
   "You have been transferred to team-beta. Your new COS is amcos-beta." --priority high --type notification
 ```
 
 ## Example 2: Inbound Transfer (Accepting an agent INTO your team)
 
-**Scenario:** You are COS of team `team-beta`. `amcos-alpha` asks you to take `ampa-alpha-backend`.
+**Scenario:** You are COS of team `team-beta`. `amcos-alpha` asks you to take `alpha-impl-01`.
 
 ```bash
 # Step 1: Check your inbox via the amp-inbox CLI
@@ -137,7 +137,7 @@ aimaestro-governance.sh transfer list | jq '.requests[] | select(.id == "<transf
 # Verify: agent capabilities match your team needs, you have capacity
 
 # Step 3: Answer the source COS, who runs the transfer
-amp-send.sh "amcos-alpha" "Transfer accepted: ampa-alpha-backend" \
+amp-send.sh "amcos-alpha" "Transfer accepted: alpha-impl-01" \
   "TransferRequest <transfer-uuid>: accepted for team-beta." --priority high --type response
 ```
 
@@ -151,6 +151,6 @@ aimaestro-governance.sh transfer resolve <transfer-uuid> --action reject \
   --reject-reason "Team-beta is at full capacity. No open roles matching agent capabilities."
 
 # Tell the target COS
-amp-send.sh "amcos-beta" "Transfer closed: ampa-alpha-backend" \
+amp-send.sh "amcos-beta" "Transfer closed: alpha-impl-01" \
   "TransferRequest <transfer-uuid> is rejected, as you asked. Nothing moved." --priority normal --type notification
 ```

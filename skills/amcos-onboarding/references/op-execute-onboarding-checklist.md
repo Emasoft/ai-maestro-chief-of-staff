@@ -136,7 +136,7 @@ For agent `dev-backend-alice` on project `backend-api` with role `developer`:
    - **Recipient**: `dev-backend-alice`
    - **Subject**: `Onboarding 1/6: Your Team`
    - **Priority**: `normal`
-   - **Content**: type `team-notification`, message: "Team members: dev-backend-bob (developer), amia-api-reviewer (integrator). Orchestrator: amoa-backend-orchestrator. Acknowledge."
+   - **Content**: type `team-notification`, message: "Team members: dev-backend-bob (developer), backend-integrator (integrator). Orchestrator: backend-orchestrator. Acknowledge."
 4. **Communication**: Via the `amp-send` CLI:
    - **Recipient**: `dev-backend-alice`
    - **Subject**: `Onboarding 2/6: Communication`
@@ -156,12 +156,12 @@ For agent `dev-backend-alice` on project `backend-api` with role `developer`:
    - **Recipient**: `dev-backend-alice`
    - **Subject**: `Onboarding 5/6: Reporting`
    - **Priority**: `normal`
-   - **Content**: type `request`, message: "Report task progress to amoa-backend-orchestrator. Escalate blockers to amcos-chief-of-staff. Acknowledge."
+   - **Content**: type `request`, message: "Report task progress to backend-orchestrator. Escalate blockers to amcos-chief-of-staff. Acknowledge."
 8. **Initial assignment**: Via the `amp-send` CLI:
    - **Recipient**: `dev-backend-alice`
    - **Subject**: `Onboarding 6/6: Initial Assignment`
    - **Priority**: `normal`
-   - **Content**: type `request`, message: "Await task assignment from amoa-backend-orchestrator. They will contact you shortly. Acknowledge."
+   - **Content**: type `request`, message: "Await task assignment from backend-orchestrator. They will contact you shortly. Acknowledge."
 9. **Completion**: Via the `amp-send` CLI:
    - **Recipient**: `dev-backend-alice`
    - **Subject**: `Onboarding Complete`

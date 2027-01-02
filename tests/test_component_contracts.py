@@ -612,6 +612,69 @@ def test_components_never_read_a_status_or_field_the_server_does_not_have() -> N
     assert not offenders, f"line(s) read a status or field the server does not have: {offenders}"
 
 
+def _taught_lines() -> list[tuple[str, str]]:
+    """`path:line` and text of every line an agent of this plugin may be told to follow."""
+    lines = [
+        (f"{p.relative_to(PLUGIN_ROOT)}:{i}", line)
+        for d in (SKILLS_DIR, AGENTS_DIR, COMMANDS_DIR, PLUGIN_ROOT / "docs")
+        for p in sorted(d.rglob("*.md"))
+        for i, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1)
+    ]
+    assert len(lines) > 10_000, f"only {len(lines)} lines found; the scan is near-empty"
+    return lines
+
+
+def test_agent_names_follow_the_one_naming_rule() -> None:
+    """`<project>-<role>[-<instance>]` everywhere; five formats were taught side by side (#34)."""
+    old = re.compile(
+        r"(?<![\w-])(?:amoa|amaa|amia)-[a-z0-9-]+-(?:orchestrator|architect|integrator|reviewer)\b"
+        r"|(?<![\w-])ampa-[a-z0-9]+|(?<![\w-])amcos-(?:orch|arch|intg|mgr|prog)-"
+        r"|-programmer-\d|<role-prefix>|domain-subdomain"
+    )
+    offenders = [where for where, line in _taught_lines() if old.search(line)]
+    assert not offenders, f"line(s) name an agent in a retired format: {offenders}"
+
+
+def test_main_agents_are_called_by_their_real_name() -> None:
+    """Each role plugin calls its main agent `<plugin-name>-main-agent`; `--agent` needs that name (#34)."""
+    real = {"ai-maestro-chief-of-staff-main-agent"} | {
+        f"ai-maestro-{role}-agent-main-agent"
+        for role in ("orchestrator", "architect", "integrator", "programmer", "assistant-manager")
+    }
+    found = [(where, name) for where, line in _taught_lines() for name in re.findall(r"\b[a-z]+(?:-[a-z]+)*-main-agent\b", line)]
+    assert {name for _, name in found} >= real
+    offenders = [f"{where} {name}" for where, name in found if name not in real]
+    assert not offenders, f"main agent(s) that no role plugin has: {offenders}"
+
+
+def test_pre_operation_reply_time_is_the_same_everywhere() -> None:
+    """120 seconds with reminders at 30, 60 and 90; half the pages said 60 seconds (#34)."""
+    lines = _taught_lines()
+    offenders = [where for where, line in lines if re.search(r"15s[,/] ?30s[,/] ?45s", line)]
+    assert not offenders, f"line(s) teach the retired reminder times: {offenders}"
+    rows = [(where, line) for where, line in lines if line.startswith("| Pre-operation ACK |")]
+    assert len(rows) == 5, f"expected the SKILL.md table and its four reference copies, found {rows}"
+    for where, line in rows:
+        assert re.search(r"\*\*(?:120 seconds|2 min)\*\* \| 30s, 60s, 90s \|", line), f"{where}: {line}"
+    notices = sorted(SKILLS_DIR.glob("*/references/op-pre-operation-notification.md"))
+    assert len(notices) == 4
+    for p in notices:
+        text = p.read_text(encoding="utf-8")
+        assert "60 seconds" not in text and "120 seconds" in text, f"{p.relative_to(PLUGIN_ROOT)}: wrong reply time"
+
+
+def test_replacement_answers_are_recorded_as_yes_or_no() -> None:
+    """A conditional answer must not be recorded as approval to replace an agent (#34)."""
+    copies = sorted(SKILLS_DIR.glob("*/references/agent-replacement-protocol.md"))
+    assert len(copies) == 4
+    for p in copies:
+        text = p.read_text(encoding="utf-8")
+        section = _slice_unique(text, "### 4.4.3 Handling Approval Response", "### 4.5.1 ", "request_id")
+        assert "one yes/no question" in section, f"{p.relative_to(PLUGIN_ROOT)}: does not say what a yes covers"
+        assert "--decision approved" in section and "--decision rejected" in section
+        assert "additional_instructions" not in section
+
+
 @pytest.mark.parametrize("agent", AGENT_FILES, ids=[_id(p) for p in AGENT_FILES])
 def test_agent_declares_no_model_pin(agent: Path) -> None:
     """No agent — main or sub — may pin `model:` (RP-MODEL-01, role-plugins-spec 1.1.0).

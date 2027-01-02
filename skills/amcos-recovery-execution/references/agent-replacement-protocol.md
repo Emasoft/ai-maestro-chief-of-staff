@@ -181,46 +181,33 @@ The manager needs the following to make an informed decision:
 
 ### 4.4.3 Handling Approval Response
 
-When manager approves, the response will include any additional instructions:
+The MANAGER answers by AMP and names the `request_id`. The request asks one yes/no question: may this agent be replaced? An answer such as "approved, but only reassign the tasks" is a rejection of the replacement: handle it as in 4.4.4.
 
-```json
-{
-  "type": "replacement_approval",
-  "decision": "approved",
-  "message": "Replacement approved. Proceed with the plan.",
-  "additional_instructions": [
-    "Use the same session name (libs-svg-svgbbox) to maintain continuity",
-    "Prioritize task-001 for the replacement agent"
-  ],
-  "approved_by": "amama-assistant-manager",
-  "approved_at": "2025-01-15T11:00:00Z"
-}
+Record a yes:
+
+```bash
+uv run python scripts/amcos_approval_manager.py respond --id <request_id> --decision approved \
+  --decided-by manager --comment "<the MANAGER's words>"
 ```
 
 **Upon approval:**
-1. Log the approval
-2. Proceed to Phase 3
+1. Check that `success` is true in the result
+2. Follow any extra instruction in the answer, for example which session name to use or which task comes first
+3. Proceed to Phase 3
 
 ### 4.4.4 Handling Rejection Response
 
-The manager may reject the replacement request:
+Record every answer that is not a yes to the replacement:
 
-```json
-{
-  "type": "replacement_approval",
-  "decision": "rejected",
-  "message": "Replacement not approved at this time.",
-  "reason": "The host machine is being repaired. Wait 2 hours and retry recovery.",
-  "alternative_action": "wait_and_retry_in_2_hours",
-  "rejected_by": "amama-assistant-manager",
-  "rejected_at": "2025-01-15T11:00:00Z"
-}
+```bash
+uv run python scripts/amcos_approval_manager.py respond --id <request_id> --decision rejected \
+  --decided-by manager --comment "<the MANAGER's words>"
 ```
 
 **Upon rejection:**
-1. Log the rejection
-2. Follow the alternative action specified
-3. Reschedule replacement request if appropriate
+1. Create no replacement agent
+2. Do what the answer says instead, for example wait two hours and retry the recovery, or reassign the tasks only
+3. If a replacement is still needed later, send a new request
 
 ---
 

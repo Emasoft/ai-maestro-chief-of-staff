@@ -35,7 +35,7 @@ Ensures agents confirm readiness before disruptive operations via ACK requests, 
 
 1. **Send ACK request** - Use `amp-send.sh` to ask agent to reply "ok"
 2. **Start timeout timer** - Use standardized timeout from policy table below
-3. **Send reminders** - At defined intervals (e.g., 15s, 30s, 45s for pre-op ACK)
+3. **Send reminders** - At defined intervals (e.g., 30s, 60s, 90s for pre-op ACK)
 4. **Process response** - Handle "ok" or other responses
 5. **Proceed or timeout** - Continue if ACK received, or follow timeout behavior
 
@@ -52,7 +52,7 @@ See op-acknowledgment-protocol in Resources for full procedure details and examp
 
 | ACK Type | Timeout | Reminders | Use Case |
 |----------|---------|-----------|----------|
-| Pre-operation ACK | **60s** | 15s, 30s, 45s | Before disruptive ops |
+| Pre-operation ACK | **2 min** | 30s, 60s, 90s | Before disruptive ops |
 | Approval request | **2 min** | 60s, 90s | Manager approval |
 | Emergency handoff | **30s** | 10s, 20s | Time-critical emergencies |
 | Health check | **30s** | None | Verifying agent alive |
@@ -79,10 +79,10 @@ See op-acknowledgment-protocol in Resources for full procedure details and examp
 
 ```bash
 # Send ACK request before disruptive operation
-amp-send.sh code-impl-auth "ACK: hibernate in 60s" "Please save your work and reply ok within 60 s." --priority high --type request
+amp-send.sh code-impl-auth "ACK: hibernate in 2 min" "Please save your work and reply ok within 120 s." --priority high --type request
 ```
 
-Expected: agent replies "ok" within 60s; if no reply after reminders at 15s/30s/45s, proceed with final notice.
+Expected: agent replies "ok" within 120s; if no reply after reminders at 30s/60s/90s, proceed with final notice.
 
 ## Checklist
 

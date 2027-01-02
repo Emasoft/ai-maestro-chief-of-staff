@@ -82,7 +82,7 @@ DETECT --> CLASSIFY --> RESPOND
 
 ```bash
 # Send health check ping to suspect agent
-amp-send.sh ampa-svgbbox-impl "Health check" "Please reply ok." --priority high --type request
+amp-send.sh svgbbox-impl-01 "Health check" "Please reply ok." --priority high --type request
 ```
 
 Expected: agent responds within 30s; if no response, classify as failure.

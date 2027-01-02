@@ -90,7 +90,7 @@ Copy this checklist and track your progress:
 ```bash
 # Request replacement approval from manager
 uv run python scripts/amcos_approval_manager.py create --type replace \
-  --agent ampa-svgbbox-impl --risk high --reason "Terminal crash; replacement needed"
+  --agent svgbbox-impl-01 --risk high --reason "Terminal crash; replacement needed"
 ```
 
 Expected: AMAMA approves; proceed to create replacement agent and send handoff.

@@ -544,7 +544,7 @@ Commands: `create`, `add-agent`, `remove-agent`, `list`, `kanban-velocity`. An a
 **Agent Creation:**
 
 Use the `ai-maestro-agents-management` skill to create a new agent:
-- **Name**: follow the naming convention for the role
+- **Name**: `<project>-<role>[-<instance>]`, for example `svgbbox-impl-01`
 - **Directory**: agent working directory path
 - **Task**: task description
 - **Program args**: include `--plugin-dir` pointing to the plugin directory, and `--agent` with the main agent name from the plugin
@@ -612,8 +612,8 @@ Send via the `amp-send` CLI: `amp-send <recipient> "<subject>" "<message>" [--ty
 
 **Steps:**
 1. Check agent idle time via message history using the `amp-inbox` CLI
-2. Send a notification to the agent via the `amp-send` CLI: "You will be hibernated in 30s. Save state."
-3. Wait up to 60 seconds for an explicit acknowledgment message from the agent confirming it has saved state. If no acknowledgment is received within 60 seconds, log a warning and proceed with caution — do NOT assume the agent has saved state. Record the absence of acknowledgment in the lifecycle log.
+2. Send a notification to the agent via the `amp-send` CLI: "You will be hibernated. Save your state and reply ok within 120 seconds."
+3. Wait up to 120 seconds, with reminders at 30, 60 and 90 seconds, for an explicit acknowledgment message from the agent confirming it has saved state. If no acknowledgment is received within 120 seconds, log a warning and proceed with caution — do NOT assume the agent has saved state. Record the absence of acknowledgment in the lifecycle log.
 4. Validate that `<agent-name>` matches `^[a-z0-9][a-z0-9-]*$` before constructing the context path. Save agent context to `$CLAUDE_PROJECT_DIR/.ai-maestro/hibernated-agents/<agent-name>/context.json`
 5. Hibernate the agent using the `ai-maestro-agents-management` skill
 6. Confirm that its state is `hibernated` (`amcos_team_registry.py list --team <team>`); write nothing to the registry

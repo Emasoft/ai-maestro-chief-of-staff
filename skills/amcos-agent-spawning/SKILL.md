@@ -46,7 +46,7 @@ Required: `repo`, `project`, `read:project`. If missing, request human to run `g
 
 1. **Request GovernanceRequest approval** - Submit spawn request to sourceManager via `amcos-permission-management` skill. BLOCK until approved.
 2. **Select agent type** from roles (Orchestrator, Architect, Integrator, Programmer)
-3. **Choose session name** - Format: `<role-prefix>-<project>-<descriptive>` (must be unique)
+3. **Choose session name** - Format: `<project>-<role>[-<instance>]`, for example `svgbbox-impl-01` (must be unique)
 4. **Setup plugin** - Copy from `$HOME/.claude/plugins/cache/ai-maestro/<plugin>/<latest>/` to `$HOME/agents/<session>/.claude/plugins/<plugin>/`
 5. **Create instance** via `ai-maestro-agents-management` skill with args: `--dangerously-skip-permissions --chrome --add-dir /tmp --plugin-dir <path> --agent <agent-name>`
 6. **Verify** the agent's state is `running`
@@ -59,10 +59,10 @@ Required: `repo`, `project`, `read:project`. If missing, request human to run `g
 
 | Role | --agent Flag Value |
 |------|--------------------|
-| Orchestrator | `ai-maestro-orchestrator-main-agent` |
-| Architect | `ai-maestro-architect-main-agent` |
-| Integrator | `ai-maestro-integrator-main-agent` |
-| Programmer | `ai-maestro-programmer-main-agent` |
+| Orchestrator | `ai-maestro-orchestrator-agent-main-agent` |
+| Architect | `ai-maestro-architect-agent-main-agent` |
+| Integrator | `ai-maestro-integrator-agent-main-agent` |
+| Programmer | `ai-maestro-programmer-agent-main-agent` |
 
 ## Output
 
@@ -91,11 +91,11 @@ gh auth status 2>&1 | grep -q "project" && echo "OK"
 
 # 2. Copy plugin
 cp -r ~/.claude/plugins/cache/ai-maestro/ai-maestro-programmer-agent/latest/* \
-      ~/agents/ampa-svgbbox-impl/.claude/plugins/ai-maestro-programmer-agent/
+      ~/agents/svgbbox-impl-01/.claude/plugins/ai-maestro-programmer-agent/
 
 # 3. Create via ai-maestro-agents-management skill:
-#    Name: ampa-svgbbox-impl, Dir: ~/agents/ampa-svgbbox-impl/
-#    Args: --agent ai-maestro-programmer-main-agent
+#    Name: svgbbox-impl-01, Dir: ~/agents/svgbbox-impl-01/
+#    Args: --agent ai-maestro-programmer-agent-main-agent
 
 # 4. Register + send welcome message
 ```

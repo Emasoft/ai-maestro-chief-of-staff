@@ -63,7 +63,7 @@ Send via the `amp-send` CLI: `amp-send <recipient> "<subject>" "<message>" [--ty
 
 ### Step 4: Confirm Acceptance
 
-Wait for agent acknowledgment (up to 60 seconds per ACK timeout policy).
+Wait for agent acknowledgment (up to 120 seconds, as in the pre-operation ACK policy).
 
 Use the `amp-inbox` CLI to check for unread messages from the target agent. Look for a response of type `acknowledgment` confirming role acceptance.
 
@@ -118,7 +118,7 @@ The agent should reply with type `acknowledgment`, message: "Role accepted. Read
 
 | Error | Cause | Resolution |
 |-------|-------|------------|
-| No acknowledgment received | Agent offline or busy | Retry with higher priority after 60s; use the `ai-maestro-agents-management` skill to check agent status |
+| No acknowledgment received | Agent offline or busy | Retry with higher priority after 120s; use the `ai-maestro-agents-management` skill to check agent status |
 | Agent rejects role | Capability mismatch or overload | Discuss with agent, consider alternative assignment, or redistribute workload |
 | Multiple agents claim same role | Coordination failure | Arbitrate based on capability match, assign one and notify others of resolution |
 | Team roster update fails | Registry unavailable | Log assignment locally, retry roster update when registry recovers |

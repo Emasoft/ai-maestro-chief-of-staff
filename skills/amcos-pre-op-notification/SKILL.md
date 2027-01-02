@@ -90,7 +90,7 @@ amp-send.sh code-impl-auth "Pre-Op: Skill Install in 30s" \
   "Upcoming skill installation. Expected downtime: 30s. Please save work and reply ok."
 ```
 
-**Expected result:** Agent receives notification and replies `"ok"` within 60s; operation proceeds.
+**Expected result:** Agent receives notification and replies `"ok"` within 120s; operation proceeds.
 
 ## Resources
 

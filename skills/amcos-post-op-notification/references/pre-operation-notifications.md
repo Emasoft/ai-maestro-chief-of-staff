@@ -265,7 +265,7 @@ For each agent in the team (`code-impl-auth`, `test-engineer-01`, `docs-writer`,
 **Resolution:**
 1. Verify agent session name matches exactly
 2. Check for agent name collisions
-3. Use full session name (domain-subdomain-name)
+3. Use the full session name (`<project>-<role>[-<instance>]`)
 4. Confirm agent list before sending
 
 ### Issue: Notification sent but acknowledgment not tracked

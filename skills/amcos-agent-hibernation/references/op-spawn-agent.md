@@ -47,20 +47,20 @@ version: 1.0.0
 
 Select the appropriate agent type based on the task requirements. AMCOS chooses the unique session name.
 
-**Session naming format:** `<role-prefix>-<project>-<descriptive>`
+**Session naming format:** `<project>-<role>[-<instance>]`. Add the instance number (`01`, `02`) when the team can have more than one agent of that role.
 
-| Role | Prefix | Plugin | Main Agent |
+| Role | `<role>` | Plugin | Main Agent |
 |------|--------|--------|------------|
-| Orchestrator | amoa | ai-maestro-orchestrator-agent | ai-maestro-orchestrator-main-agent |
-| Architect | amaa | ai-maestro-architect-agent | ai-maestro-architect-main-agent |
-| Integrator | amia | ai-maestro-integrator-agent | ai-maestro-integrator-main-agent |
-| Programmer | (none) | ai-maestro-programmer-agent | ai-maestro-programmer-main-agent |
+| Orchestrator | orchestrator | ai-maestro-orchestrator-agent | ai-maestro-orchestrator-agent-main-agent |
+| Architect | architect | ai-maestro-architect-agent | ai-maestro-architect-agent-main-agent |
+| Integrator | integrator | ai-maestro-integrator-agent | ai-maestro-integrator-agent-main-agent |
+| Programmer | impl | ai-maestro-programmer-agent | ai-maestro-programmer-agent-main-agent |
 
 **Example session names:**
-- `amoa-svgbbox-orchestrator`
-- `amaa-webapp-architect`
-- `amia-api-integrator`
-- `svgbbox-programmer-001` (Programmer uses project-based naming)
+- `svgbbox-orchestrator`
+- `svgbbox-architect`
+- `svgbbox-integrator`
+- `svgbbox-impl-01`
 
 ### Step 2: Setup Plugin for Agent
 
@@ -127,19 +127,19 @@ Copy this checklist and track your progress:
 
 ### Example: Creating an Orchestrator for svgbbox Project
 
-1. Set variables: session name `amoa-svgbbox-orchestrator`, plugin `ai-maestro-orchestrator-agent`
-2. Copy plugin from marketplace cache (`$HOME/.claude/plugins/cache/ai-maestro/ai-maestro-orchestrator-agent/<latest-version>/`) to `$HOME/agents/amoa-svgbbox-orchestrator/.claude/plugins/ai-maestro-orchestrator-agent/`
+1. Set variables: session name `svgbbox-orchestrator`, plugin `ai-maestro-orchestrator-agent`
+2. Copy plugin from marketplace cache (`$HOME/.claude/plugins/cache/ai-maestro/ai-maestro-orchestrator-agent/<latest-version>/`) to `$HOME/agents/svgbbox-orchestrator/.claude/plugins/ai-maestro-orchestrator-agent/`
 3. Use the `ai-maestro-agents-management` skill to create a new agent:
-   - **Name**: `amoa-svgbbox-orchestrator`
-   - **Directory**: `~/agents/amoa-svgbbox-orchestrator`
+   - **Name**: `svgbbox-orchestrator`
+   - **Directory**: `~/agents/svgbbox-orchestrator`
    - **Task**: `Orchestrate tasks for svgbbox-library-team`
-   - **Program args**: include `--dangerously-skip-permissions`, `--chrome`, `--add-dir /tmp`, `--plugin-dir ~/agents/amoa-svgbbox-orchestrator/.claude/plugins/ai-maestro-orchestrator-agent`, `--agent ai-maestro-orchestrator-main-agent`
+   - **Program args**: include `--dangerously-skip-permissions`, `--chrome`, `--add-dir /tmp`, `--plugin-dir ~/agents/svgbbox-orchestrator/.claude/plugins/ai-maestro-orchestrator-agent`, `--agent ai-maestro-orchestrator-agent-main-agent`
 4. Use the `ai-maestro-agents-management` skill to verify that the agent is online
 5. Register in team registry:
    ```bash
    uv run python scripts/amcos_team_registry.py add-agent \
      --team "svgbbox-team" \
-     --agent-name "amoa-svgbbox-orchestrator" \
+     --agent-name "svgbbox-orchestrator" \
      --role "orchestrator" \
      --plugin "ai-maestro-orchestrator-agent" \
      --host "$(hostname)"
@@ -147,19 +147,19 @@ Copy this checklist and track your progress:
 
 ### Example: Creating a Programmer for svgbbox Project
 
-1. Set variables: session name `svgbbox-programmer-001`, plugin `ai-maestro-programmer-agent` (Programmers use project-based naming)
-2. Copy plugin from marketplace cache to `$HOME/agents/svgbbox-programmer-001/.claude/plugins/ai-maestro-programmer-agent/`
+1. Set variables: session name `svgbbox-impl-01`, plugin `ai-maestro-programmer-agent`
+2. Copy plugin from marketplace cache to `$HOME/agents/svgbbox-impl-01/.claude/plugins/ai-maestro-programmer-agent/`
 3. Use the `ai-maestro-agents-management` skill to create a new agent:
-   - **Name**: `svgbbox-programmer-001`
-   - **Directory**: `~/agents/svgbbox-programmer-001`
+   - **Name**: `svgbbox-impl-01`
+   - **Directory**: `~/agents/svgbbox-impl-01`
    - **Task**: `Implement authentication module for svgbbox`
-   - **Program args**: include `--dangerously-skip-permissions`, `--chrome`, `--add-dir /tmp`, `--plugin-dir ~/agents/svgbbox-programmer-001/.claude/plugins/ai-maestro-programmer-agent`, `--agent ai-maestro-programmer-main-agent`
+   - **Program args**: include `--dangerously-skip-permissions`, `--chrome`, `--add-dir /tmp`, `--plugin-dir ~/agents/svgbbox-impl-01/.claude/plugins/ai-maestro-programmer-agent`, `--agent ai-maestro-programmer-agent-main-agent`
 4. Use the `ai-maestro-agents-management` skill to verify that the agent is online
 5. Register in team registry:
    ```bash
    uv run python scripts/amcos_team_registry.py add-agent \
      --team "svgbbox-team" \
-     --agent-name "svgbbox-programmer-001" \
+     --agent-name "svgbbox-impl-01" \
      --role "programmer" \
      --plugin "ai-maestro-programmer-agent" \
      --host "$(hostname)"

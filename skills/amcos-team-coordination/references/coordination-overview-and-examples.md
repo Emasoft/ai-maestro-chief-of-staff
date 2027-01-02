@@ -75,8 +75,8 @@ two extra programmer MEMBERs for this project.
 [TEAM-READY] auth-service   (created by MANAGER; completed by COS under mandate)
   Base members (MANAGER-created, R29.1): COS + ARCHITECT + ORCHESTRATOR + INTEGRATOR + MEMBER
   Extra MEMBERs added by the COS under mandate (R30):
-    - auth-service-programmer-001 (Programmer/MEMBER) - ACTIVE
-    - auth-service-programmer-002 (Programmer/MEMBER) - ACTIVE
+    - auth-service-impl-01 (Programmer/MEMBER) - ACTIVE
+    - auth-service-impl-02 (Programmer/MEMBER) - ACTIVE
   Team registry updated via the immutable CLI (auth via AID — R28, no password)
   Messages sent: role assignments delivered
 ```
@@ -87,7 +87,7 @@ two extra programmer MEMBERs for this project.
 
 ```json
 {
-  "to": "amia-feature-reviewer",
+  "to": "auth-service-integrator",
   "subject": "Role Assignment: Code Reviewer for auth-service",
   "priority": "high",
   "content": {
@@ -101,7 +101,7 @@ two extra programmer MEMBERs for this project.
 
 ```json
 {
-  "from": "amia-feature-reviewer",
+  "from": "auth-service-integrator",
   "subject": "Role Accepted: Code Reviewer for auth-service",
   "content": {
     "type": "role-acceptance",
@@ -122,10 +122,10 @@ two extra programmer MEMBERs for this project.
 
 ```json
 [
-  {"name": "amaa-auth-service-architect", "role": "Architect", "status": "active", "last_seen": "2026-02-14T10:30:00Z"},
-  {"name": "amoa-auth-service-orchestrator", "role": "Orchestrator", "status": "active", "last_seen": "2026-02-14T10:29:45Z"},
-  {"name": "auth-service-programmer-001", "role": "Programmer", "status": "active", "last_seen": "2026-02-14T10:28:12Z"},
-  {"name": "auth-service-programmer-002", "role": "Programmer", "status": "idle", "last_seen": "2026-02-14T10:15:00Z"}
+  {"name": "auth-service-architect", "role": "Architect", "status": "active", "last_seen": "2026-02-14T10:30:00Z"},
+  {"name": "auth-service-orchestrator", "role": "Orchestrator", "status": "active", "last_seen": "2026-02-14T10:29:45Z"},
+  {"name": "auth-service-impl-01", "role": "Programmer", "status": "active", "last_seen": "2026-02-14T10:28:12Z"},
+  {"name": "auth-service-impl-02", "role": "Programmer", "status": "idle", "last_seen": "2026-02-14T10:15:00Z"}
 ]
 ```
 

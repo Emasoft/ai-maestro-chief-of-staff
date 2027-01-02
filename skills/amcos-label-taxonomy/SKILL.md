@@ -44,7 +44,7 @@ Copy this checklist and track your progress:
 
 | Output Type | Example |
 |-------------|---------|
-| Label Applied | `assign:amoa-svgbbox-orchestrator` |
+| Label Applied | `assign:svgbbox-orchestrator` |
 | Status Updated | `status:in-progress` applied |
 
 ## Labels AMCOS Manages

@@ -47,7 +47,7 @@ Trigger this operation when:
 
 | ACK Type | Timeout | Reminders | Use Case |
 |----------|---------|-----------|----------|
-| Pre-operation ACK | **60 seconds** | 15s, 30s, 45s | Before disruptive operations |
+| Pre-operation ACK | **120 seconds** | 30s, 60s, 90s | Before disruptive operations |
 | Approval request | **2 minutes** | 60s, 90s | Requesting manager approval |
 | Emergency handoff ACK | **30 seconds** | 10s, 20s | Time-critical emergencies |
 | Health check response | **30 seconds** | None | Verifying agent is alive |
@@ -60,11 +60,11 @@ Send via the `amp-send` CLI (`amp-send <recipient> "<subject>" "<message>" --pri
 - **Recipient**: the target agent session name
 - **Subject**: the request subject
 - **Priority**: `high`
-- **Content**: type `ack-request`, message: "[What needs acknowledgment]. Please reply with 'ok' when ready." Include `timeout_seconds`: 60, `requires_acknowledgment`: true.
+- **Content**: type `ack-request`, message: "[What needs acknowledgment]. Please reply with 'ok' when ready." Include `timeout_seconds`: 120, `requires_acknowledgment`: true.
 
 ### Step 2: Start Timeout Timer
 
-Track elapsed time from request sent. Default timeout: 60 seconds. Reminder intervals: 15s, 30s, 45s.
+Track elapsed time from request sent. Default timeout: 120 seconds. Reminder intervals: 30s, 60s, 90s.
 
 ### Step 3: Send Reminders
 
@@ -101,10 +101,10 @@ Copy this checklist and track your progress:
 
 - [ ] Sent acknowledgment request with clear instructions via `amp-send` CLI
 - [ ] Started timeout timer
-- [ ] Sent reminder at 15 seconds (if no response)
 - [ ] Sent reminder at 30 seconds (if no response)
-- [ ] Sent reminder at 45 seconds (if no response)
-- [ ] Processed response OR handled timeout at 60 seconds
+- [ ] Sent reminder at 60 seconds (if no response)
+- [ ] Sent reminder at 90 seconds (if no response)
+- [ ] Processed response OR handled timeout at 120 seconds
 - [ ] Logged acknowledgment outcome
 - [ ] Proceeded with operation OR aborted based on policy
 
@@ -118,9 +118,9 @@ Send via the `amp-send` CLI:
 - **Recipient**: `code-impl-auth`
 - **Subject**: `Ready for Skill Installation?`
 - **Priority**: `high`
-- **Content**: type `ack-request`, message: "I am about to install the security-audit skill. This will hibernate and wake you. Please save your work and reply 'ok' when ready." Include `timeout_seconds`: 60, `requires_acknowledgment`: true.
+- **Content**: type `ack-request`, message: "I am about to install the security-audit skill. This will hibernate and wake you. Please save your work and reply 'ok' when ready." Include `timeout_seconds`: 120, `requires_acknowledgment`: true.
 
-Wait for response with reminders at 15s, 30s, 45s.
+Wait for response with reminders at 30s, 60s, 90s.
 
 On "ok" response: Proceed with skill installation.
 

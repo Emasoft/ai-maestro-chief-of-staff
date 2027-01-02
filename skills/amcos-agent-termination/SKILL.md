@@ -77,17 +77,17 @@ Always attempt graceful first.
 # 1. Send status request via the amp-send CLI
 # 2. After confirmation, terminate via ai-maestro-agents-management skill
 # 3. Update registry
-uv run python scripts/amcos_team_registry.py remove-agent --team svgbbox-team --agent-name ampa-svgbbox-impl
+uv run python scripts/amcos_team_registry.py remove-agent --team svgbbox-team --agent-name svgbbox-impl-01
 # 4. Verify
-tmux has-session -t ampa-svgbbox-impl 2>/dev/null && echo "RUNNING" || echo "TERMINATED"
+tmux has-session -t svgbbox-impl-01 2>/dev/null && echo "RUNNING" || echo "TERMINATED"
 ```
 
 ### Forced Termination
 
 ```bash
 # After 5 min no response:
-tmux kill-session -t ampa-stuck-agent
-uv run python scripts/amcos_team_registry.py remove-agent --team svgbbox-team --agent-name ampa-stuck-agent
+tmux kill-session -t svgbbox-impl-02
+uv run python scripts/amcos_team_registry.py remove-agent --team svgbbox-team --agent-name svgbbox-impl-02
 ```
 
 ## Checklist

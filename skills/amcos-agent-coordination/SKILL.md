@@ -39,7 +39,7 @@ Commands: `create`, `add-agent`, `remove-agent`, `list`, `kanban-velocity`. An a
 
 ### Inter-Agent Messaging
 
-Send via the `amp-send` CLI: `amp-send <recipient> "<subject>" "<message>" --type T --priority P`. Always use FULL session names (e.g., `amoa-svgbbox-orchestrator`).
+Send via the `amp-send` CLI: `amp-send <recipient> "<subject>" "<message>" --type T --priority P`. Always use FULL session names (e.g., `svgbbox-orchestrator`).
 
 **Message types:** `role-assignment`, `project-assignment`, `task-delegation`, `status-request`, `status-report`, `team-notification`, `hibernation-warning`, `wake-notification`, `registry-update`
 
@@ -89,14 +89,14 @@ Registry update -> state reflected. Message -> delivery confirmed. Role assignme
 
 ```bash
 uv run python scripts/amcos_team_registry.py add-agent \
-  --team svgbbox-team --agent-name ampa-svgbbox-impl --role programmer --plugin ai-maestro-programmer-agent --host "$(hostname)"
+  --team svgbbox-team --agent-name svgbbox-impl-01 --role programmer --plugin ai-maestro-programmer-agent --host "$(hostname)"
 uv run python scripts/amcos_team_registry.py list --team svgbbox-team
 ```
 
 ### Send Team Notification
 
 ```bash
-amp-send amoa-svgbbox-orchestrator "Agent online" "Agent online" --type notification --priority normal
+amp-send svgbbox-orchestrator "Agent online" "Agent online" --type notification --priority normal
 ```
 
 ## Checklist

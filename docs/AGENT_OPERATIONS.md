@@ -13,14 +13,7 @@
 
 ## 1. Session Naming Convention
 
-**Format**: `<role-prefix>-<descriptive>[-number]`
-
-**AMCOS prefix**: `amcos-`
-
-**Examples**:
-- `amcos-chief-of-staff-one`
-- `amcos-project-alpha`
-- `amcos-orch-svgbbox`
+**Format**: `<project>-<role>[-<instance>]`, as defined in [TEAM_REGISTRY_SPECIFICATION.md](TEAM_REGISTRY_SPECIFICATION.md#agent-naming-convention)
 
 **Critical Rules**:
 - Session name = AI Maestro registry identity (how agents message each other)
@@ -29,15 +22,15 @@
 - Session name determines the tmux session name
 - Session name must be valid for both tmux and AI Maestro (alphanumeric, hyphens, underscores only)
 
-**Role Prefixes**:
-| Role | Prefix | Example Session Name |
-|------|--------|---------------------|
-| Chief of Staff | `amcos-` | `amcos-chief-of-staff-one` |
-| Orchestrator | `amcos-orch-` | `amcos-orch-svgbbox` |
-| Architect | `amcos-arch-` | `amcos-arch-project-alpha` |
-| Integrator | `amcos-intg-` | `amcos-intg-feature-reviewer` |
-| Manager | `amcos-mgr-` | `amcos-mgr-user-interface` |
-| Programmer | `amcos-prog-` | `amcos-prog-svgbbox-001` |
+**Names by Role**:
+| Role | Session Name | Example |
+|------|--------------|---------|
+| Orchestrator | `<project>-orchestrator` | `svgbbox-orchestrator` |
+| Architect | `<project>-architect` | `svgbbox-architect` |
+| Integrator | `<project>-integrator` | `svgbbox-integrator` |
+| Programmer | `<project>-impl-<instance>` | `svgbbox-impl-01` |
+| Chief of Staff | `cos-<team>` when the server creates it with the team, else the name the MANAGER chose | `amcos-chief-of-staff-one` |
+| Manager | chosen by the user | `amama-assistant-manager` |
 
 ---
 
@@ -59,9 +52,9 @@ AMCOS can only send messages to:
 
 | Target | Allowed | Example |
 |--------|---------|---------|
-| MANAGER (parent) | Yes | `amcos-mgr-user-interface` |
+| MANAGER (parent) | Yes | `amama-assistant-manager` |
 | Other COS agents | Yes | `amcos-chief-of-staff-two` |
-| Own team members | Yes | `amcos-orch-svgbbox`, `amcos-prog-svgbbox-001` |
+| Own team members | Yes | `svgbbox-orchestrator`, `svgbbox-impl-01` |
 | Unassigned agents | Yes | Agents not yet assigned to any team |
 | Other teams' agents | **No** | Must use GovernanceRequest |
 | MAINTAINER / AUTONOMOUS (governance layer) | **No** | Route via MANAGER |
@@ -136,7 +129,7 @@ ${CLAUDE_PLUGIN_ROOT}/../<plugin-name>
 │               ├── skills/
 │               ├── commands/
 │               └── hooks/
-├── amcos-orch-svgbbox/
+├── svgbbox-orchestrator/
 │   └── .claude/
 │       └── plugins/
 │           └── ai-maestro-orchestrator-agent/
@@ -146,22 +139,22 @@ ${CLAUDE_PLUGIN_ROOT}/../<plugin-name>
 │               ├── skills/
 │               ├── commands/
 │               └── hooks/
-├── amcos-arch-project-alpha/
+├── svgbbox-architect/
 │   └── .claude/
 │       └── plugins/
 │           └── ai-maestro-architect-agent/
 │               └── ...
-├── amcos-intg-feature-reviewer/
+├── svgbbox-integrator/
 │   └── .claude/
 │       └── plugins/
 │           └── ai-maestro-integrator-agent/
 │               └── ...
-├── amcos-prog-svgbbox-001/
+├── svgbbox-impl-01/
 │   └── .claude/
 │       └── plugins/
 │           └── ai-maestro-programmer-agent/
 │               └── ...
-└── amcos-mgr-user-interface/
+└── amama-assistant-manager/
     └── .claude/
         └── plugins/
             └── ai-maestro-assistant-manager-agent/
@@ -191,7 +184,7 @@ The plugin must be copied from the AI Maestro distribution cache to the agent's 
 ### 5.2 Spawn Command
 
 Use the `ai-maestro-agents-management` skill to create a new agent:
-- **Name**: `<role-prefix>-<descriptive>` (the session name)
+- **Name**: `<project>-<role>[-<instance>]` (the session name)
 - **Directory**: `$HOME/agents/<session-name>` (the working directory)
 - **Task**: task description for the agent
 - **Program args**: include standard Claude Code flags plus `--plugin-dir` and `--agent`
@@ -214,38 +207,38 @@ Use the `ai-maestro-agents-management` skill to create a new agent:
 
 > **Runtime governance**: These role-to-plugin mappings are a local reference. The authoritative source is the `team-governance` skill, consulted at runtime. For custom or specialized agent types, route to Haephestos v2 (the agent creation helper) instead of using predefined role mappings.
 
-| Role | Plugin | --agent Flag | Prefix |
-|------|--------|--------------|--------|
-| Chief of Staff | `ai-maestro-chief-of-staff` | `ai-maestro-chief-of-staff-main-agent` | `amcos-` |
-| Orchestrator | `ai-maestro-orchestrator-agent` | `amcos-orchestrator-main-agent` | `amcos-orch-` |
-| Architect | `ai-maestro-architect-agent` | `amcos-architect-main-agent` | `amcos-arch-` |
-| Integrator | `ai-maestro-integrator-agent` | `amcos-integrator-main-agent` | `amcos-intg-` |
-| Manager | `ai-maestro-assistant-manager-agent` | `amcos-assistant-manager-main-agent` | `amcos-mgr-` |
-| Programmer | `ai-maestro-programmer-agent` | `amcos-programmer-main-agent` | `amcos-prog-` |
+| Role | Plugin | --agent Flag | Session Name |
+|------|--------|--------------|--------------|
+| Chief of Staff | `ai-maestro-chief-of-staff` | `ai-maestro-chief-of-staff-main-agent` | see section 1 |
+| Orchestrator | `ai-maestro-orchestrator-agent` | `ai-maestro-orchestrator-agent-main-agent` | `<project>-orchestrator` |
+| Architect | `ai-maestro-architect-agent` | `ai-maestro-architect-agent-main-agent` | `<project>-architect` |
+| Integrator | `ai-maestro-integrator-agent` | `ai-maestro-integrator-agent-main-agent` | `<project>-integrator` |
+| Manager | `ai-maestro-assistant-manager-agent` | `ai-maestro-assistant-manager-agent-main-agent` | see section 1 |
+| Programmer | `ai-maestro-programmer-agent` | `ai-maestro-programmer-agent-main-agent` | `<project>-impl-<instance>` |
 
 ### 5.4 Example: Spawn Orchestrator
 
-1. Copy `ai-maestro-orchestrator-agent` plugin from AI Maestro distribution cache to `$HOME/agents/amcos-orch-svgbbox/.claude/plugins/ai-maestro-orchestrator-agent/`
+1. Copy `ai-maestro-orchestrator-agent` plugin from AI Maestro distribution cache to `$HOME/agents/svgbbox-orchestrator/.claude/plugins/ai-maestro-orchestrator-agent/`
 2. Use the `ai-maestro-agents-management` skill to create a new agent:
-   - **Name**: `amcos-orch-svgbbox`
-   - **Directory**: `$HOME/agents/amcos-orch-svgbbox`
+   - **Name**: `svgbbox-orchestrator`
+   - **Directory**: `$HOME/agents/svgbbox-orchestrator`
    - **Task**: "Orchestrate development of svgbbox library features"
    - **Plugin**: `ai-maestro-orchestrator-agent`
-   - **Agent**: `amcos-orchestrator-main-agent`
+   - **Agent**: `ai-maestro-orchestrator-agent-main-agent`
 
-**Verify**: `aimaestro-agent.sh hibernation` shows `amcos-orch-svgbbox` as `running`.
+**Verify**: `aimaestro-agent.sh hibernation` shows `svgbbox-orchestrator` as `running`.
 
 ### 5.5 Example: Spawn Programmer
 
-1. Copy `ai-maestro-programmer-agent` plugin from AI Maestro distribution cache to `$HOME/agents/amcos-prog-svgbbox-001/.claude/plugins/ai-maestro-programmer-agent/`
+1. Copy `ai-maestro-programmer-agent` plugin from AI Maestro distribution cache to `$HOME/agents/svgbbox-impl-01/.claude/plugins/ai-maestro-programmer-agent/`
 2. Use the `ai-maestro-agents-management` skill to create a new agent:
-   - **Name**: `amcos-prog-svgbbox-001`
-   - **Directory**: `$HOME/agents/amcos-prog-svgbbox-001`
+   - **Name**: `svgbbox-impl-01`
+   - **Directory**: `$HOME/agents/svgbbox-impl-01`
    - **Task**: "Implement authentication module for svgbbox library"
    - **Plugin**: `ai-maestro-programmer-agent`
-   - **Agent**: `amcos-programmer-main-agent`
+   - **Agent**: `ai-maestro-programmer-agent-main-agent`
 
-**Verify**: `aimaestro-agent.sh hibernation` shows `amcos-prog-svgbbox-001` as `running`.
+**Verify**: `aimaestro-agent.sh hibernation` shows `svgbbox-impl-01` as `running`.
 
 ---
 
@@ -365,7 +358,7 @@ Use `amp-inbox` to list unread messages and `amp-read <message-id>` to read (and
 ### 10.3 Message Workflow Example
 
 1. **AMCOS sends task to Orchestrator** via `amp-send`:
-   - Recipient: `amcos-orch-svgbbox` | Subject: "Implement Feature X" | Priority: `high`
+   - Recipient: `svgbbox-orchestrator` | Subject: "Implement Feature X" | Priority: `high`
 
 2. **Orchestrator acknowledges** via `amp-reply`:
    - Recipient: `amcos-chief-of-staff-one` | Subject: "Re: Implement Feature X" | Priority: `normal`
@@ -414,12 +407,12 @@ skills:
 > **Runtime governance**: These creation authority rules are a local reference. The authoritative source is the `team-governance` skill, consulted at runtime. For custom or specialized agent types, route to Haephestos v2 (the agent creation helper) instead of using predefined role mappings.
 
 **AMCOS creates** (within its team only):
-| Role | Prefix |
-|------|--------|
-| Orchestrator | `amcos-orch-` |
-| Architect | `amcos-arch-` |
-| Integrator | `amcos-intg-` |
-| Programmer | `amcos-prog-` |
+| Role | Session Name |
+|------|--------------|
+| Orchestrator | `<project>-orchestrator` |
+| Architect | `<project>-architect` |
+| Integrator | `<project>-integrator` |
+| Programmer | `<project>-impl-<instance>` |
 
 **AMCOS does NOT create**:
 - Manager - Only user creates Manager
@@ -431,15 +424,15 @@ skills:
 
 **AMCOS chooses unique session names** for all agents it creates:
 ```bash
-# Format: amcos-<role-short>-<project>[-number]
-amcos-orch-svgbbox
-amcos-arch-svgbbox
-amcos-intg-svgbbox
-amcos-prog-svgbbox-001
-amcos-prog-svgbbox-002
+# Format: <project>-<role>[-<instance>]
+svgbbox-orchestrator
+svgbbox-architect
+svgbbox-integrator
+svgbbox-impl-01
+svgbbox-impl-02
 ```
 
-**Uniqueness Check**: Before spawning, use the `ai-maestro-agents-management` skill to list all agents and verify the chosen session name is not already in use. If the name exists, append a number suffix.
+**Uniqueness Check**: Before spawning, use the `ai-maestro-agents-management` skill to list all agents and verify the chosen session name is not already in use. If the name exists, use the next instance number.
 
 ### 12.4 Lifecycle Management
 
@@ -461,10 +454,10 @@ User Request
      | creates the team + COS + 5 base members (R29.1)
    AMCOS (Chief of Staff) [TEAM-SCOPED]
      | completes + customizes under a mandate (R30):
-     +-- Orchestrator (amcos-orch-*)        ARCHITECT ⇄ ORCHESTRATOR ⇄ INTEGRATOR
-     +-- Architect    (amcos-arch-*)                       ⇅
-     +-- Integrator   (amcos-intg-*)                    MEMBER(s)
-     +-- Member(s)    (amcos-prog-*, ...)   loops (A) handshake, (B) blocker, (C) pre-PR
+     +-- Orchestrator                       ARCHITECT ⇄ ORCHESTRATOR ⇄ INTEGRATOR
+     +-- Architect                                         ⇅
+     +-- Integrator                                     MEMBER(s)
+     +-- Member(s)                          loops (A) handshake, (B) blocker, (C) pre-PR
                                             — all direct; COS does not relay them.
                                             INTEGRATOR owns the `complete` flip.
 ```

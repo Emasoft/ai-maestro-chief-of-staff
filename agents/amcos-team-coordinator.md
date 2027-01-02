@@ -52,8 +52,8 @@ When listing team agents, use table format:
 
 | Agent Name | Role | Governance Role | Status | Last Activity |
 |------------|------|-----------------|--------|---------------|
-| amoa-project-orchestrator | Orchestrator | member | active | 5m ago |
-| amaa-project-architect | Architect | member | active | 15m ago |
+| svgbbox-orchestrator | Orchestrator | member | active | 5m ago |
+| svgbbox-architect | Architect | member | active | 15m ago |
 
 ## Durable memory
 
@@ -127,8 +127,8 @@ assistant: Let me query the team registry via API.
 
 | Agent Name | Role | Status | Last Activity |
 |------------|------|--------|---------------|
-| amoa-svgbbox-orchestrator | Orchestrator | active | 5m ago |
-| amaa-svgbbox-architect | Architect | active | 15m ago |
+| svgbbox-orchestrator | Orchestrator | active | 5m ago |
+| svgbbox-architect | Architect | active | 15m ago |
 | worker-impl-001 | Programmer | active | 2m ago |
 
 All 3 team agents are currently active.

@@ -39,7 +39,7 @@ Trigger this operation BEFORE:
 - The `ai-maestro-agents-management` skill is available
 - Target agent(s) are registered and reachable
 - Operation details are known (type, expected duration, impact)
-- Acknowledgment timeout policy is understood (60 seconds for pre-operation ACK)
+- Acknowledgment timeout policy is understood (120 seconds for pre-operation ACK)
 
 ## Procedure
 
@@ -64,15 +64,15 @@ Send the pre-operation notification via the `amp-send` CLI (`amp-send <recipient
 - **Recipient**: the target agent session name
 - **Subject**: `[Operation Type] Pending`
 - **Priority**: `high`
-- **Content**: type `pre-operation`, message: "I will [operation description]. This requires [impact description]. Please [action required] and reply with 'ok' when ready. I will wait up to 60 seconds." Include fields: `operation` (the operation type), `expected_downtime` (duration string), `requires_acknowledgment` (true).
+- **Content**: type `pre-operation`, message: "I will [operation description]. This requires [impact description]. Please [action required] and reply with 'ok' when ready. I will wait up to 120 seconds." Include fields: `operation` (the operation type), `expected_downtime` (duration string), `requires_acknowledgment` (true).
 
 ### Step 4: Track Acknowledgments
 
-Use the `amp-inbox` CLI to periodically check for unread messages from the target agent. Poll every 5 seconds for up to 60 seconds. Look for a response containing "ok" or type `acknowledgment`.
+Use the `amp-inbox` CLI to periodically check for unread messages from the target agent. Poll every 5 seconds for up to 120 seconds. Look for a response containing "ok" or type `acknowledgment`.
 
 ### Step 5: Handle Timeout
 
-If no acknowledgment after 60 seconds:
+If no acknowledgment after 120 seconds:
 
 1. Send a final notice via the `amp-send` CLI (see Example 2)
 2. Log the timeout occurrence
@@ -86,7 +86,7 @@ Copy this checklist and track your progress:
 - [ ] Composed notification with all required elements
 - [ ] Sent notification with high priority via `amp-send` CLI
 - [ ] Started acknowledgment tracking
-- [ ] Sent reminders at 15s, 30s, 45s (if no response)
+- [ ] Sent reminders at 30s, 60s, 90s (if no response)
 - [ ] Received acknowledgment OR handled timeout
 - [ ] Logged notification outcome
 - [ ] Ready to proceed with operation
@@ -101,17 +101,17 @@ Send via the `amp-send` CLI:
 - **Recipient**: `code-impl-auth`
 - **Subject**: `Skill Installation Pending`
 - **Priority**: `high`
-- **Content**: type `pre-operation`, message: "I will install the security-audit skill on your agent. This requires hibernating and waking you. Please finish your current work and reply with 'ok' when ready. I will wait up to 60 seconds." Include `operation`: "skill-install", `skill_name`: "security-audit", `expected_downtime`: "30 seconds", `requires_acknowledgment`: true.
+- **Content**: type `pre-operation`, message: "I will install the security-audit skill on your agent. This requires hibernating and waking you. Please finish your current work and reply with 'ok' when ready. I will wait up to 120 seconds." Include `operation`: "skill-install", `skill_name`: "security-audit", `expected_downtime`: "30 seconds", `requires_acknowledgment`: true.
 
 ### Example 2: Timeout Final Notice
 
-**Scenario:** Agent did not respond within 60 seconds.
+**Scenario:** Agent did not respond within 120 seconds.
 
 Send via the `amp-send` CLI:
 - **Recipient**: `code-impl-auth`
 - **Subject**: `Proceeding Without Acknowledgment`
 - **Priority**: `high`
-- **Content**: type `timeout-notice`, message: "No response received after 60 seconds. Proceeding with skill installation now. You will be hibernated and woken shortly." Include `operation`: "skill-install", `timeout_occurred`: true.
+- **Content**: type `timeout-notice`, message: "No response received after 120 seconds. Proceeding with skill installation now. You will be hibernated and woken shortly." Include `operation`: "skill-install", `timeout_occurred`: true.
 
 ### Example 3: System Maintenance Broadcast
 
@@ -128,7 +128,7 @@ For each agent in the team (`code-impl-auth`, `test-engineer-01`, `docs-writer`)
 | Error | Cause | Resolution |
 |-------|-------|------------|
 | Message not delivered | Agent session not found | Use the `ai-maestro-agents-management` skill to verify the agent is registered |
-| Agent does not respond | Agent busy or unresponsive | Send reminders at 15s, 30s, 45s; proceed after 60s timeout |
+| Agent does not respond | Agent busy or unresponsive | Send reminders at 30s, 60s, 90s; proceed after 120s timeout |
 | Agent responds with "not ready" | Work in progress | Negotiate delay; ask when agent will be ready |
 | Multiple agents timeout | Broadcast delivery issue | Use the `ai-maestro-agents-management` skill to check AI Maestro health; retry broadcast |
 | Notification arrives too late | Network delay | Send notifications earlier; increase lead time |

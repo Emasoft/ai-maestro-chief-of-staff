@@ -39,7 +39,7 @@ Before initiating onboarding with a new agent, the Chief of Staff must prepare.
 ### Gather Information
 
 **Agent information:**
-- Session name (full domain-subdomain-name format)
+- Session name (`<project>-<role>[-<instance>]`)
 - Intended role
 - Any special capabilities or constraints
 - Previous experience if rejoining
