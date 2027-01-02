@@ -2,11 +2,23 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.37.5] - 2027-01-02
+
+### Bug Fixes
+
+- Ask the real manager, once, and wait for both (#35)
+- One way to ask for approval, decided where it counts (#35)
+- The server itself carries out a cross-host request (#35)
+
 ## [2.37.4] - 2027-01-02
 
 ### Bug Fixes
 
 - Approval requests reach the manager again (#35)
+
+### Miscellaneous
+
+- V2.37.4
 
 ## [2.37.3] - 2027-01-02
 
