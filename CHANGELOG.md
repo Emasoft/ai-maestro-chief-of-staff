@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.37.4] - 2027-01-02
+
+### Bug Fixes
+
+- Approval requests reach the manager again (#35)
+
 ## [2.37.3] - 2027-01-02
 
 ### Bug Fixes
@@ -12,6 +18,10 @@ All notable changes to this project will be documented in this file.
 ### Documentation
 
 - Check the agent state instead of an "online" status (#34)
+
+### Miscellaneous
+
+- V2.37.3
 
 ## [2.37.2] - 2027-01-02
 
