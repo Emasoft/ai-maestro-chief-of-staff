@@ -2,11 +2,26 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.37.2] - 2027-01-02
+
+### Bug Fixes
+
+- Broadcast and team report read the real agent records (#34)
+
+### Documentation
+
+- Teach the agent state and the record fields the server has (#34)
+- Drop the old agent id, the file-based registry and a stale label (#34)
+
 ## [2.37.1] - 2027-01-01
 
 ### Bug Fixes
 
 - List and remove-agent read the real team record (#34)
+
+### Miscellaneous
+
+- V2.37.1
 
 ## [2.37.0] - 2027-01-01
 
