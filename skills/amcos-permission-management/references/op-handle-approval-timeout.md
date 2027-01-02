@@ -63,7 +63,7 @@ If the message cannot be sent, or the MANAGER is not running, report the waiting
 1. Do not perform the operation, and do not record a rejection: a late answer still counts
 2. Write an entry to `docs_dev/audit/amcos-escalations-[DATE].yaml` with: timestamp, request_id, action: "escalated", waited_minutes, operation_executed: false
 3. Go on with work that does not depend on the answer. Look in `amp-inbox` between tasks; do not poll in a loop
-4. Escalate again at most once per further waiting time
+4. Note the time of the escalation as in step 5 of [op-track-pending-approvals.md](op-track-pending-approvals.md), and escalate again at most once per further waiting time
 
 ## Example
 

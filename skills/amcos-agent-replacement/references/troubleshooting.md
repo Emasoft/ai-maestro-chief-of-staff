@@ -73,7 +73,7 @@ Attempt recovery strategies 1-4 in order
    - **Subject**: `[REMINDER] Agent replacement still awaiting approval`
    - **Priority**: `urgent`
    - **Content**: type `reminder`, message: "Original request sent 10 minutes ago. Agent [agent-name] replacement requires approval." Include the `request_id` that `amcos_approval_manager.py create` returned.
-3. Only if the MANAGER is not running (`aimaestro-agent.sh hibernation`), report it up the chain to the MAESTRO
+3. Only if the message cannot be sent or the MANAGER is not running (`aimaestro-agent.sh hibernation`), report it up the chain to the MAESTRO
 4. Do NOT proceed with replacement without manager approval
 
 **CRITICAL**: Never proceed with replacement without manager approval.

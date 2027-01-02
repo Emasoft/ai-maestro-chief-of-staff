@@ -320,7 +320,7 @@ uv run python scripts/amcos_approval_manager.py create --type plugin_install --a
 **Resolution:**
 1. Use the `ai-maestro-agents-management` skill to verify AMAMA is online
 2. If AMAMA is online, escalate once to the MANAGER, as in [approval-escalation.md](approval-escalation.md)
-3. If AMAMA is not running, report the waiting request up the chain to the MAESTRO
+3. If the message cannot be sent or AMAMA is not running, report the waiting request up the chain to the MAESTRO
 4. Do not perform the operation while there is no answer
 
 ### Issue: Received unexpected response format

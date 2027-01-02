@@ -102,7 +102,7 @@ Therefore:
 
 2. **Wait for approval**. No answer is not an approval: without a yes, create no replacement
 
-3. **If no response after 10 minutes**: Send one urgent reminder to the MANAGER. Report it to the MAESTRO only if the MANAGER is not running
+3. **If no response after 10 minutes**: Send one urgent reminder to the MANAGER. Report it to the MAESTRO only if the message cannot be sent or the MANAGER is not running
 
 ### Phase 3: Create Replacement Agent
 

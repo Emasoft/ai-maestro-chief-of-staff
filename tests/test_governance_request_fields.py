@@ -53,7 +53,10 @@ case "$1" in
     case "$*" in *'"agentId"'*) ;; *) echo "Error: HTTP 400 payload.agentId" >&2; exit 1 ;; esac
     [ -n "$AID_AUTH" ] || {{ echo "Error: --password and --requested-by are required without AID_AUTH" >&2; exit 1; }}
     cat "{dir}/record.json" ;;
-  requests) printf '[%s]' "$(cat "{dir}/record.json")" ;;
+  requests)
+    all="$*"; want="${{all##*--status }}"; want="${{want%% *}}"
+    case "$all" in *"--status "*) grep -q "\\"status\\": \\"$want\\"" "{dir}/record.json" || {{ echo '[]'; exit 0; }} ;; esac
+    printf '[%s]' "$(cat "{dir}/record.json")" ;;
   status) cat "{dir}/status.json" ;;
   approve|reject) [ -e "{dir}/refuse" ] && {{ echo "Error: HTTP 403 An agent cannot approve its own governance request" >&2; exit 1; }}; cat "{dir}/record.json" ;;
   *) exit 1 ;;
@@ -224,6 +227,25 @@ def test_an_id_given_to_the_manager_still_works_after_a_sync(host: Path) -> None
     assert _run(host, "status", "--id", request_id)["success"] is True
 
 
+def test_the_pending_list_holds_only_requests_that_wait_for_an_answer(host: Path) -> None:
+    """It returned everything in the pending folder, where an approved request stays until it is done (#37)."""
+    fresh, remote = (str(_run(host, *args)["request_id"]) for args in (LOCAL, REMOTE))
+
+    def pending() -> list[object]:
+        return sorted(x["request_id"] for x in _run(host, "list", "--status", "pending")["requests"])  # type: ignore[attr-defined]
+
+    assert pending() == sorted([fresh, remote])
+    _run(host, "respond", "--id", fresh, "--decision", "approved", "--comment", "go")
+    assert pending() == [remote]
+    (host / "server-down").touch()
+    assert pending() == [remote], "an unreachable server decides nothing"
+    (host / "server-down").unlink()
+    (host / "record.json").write_text(json.dumps(RECORD | {"status": "executed"}), encoding="utf-8")
+    assert pending() == [], "the server decided it"
+    (host / ".claude/approvals/pending/GR-broken.yaml").write_text(": [", encoding="utf-8")
+    assert pending() == ["GR-broken"], "an unreadable record must stay visible"
+
+
 def test_sync_leaves_same_host_requests_to_the_manager(host: Path) -> None:
     _run(host, *LOCAL)
     result = _run(host, "sync")
@@ -232,7 +254,7 @@ def test_sync_leaves_same_host_requests_to_the_manager(host: Path) -> None:
 
 
 @pytest.mark.skipif(shutil.which("jq") is None, reason="jq is not installed")
-@pytest.mark.parametrize(("doc", "count"), [("op-track-pending-approvals.md", 6), ("op-handle-approval-timeout.md", 1)])
+@pytest.mark.parametrize(("doc", "count"), [("op-handle-approval-timeout.md", 1)])
 def test_the_documented_jq_filters_find_an_old_request(tmp_path: Path, doc: str, count: int) -> None:
     """Every filter on the server's list runs on a real record and finds it."""
     data = tmp_path / "pending.json"
@@ -246,3 +268,53 @@ def test_the_documented_jq_filters_find_an_old_request(tmp_path: Path, doc: str,
         proc = subprocess.run(argv, capture_output=True, text=True, timeout=30)
         assert proc.returncode == 0, f"{expr}: {proc.stderr}"
         assert proc.stdout.strip() and "null" not in proc.stdout, f"{expr} found nothing: {proc.stdout!r}"
+
+
+def _page_commands(step: str) -> list[str]:
+    """The bash blocks of one step of op-track-pending-approvals.md."""
+    text = (REFS / "op-track-pending-approvals.md").read_text(encoding="utf-8")
+    section = text[text.index(f"\n### {step}:") :]
+    return re.findall(r"```bash\n(.*?)```", section[: section.index("\n#", 2)], re.S)
+
+
+def _shell(host: Path, command: str, *args: str) -> list[str]:
+    (host / "uv").write_text(f'#!/bin/sh\nshift 2; s="$1"; shift; exec "{sys.executable}" "{ROOT}/$s" "$@"\n', encoding="utf-8")
+    (host / "uv").chmod(0o755)
+    env = {k: v for k, v in os.environ.items() if k != "AMCOS_MANAGER_SESSION"}
+    env.update(PATH=f"{host}{os.pathsep}{os.environ['PATH']}", AIMAESTRO_GOVERNANCE_CLI=str(host / "gov-cli"), AIMAESTRO_AGENT_DIR=str(host), CLAUDE_PROJECT_DIR=str(host), AID_AUTH="t")
+    proc = subprocess.run(["bash", "-euo", "pipefail", "-c", command, "page", *args], capture_output=True, text=True, timeout=60, env=env)
+    assert proc.returncode == 0, proc.stderr
+    return proc.stdout.split("\n")[:-1]
+
+
+@pytest.mark.skipif(shutil.which("jq") is None, reason="jq is not installed")
+def test_the_tracking_page_escalates_each_waiting_request_once_per_waiting_time(host: Path) -> None:
+    """The page's own commands: same host and another host, no repeat, then due again (#37)."""
+    fresh, remote = (str(_run(host, *args)["request_id"]) for args in (LOCAL, REMOTE))
+    due, note = _page_commands("Step 5")
+    assert _shell(host, due) == [remote], "the request made just now is not due"
+    mine = host / ".claude/approvals/pending" / f"{fresh}.yaml"
+    mine.write_text(re.sub(r"(?m)^created_at: .*$", "created_at: '2026-01-01T10:00:00.123456+00:00'", mine.read_text(encoding="utf-8")), encoding="utf-8")
+    assert sorted(_shell(host, due)) == sorted([fresh, remote])
+    _shell(host, note, fresh)
+    assert _shell(host, due) == [remote], "an escalated request must not be escalated again at once"
+    notes = host / "docs_dev/state/amcos-escalated.json"
+    notes.write_text(json.dumps({fresh: json.loads(notes.read_text(encoding="utf-8"))[fresh] - 3601}), encoding="utf-8")
+    assert sorted(_shell(host, due)) == sorted([fresh, remote]), "due again after one more waiting time"
+    (record,) = _page_commands("Step 6")
+    _shell(host, record, fresh, "approved")
+    assert _shell(host, due) == [remote], "an answered request is never escalated"
+    (host / "record.json").write_text(json.dumps(RECORD | {"status": "executed"}), encoding="utf-8")
+    assert _shell(host, due) == [], "a request decided on the server is never escalated"
+
+
+@pytest.mark.skipif(shutil.which("jq") is None, reason="jq is not installed")
+def test_the_tracking_page_lists_and_reports_both_kinds_of_request(host: Path) -> None:
+    fresh, remote = (str(_run(host, *args)["request_id"]) for args in (LOCAL, REMOTE))
+    (listing,) = _page_commands("Step 3")
+    shown = "\n".join(_shell(host, listing))
+    assert fresh in shown and remote in shown
+    _run(host, "respond", "--id", fresh, "--decision", "approved", "--comment", "go")
+    (report,) = _page_commands("Step 7")
+    lines = _shell(host, report)
+    assert "configure-agent: 1 pending" in lines and "spawn impl-01: local-approved" in lines, lines

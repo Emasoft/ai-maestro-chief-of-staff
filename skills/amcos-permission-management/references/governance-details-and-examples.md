@@ -50,6 +50,8 @@ When the agent is on the **same host** (also in another team: a host has one MAN
 - State: `pending -> local-approved -> executed`
 - No `targetCOS`/`targetManager` fields required
 
+If the MANAGER does not answer: no answer is not an approval. The rule is in [approval-escalation.md](approval-escalation.md); the commands are in [op-track-pending-approvals.md](op-track-pending-approvals.md).
+
 ## Rate Limiting
 
 The GovernanceRequest API may rate-limit submissions:

@@ -36,52 +36,41 @@ Maintain tracking of all outstanding approval requests to manage multiple concur
 
 ## Prerequisites
 
-- The `aimaestro-governance.sh` CLI on PATH (the frozen wrapper over the governance API)
-- Request IDs from submitted approval requests
-- AI Maestro for checking responses
+- `scripts/amcos_approval_manager.py`, which asks the MANAGER and keeps a record of every request
+- The `aimaestro-governance.sh` CLI on PATH, for requests about an agent on another host
+- The `amp-send` and `amp-inbox` CLIs, and `jq`
 
 ## Procedure
 
-> The server holds only requests for an agent on **another host**. A same-host request (spawn, hibernate,
-> plugin install, …) goes to the MANAGER by AMP: see it with `amcos_approval_manager.py list --status pending`
-> and look for the answer in `amp-inbox`.
+> A same-host request (spawn, hibernate, plugin install, …) goes to the MANAGER by AMP. The server holds only
+> requests for an agent on **another host**. `amcos_approval_manager.py list` shows both kinds together. It prints
+> its JSON on one line and two lines for people after it, so `grep '^{'` comes before `jq`.
 
 ### Step 1: Verify Governance Access
 
 ```bash
-# Use the frozen aimaestro-governance.sh CLI (never call the API directly)
-# Listing pending requests confirms governance is reachable
-aimaestro-governance.sh requests --status pending
+# hasManager must be true: without a MANAGER nobody can answer
+aimaestro-governance.sh status
 ```
 
 ### Step 2: Register New Request
 
-When submitting a new approval request:
+Always file with `create`: it asks the MANAGER, makes the request id and keeps the record the other steps need.
 
 ```bash
-TYPE="$1"            # add-to-team, remove-from-team, assign-cos, remove-cos, transfer-agent or configure-agent
-TARGET_HOST="$2"     # target host id (never this host: the server refuses it)
-AGENT="$3"           # subject agent UUID
+# Same host
+uv run python scripts/amcos_approval_manager.py create --type spawn --agent "$AGENT_NAME" --reason "$REASON"
 
-# Use the frozen aimaestro-governance.sh CLI (never call the API directly; auth via AID — R28, no password)
-aimaestro-governance.sh request \
-  --type "$TYPE" \
-  --target-host "$TARGET_HOST" \
-  --role "chief-of-staff" \
-  --agent "$AGENT"
+# Another host: the type is add-to-team, remove-from-team, assign-cos, remove-cos, transfer-agent or configure-agent
+uv run python scripts/amcos_approval_manager.py create --type "$TYPE" --agent "$AGENT_NAME" --reason "$REASON" \
+  --target-host "$TARGET_HOST" --payload-json "{\"agentId\": \"$AGENT_UUID\"}"
 ```
 
 ### Step 3: Check Pending Requests Status
 
 ```bash
-# Use the frozen aimaestro-governance.sh CLI (never call the API directly)
-# List all pending requests
-aimaestro-governance.sh requests --status pending | jq '.[] | {
-  id: .id,
-  type: .type,
-  agent: .payload.agentId,
-  createdAt: .createdAt
-}'
+uv run python scripts/amcos_approval_manager.py list --status pending | grep '^{' \
+  | jq '.requests[] | {request_id, operation_type, agent_name, created_at}'
 ```
 
 ### Step 4: Look for Answers
@@ -99,31 +88,30 @@ aimaestro-governance.sh requests --status rejected
 
 ### Step 5: Find Requests to Escalate
 
-No answer is not an approval, so none of these requests is executed. Each is escalated once per waiting time: 60 minutes, or 10 when urgent. The rule is in [approval-escalation.md](approval-escalation.md).
+No answer is not an approval, so none of these requests is executed. Each is escalated once per waiting time: 60 minutes, or 10 when urgent. The rule and the message are in [approval-escalation.md](approval-escalation.md).
+
+This lists the requests that are due, for this host and for others. It leaves out those you escalated less than one waiting time ago:
 
 ```bash
-# Use the frozen aimaestro-governance.sh CLI (never call the API directly)
-# createdAt has fractional seconds, which fromdateiso8601 refuses, so they are cut first.
-aimaestro-governance.sh requests --status pending > /tmp/amcos-pending.json
+WAIT=3600    # seconds. Run it again with 600 and take only the urgent requests from that list
+NOTES="$CLAUDE_PROJECT_DIR/docs_dev/state/amcos-escalated.json"    # {"<request_id>": <time of your last escalation>}
+mkdir -p "$(dirname "$NOTES")"; [ -s "$NOTES" ] || echo '{}' > "$NOTES"
 
-NOW=$(date -u +%s)
-WAITED_60_MIN=$(jq -r --argjson now "$NOW" \
-  '.[] | select(((.createdAt | sub("\\.[0-9]+Z$"; "Z") | fromdateiso8601) + 3600) <= $now) | .id' \
-  /tmp/amcos-pending.json)
-WAITED_10_MIN=$(jq -r --argjson now "$NOW" \
-  '.[] | select(((.createdAt | sub("\\.[0-9]+Z$"; "Z") | fromdateiso8601) + 600) <= $now) | .id' \
-  /tmp/amcos-pending.json)
-
-# Ids you escalated within the last waiting time, one per line: last_escalated_at in your tracking record
-JUST_ESCALATED=""
-
-echo "Escalate:"
-echo "$WAITED_60_MIN" | grep -vxF -e "$JUST_ESCALATED"
-echo "Escalate if urgent:"
-echo "$WAITED_10_MIN" | grep -vxF -e "$JUST_ESCALATED"
+uv run python scripts/amcos_approval_manager.py list --status pending | grep '^{' \
+  | jq -r --argjson now "$(date -u +%s)" --argjson wait "$WAIT" --slurpfile notes "$NOTES" '
+      .requests[] | select(.created_at)
+      | (.created_at | sub("(\\.[0-9]+)?(Z|\\+00:00)$"; "Z") | fromdateiso8601) as $created
+      | select(([$created, ($notes[0][.request_id] // 0)] | max) + $wait <= $now)
+      | .request_id'
 ```
 
-A same-host request is not on the server: take its `created_at` from `amcos_approval_manager.py list --status pending`.
+After you sent the escalation for a request, note it. Without this note the request is listed again at the next look:
+
+```bash
+REQUEST_ID="$1"
+NOTES="$CLAUDE_PROJECT_DIR/docs_dev/state/amcos-escalated.json"
+jq --arg id "$REQUEST_ID" --argjson now "$(date -u +%s)" '.[$id] = $now' "$NOTES" > "$NOTES.new" && mv "$NOTES.new" "$NOTES"
+```
 
 ### Step 6: Record the Answer
 
@@ -142,67 +130,32 @@ Another host: record nothing. The managers approve on the server themselves, and
 ### Step 7: Generate Status Report
 
 ```bash
-# Use the frozen aimaestro-governance.sh CLI (never call the API directly)
-# Count pending by type
-echo "=== Pending Approvals Status ==="
-aimaestro-governance.sh requests --status pending | jq -r 'group_by(.type) | map({
-  type: .[0].type,
-  count: length
-}) | .[] | "\(.type): \(.count) pending"'
+echo "=== Pending Approvals ==="
+uv run python scripts/amcos_approval_manager.py list --status pending | grep '^{' \
+  | jq -r '.requests | group_by(.operation_type)[] | "\(.[0].operation_type): \(length) pending"'
 
-# Recently executed requests (there is no status "approved")
-echo "=== Recent Resolutions ==="
-aimaestro-governance.sh requests --status executed \
-  | jq -r 'sort_by(.updatedAt) | reverse | .[:5][] | "\(.type) \(.payload.agentId): \(.status)"'
+echo "=== Last Decisions ==="
+uv run python scripts/amcos_approval_manager.py list --status all | grep '^{' \
+  | jq -r '[.requests[] | select(.decided_at)] | sort_by(.decided_at) | reverse | .[:5][] | "\(.operation_type) \(.agent_name): \(.status)"'
 ```
 
 ## Example
 
-**Scenario:** Track two pending approvals, one to add an agent to a team and one to configure an agent.
+**Scenario:** Two requests wait, one to spawn an agent on this host and one to configure an agent on another host.
 
-```bash
-# Use the frozen aimaestro-governance.sh CLI (never call the API directly)
-
-# Current state after multiple requests
-aimaestro-governance.sh requests --status pending
-# Returns JSON array of pending requests:
-# [
-#   {"id": "abc-123", "type": "add-to-team", "payload": {"agentId": "<agent-uuid>"}, "createdAt": "2025-02-05T10:00:00.000Z", "status": "pending"},
-#   {"id": "def-456", "type": "configure-agent", "payload": {"agentId": "<agent-uuid>"}, "createdAt": "2025-02-05T10:01:00.000Z", "status": "pending"}
-# ]
-
-# Check for requests to escalate (older than 60 minutes) — filter client-side on createdAt
-aimaestro-governance.sh requests --status pending \
-  | jq --argjson now "$(date -u +%s)" \
-      '.[] | select(((.createdAt | sub("\\.[0-9]+Z$"; "Z") | fromdateiso8601) + 3600) <= $now) | {id, type}'
-```
+- 10:00: both are filed with `create`
+- 11:05: step 5 lists both. Send one escalation for each to the MANAGER and note each
+- 11:10: step 5 lists nothing, because both were just escalated
+- 11:20: the MANAGER approves the spawn. Record it (step 6), then spawn the agent
+- 12:05: step 5 lists the other request again
 
 ## Tracking State Schema
 
-This is the local tracking record, not the server's `GovernanceRequest`.
+- The requests: kept by the script in `.claude/approvals/`. Do not edit these files
+- Your escalations: `docs_dev/state/amcos-escalated.json`, one entry per request
 
 ```json
-{
-  "pending": {
-    "<request_id>": {
-      "operation": "spawn|terminate|hibernate|wake|plugin_install",
-      "target": "agent_name or plugin_name",
-      "requested_at": "ISO-8601",
-      "status": "pending|approved|rejected|modified",
-      "last_escalated_at": "ISO-8601 or null"
-    }
-  },
-  "resolved": [
-    {
-      "operation": "spawn",
-      "target": "implementer-1",
-      "requested_at": "ISO-8601",
-      "decision": "approved",
-      "decided_at": "ISO-8601",
-      "decided_by": "eama"
-    }
-  ]
-}
+{"GR-20250202110000-a0000001": 1738494300}
 ```
 
 ## Error Handling
@@ -216,7 +169,5 @@ This is the local tracking record, not the server's `GovernanceRequest`.
 
 ## Notes
 
-- Keep resolved list bounded (e.g., last 100 entries)
-- Archive old resolved entries to audit log
 - Use request IDs consistently across all operations
 - Never close a pending entry because it is old: a late answer still counts. Withdraw it only when the operation is no longer needed

@@ -710,6 +710,13 @@ def test_no_answer_never_counts_as_an_approval() -> None:
         assert "No answer is not an approval" in (refs / name).read_text(encoding="utf-8"), f"{name}: does not state the rule"
 
 
+@pytest.mark.parametrize("skill", SKILL_FILES, ids=_id)
+def test_skill_names_no_reference_page_in_backticks(skill: Path) -> None:
+    """CPV blocks the publish on `references/x.md` in backticks: it must be a link with its contents."""
+    found = re.findall(r"`references/[^`]+\.md`", skill.read_text(encoding="utf-8"))
+    assert not found, f"{skill.relative_to(PLUGIN_ROOT)}: {found}"
+
+
 def test_no_page_closes_or_approves_its_own_request() -> None:
     """The server refuses an approval from the agent that filed the request, and age never closes one (#37)."""
     wrong = re.compile(

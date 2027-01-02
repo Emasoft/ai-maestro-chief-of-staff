@@ -58,6 +58,8 @@ Send one message via the `amp-send` CLI:
 - **Priority**: `urgent`
 - **Message**: "Request {request_id} ({operation} {target}) has waited {minutes} minutes. It will not be done without your answer. Please approve it, reject it, or ask the user."
 
+Then note the time. Step 5 of [op-track-pending-approvals.md](op-track-pending-approvals.md) has the command for that, and the one that lists the requests that are due.
+
 The MANAGER's side then decides, or asks the user. You do not check whether the user is present.
 
 If the message cannot be sent, or the MANAGER is not `running` in `aimaestro-agent.sh hibernation`, report the waiting request up the chain to the MAESTRO.

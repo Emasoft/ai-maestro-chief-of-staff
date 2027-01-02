@@ -58,7 +58,7 @@ Since Claude Code v2.1.259, `managedMcpServers` (organization-managed servers) n
 
 ### PROCEDURE 3: Escalate When Nobody Answers
 
-**No answer is not an approval.** After 60 min (urgent: 10 min) escalate once to the MANAGER; the request stays pending. Rule: `references/approval-escalation.md`
+**No answer is not an approval.** After 60 min (urgent: 10 min) escalate once to the MANAGER; the request stays pending. Full rule: linked in governance-details-and-examples
 
 ### Checklist
 

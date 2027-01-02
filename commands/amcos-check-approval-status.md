@@ -172,7 +172,7 @@ Manager needs more information. Check `notes` for what is needed and submit a fo
 No answer is not an approval: do not perform the operation. You can:
 - Go on with other work and look again later
 - Escalate once after 60 minutes (urgent: 10 minutes)
-- Report it up the chain to the MAESTRO if the MANAGER is not running
+- Report it up the chain to the MAESTRO if the message cannot be sent or the MANAGER is not running
 
 ## Related Commands
 

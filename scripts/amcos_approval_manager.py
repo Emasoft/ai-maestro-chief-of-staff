@@ -546,6 +546,8 @@ def list_local_yaml(directory: str) -> list[dict[str, Any]]:
         try:
             yaml_content = filepath.read_text(encoding="utf-8")
             data = yaml_to_dict(yaml_content)
+            if not data.get("request_id"):
+                raise ValueError("damaged record: no request_id")
             results.append(data)
         except Exception as e:
             results.append({"request_id": filepath.stem, "error": str(e)})
@@ -930,7 +932,11 @@ def list_requests(api: GovernanceAPI, status_filter: str = "pending") -> dict[st
     # Add local-only requests (not in API)
     for local_req in local_requests:
         req_id = local_req.get("request_id")
-        if req_id and _server_id(local_req, str(req_id)) not in api_ids:
+        server_id = _server_id(local_req, str(req_id)) if req_id else None
+        if req_id and server_id not in api_ids:
+            if status_filter == "pending" and server_id and api_result is not None:
+                # The server has it, but not as pending: it was decided there since the last look
+                local_req = {**local_req, **get_request(api, str(req_id))}
             merged.append(
                 {
                     "request_id": req_id,
@@ -946,8 +952,13 @@ def list_requests(api: GovernanceAPI, status_filter: str = "pending") -> dict[st
                 }
             )
 
+    if status_filter == "pending":
+        # An approved request stays in the pending folder until the work is done. A record
+        # without a status is unreadable: keep it, so that somebody looks at it.
+        merged = [r for r in merged if r.get("status") in ("pending", None)]
+
     # Sort by created_at (newest first)
-    merged.sort(key=lambda x: x.get("created_at", ""), reverse=True)
+    merged.sort(key=lambda x: x.get("created_at") or "", reverse=True)
 
     pending_count = sum(1 for r in merged if r.get("status") == "pending")
 
