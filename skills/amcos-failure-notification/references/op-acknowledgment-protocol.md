@@ -128,11 +128,12 @@ On "ok" response: Proceed with skill installation.
 
 **Scenario:** Requesting AMAMA approval for expensive operation.
 
-Send via the `amp-send` CLI (2 minute timeout):
-- **Recipient**: `ai-maestro-assistant-manager-agent`
-- **Subject**: `Approval Request: Full Project Rescan`
-- **Priority**: `high`
-- **Content**: type `approval-request`, message: "Requesting approval for full project skill rescan. Estimated time: 15 minutes. Estimated cost: significant token usage. Reply 'approved' to proceed or 'denied' with reason." Include `timeout_seconds`: 120, `operation`: "full-rescan`, `requires_acknowledgment`: true.
+Use the approval script, which asks the MANAGER and records the request (2 minute timeout):
+
+```bash
+uv run python scripts/amcos_approval_manager.py create --type full_rescan --agent <project> \
+  --reason "Full project skill rescan. Estimated time: 15 minutes. Estimated cost: significant token usage."
+```
 
 ### Example 3: Emergency Handoff ACK
 

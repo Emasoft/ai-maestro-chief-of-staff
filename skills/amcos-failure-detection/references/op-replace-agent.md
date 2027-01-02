@@ -75,7 +75,7 @@ Therefore:
 
    ```bash
    uv run python scripts/amcos_approval_manager.py create --type replace --risk high \
-     --agent [AGENT_NAME] --reason "Failed terminally: [CAUSE]. Replacement: [NEW_AGENT_NAME]. Tasks to reassign: [TASK_IDS]"
+     --agent [AGENT_NAME] --reason "Failed terminally: [CAUSE]. Replacement: [NEW_AGENT_NAME]. Impact: N tasks in progress (from the Phase-1 kanban capture): [task-id, ...] — will need ORCHESTRATOR reassignment"
    ```
 
    Keep the returned `request_id`; the MANAGER answers with it.

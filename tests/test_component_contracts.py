@@ -540,7 +540,12 @@ def test_approval_requests_go_through_the_approval_script() -> None:
         for d in (SKILLS_DIR, AGENTS_DIR, COMMANDS_DIR, PLUGIN_ROOT / "docs")
         for p in sorted(d.rglob("*.md"))
         for i, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1)
-        if re.search(r"\*\*Subject\*\*: `\[?APPROVAL (REQUIRED|REQUEST)|amp-send.*APPROVAL REQUIRED", line)
+        if re.search(
+            r"\*\*Subject\*\*: `\[?approval (required|request|needed)|amp-send.*approval required"
+            r"|type `approval[-_]request`|send_approval_request\(",
+            line,
+            re.IGNORECASE,
+        )
     ]
     assert not offenders, f"line(s) ask for approval with a manual message: {offenders}"
 

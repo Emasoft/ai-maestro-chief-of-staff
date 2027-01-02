@@ -17,7 +17,7 @@ Poll for an approval response from AMAMA using the `amp-inbox` CLI:
 2. Poll at the configured interval until response received or timeout
 3. Record the answer with `amcos_approval_manager.py respond --id <ID> --decision approved|rejected --comment "<answer>"` and return the decision
 
-For an agent on another host the decision is on the server: use `amcos_approval_manager.py wait --id <ID>` instead. It ends when both managers have approved or one has rejected; read `status` in its result.
+For an agent on another host the decision is on the server: use `amcos_approval_manager.py wait --id <ID>` instead. It ends when the server has carried out the operation (`executed`) or a manager has rejected it; read `status` in its result.
 
 ## Arguments
 

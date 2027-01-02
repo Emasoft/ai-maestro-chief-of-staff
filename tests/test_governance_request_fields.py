@@ -124,7 +124,7 @@ def test_create_fails_when_the_host_has_no_manager(host: Path) -> None:
     assert _lines(host / "amp.sent") == []
 
 
-@pytest.mark.parametrize(("status", "decided"), [("local-approved", False), ("dual-approved", True)])
+@pytest.mark.parametrize(("status", "decided"), [("local-approved", False), ("dual-approved", False), ("executed", True)])
 def test_wait_needs_both_managers_for_another_host(host: Path, status: str, decided: bool) -> None:
     _run(host, *REMOTE)
     (host / "record.json").write_text(json.dumps({**RECORD, "status": status}), encoding="utf-8")

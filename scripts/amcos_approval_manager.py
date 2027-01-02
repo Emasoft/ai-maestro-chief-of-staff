@@ -680,10 +680,15 @@ def _message_manager(
 
 
 def _is_decided(request: dict[str, Any]) -> bool:
-    """Tell whether a request is decided. Another host needs both managers."""
+    """Tell whether a request is decided.
+
+    For another host only `executed` and `rejected` count: the server carries the
+    request out itself when both managers approved. Its `dual-approved` means that
+    both Chiefs-of-Staff agreed, and the managers did not decide yet.
+    """
     status = request.get("status", "")
     if request.get("target_host"):
-        return status == "dual-approved" or status in TERMINAL_STATUSES
+        return status in TERMINAL_STATUSES
     return status in TERMINAL_STATUSES or status in APPROVED_STATUSES
 
 

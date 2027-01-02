@@ -195,20 +195,20 @@ Send via the `amp-send` CLI:
 # Escalation event log
 escalation_events:
   - timestamp: "2025-02-02T10:31:00Z"
-    request_id: "spawn-req-2025-02-02-005"
+    request_id: "GR-20250202100000-a0000005"
     escalation_level: 1
     action: "reminder_sent"
     message_id: "msg-abc123"
 
   - timestamp: "2025-02-02T10:31:30Z"
-    request_id: "spawn-req-2025-02-02-005"
+    request_id: "GR-20250202100000-a0000005"
     escalation_level: 2
     action: "urgent_sent"
     message_id: "msg-def456"
     warning: "Will proceed in 30 seconds"
 
   - timestamp: "2025-02-02T10:32:00Z"
-    request_id: "spawn-req-2025-02-02-005"
+    request_id: "GR-20250202100000-a0000005"
     escalation_level: 3
     action: "timeout_proceed"
     reason: "No response after 3 attempts"
@@ -287,8 +287,7 @@ autonomous_directives:
 
 ```python
 # T+0: Spawn request submitted
-request_id = "spawn-req-2025-02-02-007"
-send_approval_request(request_id, "spawn", "metrics-agent-01")
+request_id = create_request("spawn", "metrics-agent-01")  # amcos_approval_manager.py create makes the id
 # Status: pending, escalation_count: 0
 
 # T+60: First timeout
@@ -315,7 +314,7 @@ send_timeout_notification(request_id, "spawn", "metrics-agent-01", "proceed")
 
 # Audit trail
 {
-    "request_id": "spawn-req-2025-02-02-007",
+    "request_id": "GR-20250202100000-a0000007",
     "decision": "timeout_proceed",
     "decided_by": "timeout",
     "escalation_count": 3,
@@ -327,8 +326,7 @@ send_timeout_notification(request_id, "spawn", "metrics-agent-01", "proceed")
 
 ```python
 # T+0: Plugin install request submitted
-request_id = "plugin_install-req-2025-02-02-002"
-send_approval_request(request_id, "plugin_install", "security-scanner")
+request_id = create_request("plugin_install", "security-scanner")  # amcos_approval_manager.py create makes the id
 # Status: pending, escalation_count: 0
 
 # T+60: First timeout
@@ -353,7 +351,7 @@ send_timeout_notification(request_id, "plugin_install", "security-scanner", "abo
 
 # Audit trail
 {
-    "request_id": "plugin_install-req-2025-02-02-002",
+    "request_id": "GR-20250202100000-d0000002",
     "decision": "timeout_abort",
     "decided_by": "timeout",
     "escalation_count": 3,
@@ -365,7 +363,7 @@ send_timeout_notification(request_id, "plugin_install", "security-scanner", "abo
 
 ```python
 # T+0: Request submitted
-request_id = "terminate-req-2025-02-02-004"
+request_id = "GR-20250202100000-c0000004"
 # Status: pending
 
 # T+60: First reminder sent
@@ -373,7 +371,7 @@ request_id = "terminate-req-2025-02-02-004"
 
 # T+75: Response received (before urgent)
 response = {
-    "request_id": "terminate-req-2025-02-02-004",
+    "request_id": "GR-20250202100000-c0000004",
     "decision": "approved",
     "notes": "Confirmed. Terminate the agent."
 }
@@ -430,7 +428,7 @@ operation = "terminate"
 
 if operation not in directive["scope"] or operation in directive["excluded"]:
     # Must request approval - cannot use autonomous mode
-    send_approval_request(request_id, "terminate", "old-agent")
+    request_id = create_request("terminate", "old-agent")
     # Normal approval flow proceeds
 ```
 

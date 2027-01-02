@@ -22,7 +22,7 @@ pending → local-approved / remote-approved → dual-approved → executed
 1. Compose GovernanceRequest payload with operation details
 2. Submit via `amcos-permission-management` skill
 3. Track state via `/amcos-check-approval-status` command
-4. Execute only after `local-approved` (same host) or `dual-approved` (agent on another host)
+4. Execute only after `local-approved` (same host). For an agent on another host the server executes it itself (`executed`)
 
 ## Operations Requiring GovernanceRequest
 
@@ -32,15 +32,15 @@ agent is on **another host**; on the same host one approval is enough, also for 
 | Operation | Scope | Approvers | Elevation gate |
 |-----------|-------|-----------|-----------|
 | `spawn` | local | sourceManager | No |
-| `spawn` | cross-team | sourceManager + targetManager | No |
+| `spawn` | cross-team | sourceManager | No |
 | `terminate` | local | sourceManager | No |
-| `terminate` | cross-team | sourceManager + targetManager | No |
+| `terminate` | cross-team | sourceManager | No |
 | `hibernate` | local | sourceManager | No |
 | `wake` | local | sourceManager | No |
 | `install` | local | sourceManager | No |
-| `install` | cross-team | sourceManager + targetManager | No |
-| `replace` | any | sourceManager (+ targetManager) | No |
-| `critical` | any | sourceManager (+ targetManager) | **USER via UI (R32)** |
+| `install` (as `configure-agent`) | another host | sourceManager + targetManager | No |
+| `replace` | any | sourceManager | No |
+| `critical` | any | sourceManager (+ targetManager on another host) | **USER via UI (R32)** |
 
 Critical operations are additionally gated by an elevation password that is requested **only of
 the USER, only via the AI Maestro UI** (R32). The COS never holds, passes, or submits one — there is

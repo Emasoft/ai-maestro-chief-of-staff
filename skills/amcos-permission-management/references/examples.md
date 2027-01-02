@@ -37,7 +37,7 @@ uv run python scripts/amcos_approval_manager.py create --type spawn --agent code
 
 ### Expected Response (Approval)
 
-AMAMA replies with type `approval_response`, `request_id`: "spawn-req-2025-02-02-001", `decision`: "approved`, `decided_at`: timestamp, `notes`: "Approved. Proceed with spawn."
+AMAMA replies with type `approval_response`, `request_id`: "GR-20250202100000-a0000001", `decision`: "approved`, `decided_at`: timestamp, `notes`: "Approved. Proceed with spawn."
 
 ### Key Points
 
@@ -61,7 +61,7 @@ uv run python scripts/amcos_approval_manager.py create --type terminate --agent 
 
 ### Expected Response (Rejection with Alternative)
 
-AMAMA replies with type `approval_response`, `request_id`: "term-req-2025-02-02-002", `decision`: "rejected", `notes`: "Hibernate instead. We may need this agent for batch 2."
+AMAMA replies with type `approval_response`, `request_id`: "GR-20250202100000-c0000002", `decision`: "rejected", `notes`: "Hibernate instead. We may need this agent for batch 2."
 
 ### Key Points
 
@@ -91,7 +91,7 @@ Send via the `amp-send` CLI:
 - **Recipient**: `amama-assistant-manager`
 - **Subject**: `[REMINDER] Pending Approval: Spawn code-impl-auth`
 - **Priority**: `high`
-- **Content**: type `approval_reminder`, message: "Reminder: approval request pending for 60 seconds". Include `request_id`: "spawn-req-2025-02-02-001", `original_request_time`: "2025-02-02T10:00:00Z", `timeout_in_seconds`: 60.
+- **Content**: type `approval_reminder`, message: "Reminder: approval request pending for 60 seconds". Include `request_id`: "GR-20250202100000-a0000001", `original_request_time`: "2025-02-02T10:00:00Z", `timeout_in_seconds`: 60.
 
 ### Urgent Notification (T+90 seconds)
 
@@ -99,7 +99,7 @@ Send via the `amp-send` CLI:
 - **Recipient**: `amama-assistant-manager`
 - **Subject**: `[URGENT] Approval Required: Spawn code-impl-auth - Will proceed in 30s`
 - **Priority**: `urgent`
-- **Content**: type `approval_urgent`, message: "URGENT: Will proceed without approval in 30 seconds". Include `request_id`: "spawn-req-2025-02-02-001", `original_request_time`: "2025-02-02T10:00:00Z", `timeout_in_seconds`: 30, `action_on_timeout`: "proceed".
+- **Content**: type `approval_urgent`, message: "URGENT: Will proceed without approval in 30 seconds". Include `request_id`: "GR-20250202100000-a0000001", `original_request_time`: "2025-02-02T10:00:00Z", `timeout_in_seconds`: 30, `action_on_timeout`: "proceed".
 
 ### Audit Trail Entry (T+120 seconds - No Response)
 
@@ -108,7 +108,7 @@ Send via the `amp-send` CLI:
   "timestamp": "2025-02-02T10:02:00Z",
   "operation": "spawn",
   "target": "code-impl-auth",
-  "request_id": "spawn-req-2025-02-02-001",
+  "request_id": "GR-20250202100000-a0000001",
   "decision": "timeout_proceed",
   "decided_by": "timeout",
   "escalation_count": 3,

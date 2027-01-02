@@ -35,7 +35,7 @@ Since Claude Code v2.1.259, `managedMcpServers` (organization-managed servers) n
 | Operation | Scope | Approval Type |
 |-----------|-------|---------------|
 | Agent Spawn | local | sourceManager |
-| Agent Spawn | another host | dual-manager |
+| Agent Spawn | another host | not possible on the server |
 | Agent Terminate | any | sourceManager (+ target if another host) |
 | Hibernate/Wake | local | sourceManager |
 | Plugin Install | any | sourceManager (+ target if another host) |
@@ -76,7 +76,7 @@ Copy this checklist and track your progress:
 
 ## Output
 
-Approved: `status` `local-approved` (same host) or `dual-approved` (another host, both managers). Rejected: `status: "rejected"` with `reason` field.
+Approved: `status` `local-approved` (same host); another host: `executed`, the server did it. Rejected: `status: "rejected"` with `reason` field.
 
 ## Governance Details
 

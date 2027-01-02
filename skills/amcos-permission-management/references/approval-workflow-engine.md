@@ -526,8 +526,8 @@ echo "[$(date -u +"%Y-%m-%dT%H:%M:%SZ")] [GR-xxx] [DECIDE] decision=approved by=
 ### 8.1 Transitioning status to executing
 
 `executing` is a note in your own audit trail; the server has no such status. The gate is
-the recorded approval from §7.4, or for another host the server status `dual-approved` or
-`executed`. Then proceed to
+the recorded approval from §7.4, which you then act on. An operation on
+another host is carried out by the server itself (`executed`), never by you. For the same host proceed to
 delegate the operation (§8.2) and track execution progress locally.
 
 ### 8.2 Delegating execution to appropriate AMCOS agent

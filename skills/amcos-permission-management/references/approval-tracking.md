@@ -94,6 +94,9 @@ request:
 
 **Implementation:**
 
+`amcos_approval_manager.py create` already keeps the request record. This is your own note about reminders; use
+the `request_id` that `create` returned.
+
 ```python
 def register_request(request_id, operation, target, details, justification):
     now = datetime.utcnow().isoformat() + "Z"
@@ -279,8 +282,8 @@ metadata:
   resolved_count: 45
 
 active_requests:
-  spawn-req-2025-02-02-005:
-    request_id: "spawn-req-2025-02-02-005"
+  GR-20250202100000-a0000005:
+    request_id: "GR-20250202100000-a0000005"
     operation: "spawn"
     target: "backend-api-03"
     submitted_at: "2025-02-02T10:29:00Z"
@@ -302,8 +305,8 @@ active_requests:
       expected_duration: "3 hours"
       resource_requirements: "standard"
 
-  hibernate-req-2025-02-02-002:
-    request_id: "hibernate-req-2025-02-02-002"
+  GR-20250202100000-b0000002:
+    request_id: "GR-20250202100000-b0000002"
     operation: "hibernate"
     target: "test-runner-02"
     submitted_at: "2025-02-02T10:28:30Z"
@@ -325,8 +328,8 @@ active_requests:
 
 resolved_requests:
   # Last 10 resolved requests kept for reference
-  spawn-req-2025-02-02-004:
-    request_id: "spawn-req-2025-02-02-004"
+  GR-20250202100000-a0000004:
+    request_id: "GR-20250202100000-a0000004"
     operation: "spawn"
     target: "frontend-dev-02"
     submitted_at: "2025-02-02T10:20:00Z"
@@ -381,8 +384,8 @@ def save_state():
 ### Example 1: Tracking a New Spawn Request
 
 ```python
-# Request sent
-request_id = "spawn-req-2025-02-02-006"
+# Request sent with amcos_approval_manager.py create, which returned this id
+request_id = "GR-20250202100000-a0000006"
 
 # Register in tracking
 entry = register_request(
@@ -433,7 +436,7 @@ check_all_timeouts()
 # Response received from AMCOS
 response = {
     "type": "approval_response",
-    "request_id": "spawn-req-2025-02-02-006",
+    "request_id": "GR-20250202100000-a0000006",
     "decision": "approved",
     "decided_at": "2025-02-02T10:35:20Z",
     "modifications": None,
@@ -461,21 +464,21 @@ if request:
 ```python
 # State with multiple pending requests
 active_requests = {
-    "spawn-req-2025-02-02-007": {
+    "GR-20250202100000-a0000007": {
         "status": "pending",
         "operation": "spawn",
         "target": "agent-a",
         "submitted_at": "2025-02-02T10:40:00Z",
         "escalation_count": 0
     },
-    "terminate-req-2025-02-02-003": {
+    "GR-20250202100000-c0000003": {
         "status": "escalated",
         "operation": "terminate",
         "target": "agent-b",
         "submitted_at": "2025-02-02T10:38:00Z",
         "escalation_count": 2
     },
-    "hibernate-req-2025-02-02-004": {
+    "GR-20250202100000-b0000004": {
         "status": "pending",
         "operation": "hibernate",
         "target": "agent-c",
@@ -486,14 +489,14 @@ active_requests = {
 
 # Response arrives for terminate request
 response = {
-    "request_id": "terminate-req-2025-02-02-003",
+    "request_id": "GR-20250202100000-c0000003",
     "decision": "rejected",
     "notes": "Keep agent-b alive for now"
 }
 
 # Only terminate request is resolved
 # Other two remain pending
-resolve_request("terminate-req-2025-02-02-003", response)
+resolve_request("GR-20250202100000-c0000003", response)
 
 # Now:
 # active_requests has 2 entries (spawn and hibernate)

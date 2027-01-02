@@ -39,13 +39,13 @@ This is the record you keep and send to the MANAGER by AMP. It is not the server
 
 For **critical operations** (risk_level=critical), authorization is the R28 three-check —
 **AID → TITLE → portfolio approval/mandate token** (resolved server-side from the COS's AID),
-plus dual-manager approval. There is **no agent-held governance password** (R32): a sudo
+plus the MANAGER's approval (both managers' for an agent on another host). There is **no agent-held governance password** (R32): a sudo
 password is requested **only of the USER, only via the UI**; the COS never holds, passes, or
 submits one.
 
 ## Simplified Local Approval
 
-When scope is **local** (same host, same team):
+When the agent is on the **same host** (also in another team: a host has one MANAGER):
 - Only `sourceManager` approval needed
 - State: `pending -> local-approved -> executed`
 - No `targetCOS`/`targetManager` fields required
@@ -125,15 +125,18 @@ Result: status=local-approved (local ops need only sourceManager)
 
 The agent is on another host, so the request also goes to the server.
 
+> **Known limit:** as far as its code shows, the server does not send one host's approval to the other
+> host, so such a request stays open unless the other host trusts your MANAGER. If `wait` times out, report it to
+> the MANAGER. Do not carry out the operation.
+
 ```
 PROCEDURE 1 -> amcos_approval_manager.py create --type configure-agent --scope cross-team \
                  --agent api-impl-01 --reason "..." --target-host <maestro-api-host> \
                  --payload-json '{"agentId":"<uuid>","configuration":{"operation":"add-plugin","scope":"local","plugins":["<plugin>"]}}'
                  (sourceTeam: svgbbox-library-team, targetTeam: maestro-api-team)
-PROCEDURE 2 -> Poll: pending -> local-approved -> remote-approved -> dual-approved
+PROCEDURE 2 -> amcos_approval_manager.py wait --id <request_id>: pending -> remote-approved -> executed
 PROCEDURE 3 -> 60s reminder sent to targetManager (no response yet)
-Result: status=dual-approved after 75s
--> Proceed with plugin install on remote agent
+Result: status=executed. The server installed the plugin; do not install it yourself
 ```
 
 ## Plugin Prefix Reference
