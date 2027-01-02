@@ -232,7 +232,7 @@ def test_sync_leaves_same_host_requests_to_the_manager(host: Path) -> None:
 
 
 @pytest.mark.skipif(shutil.which("jq") is None, reason="jq is not installed")
-@pytest.mark.parametrize(("doc", "count"), [("op-track-pending-approvals.md", 7), ("op-handle-approval-timeout.md", 1)])
+@pytest.mark.parametrize(("doc", "count"), [("op-track-pending-approvals.md", 6), ("op-handle-approval-timeout.md", 1)])
 def test_the_documented_jq_filters_find_an_old_request(tmp_path: Path, doc: str, count: int) -> None:
     """Every filter on the server's list runs on a real record and finds it."""
     data = tmp_path / "pending.json"

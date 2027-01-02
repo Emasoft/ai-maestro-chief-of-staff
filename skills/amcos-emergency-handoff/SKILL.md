@@ -85,7 +85,7 @@ Copy this checklist and track your progress:
 | No available agent | Notify AMAMA for manual intervention |
 | Handoff rejected | Try next available agent |
 | Deadline missed | Document, notify, post-mortem |
-| AMAMA unresponsive | 10 min wait, reminder, escalate; no answer is not an approval |
+| AMAMA unresponsive | After 10 min one urgent reminder; no answer is not an approval |
 
 ## Examples
 

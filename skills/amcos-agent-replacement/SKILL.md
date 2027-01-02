@@ -80,7 +80,7 @@ Copy this checklist and track your progress:
 
 | Issue | Resolution |
 |-------|------------|
-| Manager does not respond | Wait 15 min, reminder, escalate up the chain to the MAESTRO |
+| Manager does not respond | After 10 min one urgent reminder; no replacement without a yes. MAESTRO only if the MANAGER is not running |
 | New agent fails to register | Verify AI Maestro health and hooks |
 | Handoff rejected | Queue and retry in 5 minutes |
 | No artifacts recoverable | Document loss, notify AMOA to recreate |

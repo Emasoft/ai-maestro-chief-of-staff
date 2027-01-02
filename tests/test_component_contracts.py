@@ -710,6 +710,32 @@ def test_no_answer_never_counts_as_an_approval() -> None:
         assert "No answer is not an approval" in (refs / name).read_text(encoding="utf-8"), f"{name}: does not state the rule"
 
 
+def test_no_page_closes_or_approves_its_own_request() -> None:
+    """The server refuses an approval from the agent that filed the request, and age never closes one (#37)."""
+    wrong = re.compile(
+        r"aimaestro-governance\.sh (?:approve|reject)\b|approval expired|approval window has closed"
+        r"|clean(?:ed|ing)? up stale pending|force-expire",
+        re.IGNORECASE,
+    )
+    offenders = [where for where, line in _taught_lines() if wrong.search(line)]
+    assert not offenders, f"line(s) approve, reject or expire a request instead of waiting for the MANAGER: {offenders}"
+
+
+def test_an_unanswered_request_goes_to_the_manager_first() -> None:
+    """One escalation to the MANAGER; the MAESTRO hears of it only when the MANAGER is not running (#37)."""
+    wrong = re.compile(
+        r"(?i:no response|does not respond|unresponsive|no answer)[^\n]*(?:MAESTRO|notify user)"
+        r"|MAESTRO contact is configured|MAESTRO \(if configured\)"
+    )
+    offenders = [
+        where
+        for where, line in _taught_lines()
+        # role-assignment.md speaks of a team agent that does not answer, not of the MANAGER
+        if wrong.search(line) and "not running" not in line and "/role-assignment.md:" not in where
+    ]
+    assert not offenders, f"line(s) skip the MANAGER: {offenders}"
+
+
 def test_replacement_answers_are_recorded_as_yes_or_no() -> None:
     """A conditional answer must not be recorded as approval to replace an agent (#34)."""
     copies = sorted(SKILLS_DIR.glob("*/references/agent-replacement-protocol.md"))

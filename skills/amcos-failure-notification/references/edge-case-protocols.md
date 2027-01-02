@@ -20,9 +20,9 @@
   - 4.2 Clarification Protocol
   - 4.3 Progressive Requirement Gathering
 - 5.0 Approval Workflow Failures
-  - 5.1 User Unresponsive
+  - 5.1 No Answer to an Approval Request
   - 5.2 Conflicting Approvals
-  - 5.3 Approval Timeout
+  - 5.3 The Operation Has Its Own Deadline
 - 6.0 Role Routing Failures
   - 6.1 Agent Unavailable
   - 6.2 Ambiguous Routing
@@ -398,51 +398,15 @@ For complex requests, gather requirements progressively:
 
 ## 5.0 Approval Workflow Failures
 
-### 5.1 User Unresponsive
+### 5.1 No Answer to an Approval Request
 
-**Detection**: Approval request pending for more than 2 hours.
+**Detection**: The request has been pending for 60 minutes, or 10 minutes when it is urgent.
 
-**Response Workflow**:
+**Response Workflow**: No answer is not an approval. Follow [approval-escalation.md](../../amcos-permission-management/references/approval-escalation.md):
 
-1. **Send reminder**:
-   ```
-   REMINDER: Approval Request Pending
-
-   Request: [DESCRIPTION]
-   Requested: [TIME] (2 hours ago)
-
-   This is blocking progress on [TASK/PROJECT].
-
-   Please respond with: approve / reject / defer
-   ```
-
-2. **If still no response after 4 hours**:
-   ```
-   SECOND REMINDER: Approval Required
-
-   Request: [DESCRIPTION]
-   Waiting: 4 hours
-
-   Impact: [DESCRIPTION OF BLOCKED WORK]
-
-   Options:
-   1. Approve now
-   2. Reject (with reason)
-   3. Defer (specify when to ask again)
-   4. Delegate (specify who can approve)
-   ```
-
-3. **After 8 hours**, log and wait for user to return:
-   ```
-   APPROVAL PENDING - User Unresponsive
-
-   Request: [DESCRIPTION]
-   Status: On hold - awaiting user input
-
-   Work on [PROJECT] is paused until approval received.
-
-   This message will remain until you respond.
-   ```
+1. Do not perform the operation, and leave the request pending
+2. Escalate once to the MANAGER, whose side decides or asks the user
+3. Go on with work that does not depend on the answer
 
 ### 5.2 Conflicting Approvals
 
@@ -470,35 +434,15 @@ For complex requests, gather requirements progressively:
 
 3. **Document resolution** for audit trail
 
-### 5.3 Approval Timeout
+### 5.3 The Operation Has Its Own Deadline
 
-**Detection**: Approval has explicit deadline that passed.
+**Detection**: The operation had to happen by a fixed time, and that time passed without an answer.
 
 **Response Workflow**:
 
-1. **If non-critical**:
-   ```
-   APPROVAL EXPIRED
-
-   Request: [DESCRIPTION]
-   Deadline: [TIME] (passed)
-
-   The approval window has closed.
-   Should I resubmit the request? (yes/no)
-   ```
-
-2. **If critical**:
-   ```
-   CRITICAL: Approval Deadline Missed
-
-   Request: [DESCRIPTION]
-   Impact: [DESCRIPTION OF IMPACT]
-
-   Immediate action required:
-   1. Approve now (if still valid)
-   2. Cancel request
-   3. Escalate up the chain to the MAESTRO
-   ```
+1. Do not perform the operation: a missed deadline is not an approval
+2. Leave the request pending. Tell the MANAGER what was missed and ask whether the operation is still needed
+3. If it is not, withdraw the request as described in [approval-escalation.md](../../amcos-permission-management/references/approval-escalation.md)
 
 ---
 

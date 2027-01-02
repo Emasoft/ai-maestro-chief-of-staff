@@ -350,6 +350,6 @@ echo '{
 
 **Solution**:
 1. Wait 10 minutes for manager response
-2. If no response, escalate up the chain to the MAESTRO (if configured)
-3. If user unavailable, log the pending replacement and continue monitoring
+2. Send one urgent reminder to the MANAGER, whose side decides or asks the user
+3. Only if the MANAGER is not running, report it up the chain to the MAESTRO. Log the pending replacement and continue monitoring
 4. Do NOT proceed with replacement without approval - the manager may have context that affects the decision

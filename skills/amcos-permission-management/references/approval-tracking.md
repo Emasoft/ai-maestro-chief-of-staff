@@ -50,6 +50,7 @@ request:
   request_id: "string - unique identifier"
   operation: "string - spawn|terminate|hibernate|wake|plugin_install"
   target: "string - agent name or plugin name"
+  urgent: "boolean - work has stopped until it is decided"
 
   # Timing
   submitted_at: "ISO-8601 - when request was sent"
@@ -103,6 +104,7 @@ def register_request(request_id, operation, target, details, justification, urge
         "request_id": request_id,
         "operation": operation,
         "target": target,
+        "urgent": urgent,
         "submitted_at": now,
         "last_escalated_at": None,
         "escalate_at": escalate_at,
@@ -177,7 +179,7 @@ def check_waiting_requests():
             request["status"] = "escalated"
             request["last_escalated_at"] = now.isoformat() + "Z"
             request["escalation_count"] += 1
-            request["escalate_at"] = (now + timedelta(minutes=60)).isoformat() + "Z"  # urgent: 10
+            request["escalate_at"] = (now + timedelta(minutes=10 if request["urgent"] else 60)).isoformat() + "Z"
             save_state_file()
 ```
 
@@ -256,6 +258,7 @@ active_requests:
     request_id: "GR-20250202100000-a0000005"
     operation: "spawn"
     target: "backend-api-03"
+    urgent: false
     submitted_at: "2025-02-02T10:29:00Z"
     last_escalated_at: null
     escalate_at: "2025-02-02T11:29:00Z"
@@ -279,6 +282,7 @@ active_requests:
     request_id: "GR-20250202100000-b0000002"
     operation: "hibernate"
     target: "test-runner-02"
+    urgent: false
     submitted_at: "2025-02-02T09:28:30Z"
     last_escalated_at: "2025-02-02T10:28:30Z"
     escalate_at: "2025-02-02T11:28:30Z"
