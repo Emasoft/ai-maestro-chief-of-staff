@@ -251,7 +251,7 @@ FAILURE_DETECTED
 2. Ask the MANAGER. The script finds the MANAGER, sends the request and records it:
    ```bash
    uv run python scripts/amcos_approval_manager.py create --type replace --risk high --agent <agent-name> \
-     --reason "TERMINAL failure: <reason>. Recovery attempts: <n>. Orphaned tasks: <list>. Options: replace, reassign the tasks only, or investigate."
+     --reason "TERMINAL failure: <reason>. Recovery attempts: <n>. Orphaned tasks: <list>. Approve only the replacement; to reassign the tasks or investigate instead, reject and say so."
    ```
 
 3. Wait for the MANAGER's answer to the returned `request_id`, unless a MANAGER mandate (R30) already covers this replacement. `auto_replace_on_terminal: true` in the recovery policy file is not an approval.
@@ -444,14 +444,16 @@ Send via the `amp-send` CLI:
 
 ```bash
 uv run python scripts/amcos_approval_manager.py create --type replace --risk high --agent <agent-name> \
-  --reason "TERMINAL failure: <reason>. Recovery attempts: <n>. Orphaned tasks: <list>. Options: replace, reassign the tasks only, or investigate."
+  --reason "TERMINAL failure: <reason>. Recovery attempts: <n>. Orphaned tasks: <list>. Approve only the replacement; to reassign the tasks or investigate instead, reject and say so."
 ```
 
 **Verify**: `success` and `message_sent` are true. Keep the returned `request_id`.
 
+One request asks one yes/no question. An answer such as "approved, but only reassign the tasks" is a rejection of the replacement: record it as `rejected`, and do what it says.
+
 **When to send:**
 - TERMINAL failures that no MANAGER mandate covers
-- Repeated RECOVERABLE failures (3+ attempts)
+- Repeated RECOVERABLE failures (3+ attempts), after you classified them as TERMINAL
 
 ### 7.4 Requesting Agent Replacement
 
