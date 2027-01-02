@@ -2,11 +2,21 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.38.5] - 2027-01-02
+
+### Documentation
+
+- Hibernate an agent only after it confirms its state is saved (#34)
+
 ## [2.38.4] - 2027-01-02
 
 ### Documentation
 
 - Every planned interruption gives 120 seconds and waits for the reply (#34)
+
+### Miscellaneous
+
+- V2.38.4
 
 ## [2.38.3] - 2027-01-02
 
