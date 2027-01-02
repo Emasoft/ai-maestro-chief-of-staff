@@ -226,7 +226,7 @@ assert status["pending_tasks"] == 0
 send_termination_request(agent_id, graceful=True, reason="Task completed")
 
 # Step 3: Wait for confirmation
-response = await_termination_response(agent_id, timeout=60)
+response = await_termination_response(agent_id, timeout=120)
 assert response["state_saved"] == True
 
 # Step 4: Update registry

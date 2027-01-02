@@ -50,7 +50,7 @@ This command uses the `amp-inbox` CLI to poll for acknowledgment messages from a
 /amcos-wait-for-agent-ok --agent frontend-ui --timeout 180 --remind-interval 15
 
 # Quick wait with no reminders (set interval > timeout)
-/amcos-wait-for-agent-ok --agent helper-python --timeout 60 --remind-interval 120
+/amcos-wait-for-agent-ok --agent helper-python --timeout 120 --remind-interval 180
 ```
 
 ## Wait Flow

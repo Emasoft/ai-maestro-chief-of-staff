@@ -667,6 +667,11 @@ def test_planned_interruptions_give_120_seconds() -> None:
         text = p.read_text(encoding="utf-8")
         assert not re.search(r"Wait (?:30|60) seconds", text), f"{p.relative_to(PLUGIN_ROOT)}: waits less than it announced"
         assert "up to 120 seconds" in text, f"{p.relative_to(PLUGIN_ROOT)}: does not wait for the reply"
+        if p.name != "op-restart-agent-plugin.md":
+            assert "confirms that its state is saved" in text, f"{p.relative_to(PLUGIN_ROOT)}: an 'ok' alone would end the wait before the state is saved"
+    short_wait = re.compile(r"Wait (?:30|60) seconds for (?:the )?agent to (?:save|prepare)|await_(?:termination_)?response\(agent_id, timeout=(?:30|60)\)")
+    offenders = [where for where, line in lines if short_wait.search(line)]
+    assert not offenders, f"line(s) wait less than 120 seconds: {offenders}"
     offenders = [where for where, line in lines if re.search(r"15s[,/] ?30s[,/] ?45s", line)]
     assert not offenders, f"line(s) teach the retired reminder times: {offenders}"
     rows = [(where, line) for where, line in lines if line.startswith("| Pre-operation ACK |")]

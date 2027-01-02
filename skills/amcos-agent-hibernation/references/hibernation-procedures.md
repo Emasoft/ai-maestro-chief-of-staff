@@ -285,7 +285,7 @@ send_message(
 )
 
 # Step 3: Wait for state save confirmation
-response = await_response(agent_id, timeout=60)
+response = await_response(agent_id, timeout=120)
 assert response["state_saved"] == True
 
 # Step 4: Hibernate, then confirm the state

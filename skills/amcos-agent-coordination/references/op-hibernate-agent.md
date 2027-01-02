@@ -61,7 +61,7 @@ Send via the `amp-send` CLI: `amp-send <recipient> "Hibernation Notice" "<messag
 - **Recipient**: the target agent session name
 - **Subject**: `Hibernation Notice`
 - **Priority**: `high`
-- **Content**: type `hibernation-warning`, informing the agent it will be hibernated in 120 seconds, or as soon as it replies 'ok', and should save any transient state
+- **Content**: type `hibernation-warning`, informing the agent it will be hibernated in 120 seconds, or as soon as it has saved its state and replied 'ok'
 
 **Verify**: confirm message delivery via the `amp-send` CLI's output.
 
@@ -77,7 +77,7 @@ Send via the `amp-send` CLI: `amp-send <recipient> "State Capture Request" "<mes
 
 ### Step 4: Execute Hibernation
 
-Wait for the agent's reply, up to 120 seconds, with reminders at 30, 60 and 90 seconds. Then use the `ai-maestro-agents-management` skill to hibernate the agent.
+Wait until the agent confirms that its state is saved (Step 3), up to 120 seconds, with reminders at 30, 60 and 90 seconds. An 'ok' to the warning alone is not enough. If no confirmation arrives, log a warning first. Then use the `ai-maestro-agents-management` skill to hibernate the agent.
 
 This suspends the tmux session while preserving state.
 
