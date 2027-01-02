@@ -2,12 +2,22 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.38.1] - 2027-01-02
+
+### Documentation
+
+- A policy file alone does not approve a replacement (#34)
+
 ## [2.38.0] - 2027-01-02
 
 ### Documentation
 
 - Check again after the warning, and send through the COS (#34)
 - Ask the target COS before the MANAGER (#36)
+
+### Miscellaneous
+
+- V2.38.0
 
 ### Refactor
 
