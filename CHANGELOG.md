@@ -2,11 +2,21 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.38.4] - 2027-01-02
+
+### Documentation
+
+- Every planned interruption gives 120 seconds and waits for the reply (#34)
+
 ## [2.38.3] - 2027-01-02
 
 ### Documentation
 
 - One reply time, one agent-naming rule, real --agent names (#34)
+
+### Miscellaneous
+
+- V2.38.3
 
 ## [2.38.2] - 2027-01-02
 
