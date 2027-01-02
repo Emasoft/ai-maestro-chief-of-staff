@@ -16,6 +16,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
 from test_team_registry_list import AGENTS, ROSTER, TEAMS, _stub
 
 SCRIPTS = Path(__file__).resolve().parent.parent / "scripts"
@@ -54,21 +55,32 @@ def _recipients(tmp_path: Path) -> list[str]:
     return log.read_text(encoding="utf-8").split() if log.exists() else []
 
 
-def test_broadcast_reaches_every_registered_agent(tmp_path: Path) -> None:
-    proc = _broadcast(tmp_path)
+def test_broadcast_reaches_the_members_of_the_named_team_only(tmp_path: Path) -> None:
+    proc = _broadcast(tmp_path, "--team", "svgbbox-library-team")
     assert proc.returncode == 0, proc.stdout + proc.stderr
-    assert _recipients(tmp_path) == ["svgbbox-impl-01", "svgbbox-tester-01", "other-impl-01"]
+    assert _recipients(tmp_path) == ["svgbbox-impl-01", "svgbbox-tester-01"]
+
+
+@pytest.mark.parametrize(
+    ("args", "cause"), [((), "--agents or --team"), (("--team", "no-such-team"), "not found")]
+)
+def test_broadcast_never_falls_back_to_every_agent(tmp_path: Path, args: tuple[str, ...], cause: str) -> None:
+    """The registry holds every agent of the host, other teams included."""
+    proc = _broadcast(tmp_path, *args)
+    assert proc.returncode == 1
+    assert cause in json.loads(proc.stdout.splitlines()[0])["error"]
+    assert _recipients(tmp_path) == []
 
 
 def test_broadcast_filters_by_governance_title(tmp_path: Path) -> None:
-    proc = _broadcast(tmp_path, "--title", "member")
+    proc = _broadcast(tmp_path, "--team", "svgbbox-library-team", "--title", "member")
     assert proc.returncode == 0, proc.stdout + proc.stderr
     assert _recipients(tmp_path) == ["svgbbox-impl-01"]
 
 
 def test_broadcast_fails_when_the_registry_cannot_be_read(tmp_path: Path) -> None:
     """ "Sent to 0 agents" would look like a real answer."""
-    proc = _broadcast(tmp_path, agents={})
+    proc = _broadcast(tmp_path, "--team", "svgbbox-library-team", agents={})
     assert proc.returncode == 1
     assert "List agents" in json.loads(proc.stdout.splitlines()[0])["error"]
     assert _recipients(tmp_path) == []

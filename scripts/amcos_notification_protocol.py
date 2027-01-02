@@ -28,7 +28,7 @@ import time
 from datetime import datetime, timezone
 
 from amcos_output_utils import AmcosOutput
-from amcos_team_registry import agents_by_id
+from amcos_team_registry import agents_by_id, get_team_by_name
 
 # Default timeouts and intervals
 DEFAULT_TIMEOUT = 120
@@ -242,21 +242,25 @@ def broadcast_notification(
     message: str,
     priority: str = "normal",
     agents: list[str] | None = None,
+    team: str | None = None,
     title: str | None = None,
 ) -> dict[str, object]:
     """
     Broadcast notification to agents matching criteria.
 
-    Sends to the specified agents, or to every registered agent, optionally only
-    those with the given governance title. Raises if the agent registry cannot be
-    read: "sent to 0 agents" would look like a real answer.
+    Sends to the specified agents, or to the members of one team, optionally only
+    those with the given governance title. One of the two is required: the registry
+    holds every agent of the host, and a Chief-of-Staff speaks to its own team only.
+    Raises if the team or the registry cannot be read: "sent to 0 agents" would look
+    like a real answer.
 
     Args:
         subject: Message subject
         message: Message content
         priority: Message priority (low, normal, high, urgent)
         agents: Explicit list of agent session names (takes precedence)
-        title: Filter agents by governance title (e.g., "member", "architect")
+        team: Team name; its members are notified when no agents are given
+        title: Filter the team by governance title (e.g., "member", "architect")
 
     Returns:
         Dict with results:
@@ -273,9 +277,16 @@ def broadcast_notification(
         # Use explicit agent list
         target_agents = agents
     else:
+        if not team:
+            raise ValueError("Broadcast needs --agents or --team")
+        team_record = get_team_by_name(team)
+        if team_record is None:
+            raise ValueError(f"Team '{team}' not found")
         # The server's Agent record has a name and a governanceTitle; it has no
         # session_name, role or project field to filter on.
-        for agent in agents_by_id().values():
+        registry = agents_by_id()
+        for agent_id in team_record.get("agentIds", []):
+            agent = registry.get(agent_id, {})
             if agent.get("status") == "deleted" or not agent.get("name"):
                 continue
             if title and agent.get("governanceTitle") != title:
@@ -542,6 +553,7 @@ def _cmd_broadcast(args: argparse.Namespace) -> dict[str, object]:
         message=args.message,
         priority=args.priority,
         agents=agents,
+        team=args.team,
         title=args.title,
     )
 
@@ -571,7 +583,7 @@ Examples:
   python amcos_notification_protocol.py wait-ack --agent agent1 --timeout 120 --remind 30
 
   # Broadcast to all agents matching criteria
-  python amcos_notification_protocol.py broadcast --subject "Update" --message "System maintenance" --priority high
+  python amcos_notification_protocol.py broadcast --team my-team --subject "Update" --message "System maintenance" --priority high
 
   # Install skill with notification workflow
   python amcos_notification_protocol.py install-skill --agent agent1 --skill my-skill --marketplace ai-maestro
@@ -645,10 +657,13 @@ Examples:
     broadcast_parser.add_argument(
         "--agents",
         "-a",
-        help="Comma-separated list of specific agents (overrides --title)",
+        help="Comma-separated list of specific agents (overrides --team and --title)",
     )
     broadcast_parser.add_argument(
-        "--title", help="Only agents with this governance title (e.g. member)"
+        "--team", help="Team whose members are notified (required without --agents)"
+    )
+    broadcast_parser.add_argument(
+        "--title", help="Only team members with this governance title (e.g. member)"
     )
 
     # 'install-skill' subcommand
