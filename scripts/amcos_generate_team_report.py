@@ -28,18 +28,19 @@ from pathlib import Path
 from typing import Any
 
 from amcos_output_utils import AmcosOutput
+from amcos_team_registry import agent_states, agents_by_id
 
 # ---------------------------------------------------------------------------
 # Constants
 # ---------------------------------------------------------------------------
 
-# All roles that should be filled in a complete team
+# Governance titles that should be filled in a complete team
 ALL_ROLES = frozenset(
     {
         "architect",
         "orchestrator",
         "integrator",
-        "programmer",
+        "member",
     }
 )
 
@@ -105,11 +106,18 @@ def fetch_teams_via_cli() -> list[dict[str, Any]]:
 
 def aggregate_registries(
     registries: list[dict[str, Any]],
+    agents_index: dict[str, dict[str, Any]],
+    states: dict[str, str],
 ) -> dict[str, Any]:
     """Aggregate data from multiple team registries fetched from the API.
 
+    A team record holds only `agentIds`, so names, titles and hosts are looked up
+    in the agent records. A member missing there is reported under its UUID.
+
     Args:
         registries: List of team dicts returned by the AI Maestro API.
+        agents_index: Agent records by UUID.
+        states: Agent state (running, hibernated, crashed, never_woken) by UUID.
 
     Returns:
         Aggregated report data dict.
@@ -122,20 +130,27 @@ def aggregate_registries(
 
     for data in registries:
         team_name = data.get("team_name", data.get("name", "unknown"))
-        agents = data.get("agents", data.get("roster", []))
-        project = data.get("project", data.get("repository", ""))
+        agent_ids = [str(i) for i in data.get("agentIds", [])]
+        github = data.get("githubProject") or {}
+        project = "/".join(str(github[k]) for k in ("owner", "repo") if github.get(k))
 
         team_roles: set[str] = set()
         team_agent_names: list[str] = []
 
-        for agent in agents:
-            agent_name = agent.get("name", agent.get("agent_name", "unknown"))
-            role = agent.get("role", "unknown")
-            status = agent.get("status", "unknown")
+        for agent_id in agent_ids:
+            agent = agents_index.get(agent_id)
+            if agent is None:
+                agent, status = {}, "not registered"
+            else:
+                status = states.get(agent_id, "unknown")
+            agent_name = str(agent.get("name") or agent_id)
+            title = agent.get("governanceTitle")
+            role = str(title) if title else "-"
 
             total_agents += 1
-            team_roles.add(role)
-            all_filled_roles.add(role)
+            if title:
+                team_roles.add(role)
+                all_filled_roles.add(role)
             team_agent_names.append(agent_name)
 
             all_agents.append(
@@ -144,8 +159,7 @@ def aggregate_registries(
                     "role": role,
                     "team": team_name,
                     "status": status,
-                    "plugin": agent.get("plugin", ""),
-                    "host": agent.get("host", ""),
+                    "host": agent.get("hostName") or agent.get("hostId") or "",
                 }
             )
 
@@ -163,7 +177,7 @@ def aggregate_registries(
                 "team_name": team_name,
                 "team_id": str(team_id),
                 "project": project,
-                "agent_count": len(agents),
+                "agent_count": len(agent_ids),
                 "agents": team_agent_names,
                 "roles_filled": sorted(team_roles),
                 "roles_missing": missing_roles,
@@ -397,7 +411,15 @@ def main() -> int:
         return 0
 
     # Aggregate
-    report = aggregate_registries(teams)
+    try:
+        agents_index = agents_by_id()
+    except RuntimeError as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 1
+    states, states_error = agent_states()
+    if states_error:
+        print(f"WARNING: agent states unknown. {states_error}", file=sys.stderr)
+    report = aggregate_registries(teams, agents_index, states)
 
     # Format output
     if args.format == "json":
@@ -425,6 +447,7 @@ def main() -> int:
         print(json.dumps(summary, separators=(",", ":")))
     else:
         out.log(output_text)
+        print(output_text)
 
     out.summary("DONE", f"Report generated: {report['total_teams']} teams, {report['total_agents']} agents")
     out.close()

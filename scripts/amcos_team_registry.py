@@ -413,7 +413,7 @@ def _resolve_team_id(team_name: str) -> str:
     return str(team.get("id") or team.get("_id") or team["name"])
 
 
-def _agents_by_id() -> dict[str, dict[str, Any]]:
+def agents_by_id() -> dict[str, dict[str, Any]]:
     """Index every registered agent by UUID (aimaestro-agent.sh list --json).
 
     A team record holds only `agentIds`; names, titles and hosts live on the
@@ -429,7 +429,7 @@ def _agents_by_id() -> dict[str, dict[str, Any]]:
     return {str(a["id"]): a for a in agents if a.get("id")}
 
 
-def _agent_states() -> tuple[dict[str, str], str | None]:
+def agent_states() -> tuple[dict[str, str], str | None]:
     """Map agent UUID to running | hibernated | crashed | never_woken.
 
     Agent.status cannot tell these apart: a hibernated and a crashed agent both
@@ -452,7 +452,7 @@ def _agent_states() -> tuple[dict[str, str], str | None]:
 
 def _resolve_agent_id(team: dict[str, Any], agent_name: str) -> str:
     """Resolve an agent name to its UUID within a team. Raises if not found."""
-    agents = _agents_by_id()
+    agents = agents_by_id()
     for agent_id in team.get("agentIds", []):
         if agents.get(agent_id, {}).get("name") == agent_name:
             return str(agent_id)
@@ -497,8 +497,8 @@ def format_listing(teams: list[dict[str, Any]]) -> str:
     """Format the members of every given team, resolving names and states once."""
     if not teams:
         return "No teams registered."
-    agents = _agents_by_id()
-    states, states_error = _agent_states()
+    agents = agents_by_id()
+    states, states_error = agent_states()
     blocks = [format_team_list(team, agents, states) for team in teams]
     if states_error:
         blocks.append(f"States unknown. {states_error}")
@@ -525,10 +525,6 @@ Examples:
     # Remove an agent
     python amcos_team_registry.py remove-agent --team svgbbox-library-team \\
         --agent-name svgbbox-programmer-001
-
-    # Update agent status
-    python amcos_team_registry.py update-status --team svgbbox-library-team \\
-        --agent-name svgbbox-programmer-001 --status hibernated
 
     # List all teams
     python amcos_team_registry.py list

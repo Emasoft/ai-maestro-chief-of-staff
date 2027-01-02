@@ -28,6 +28,7 @@ import time
 from datetime import datetime, timezone
 
 from amcos_output_utils import AmcosOutput
+from amcos_team_registry import agents_by_id
 
 # Default timeouts and intervals
 DEFAULT_TIMEOUT = 120
@@ -119,35 +120,6 @@ def _get_messages(agent: str, status: str = "unread") -> list[dict[str, object]]
             messages_val: object = data.get("messages", [])
             if isinstance(messages_val, list):
                 return messages_val
-            return []
-    except (subprocess.TimeoutExpired, json.JSONDecodeError, FileNotFoundError):
-        pass
-
-    return []
-
-
-def _list_agents_via_script() -> list[dict[str, object]]:
-    """
-    List agents using aimaestro-agent.sh script.
-
-    Returns:
-        List of agent info dicts with keys: session_name, role, project, status
-    """
-    # Use AIMAESTRO_CLI env var for agent CLI, fall back to PATH lookup
-    script_path = os.environ.get("AIMAESTRO_CLI", "aimaestro-agent.sh")
-
-    try:
-        result = subprocess.run(
-            [script_path, "list", "--json"],
-            capture_output=True,
-            text=True,
-            timeout=10,
-        )
-        if result.returncode == 0 and result.stdout.strip():
-            data = json.loads(result.stdout)
-            agents_val: object = data.get("agents", [])
-            if isinstance(agents_val, list):
-                return agents_val
             return []
     except (subprocess.TimeoutExpired, json.JSONDecodeError, FileNotFoundError):
         pass
@@ -270,22 +242,21 @@ def broadcast_notification(
     message: str,
     priority: str = "normal",
     agents: list[str] | None = None,
-    role: str | None = None,
-    project: str | None = None,
+    title: str | None = None,
 ) -> dict[str, object]:
     """
     Broadcast notification to agents matching criteria.
 
-    Sends to specified agents list, or finds agents matching role/project filters.
-    If no filters provided, sends to all available agents.
+    Sends to the specified agents, or to every registered agent, optionally only
+    those with the given governance title. Raises if the agent registry cannot be
+    read: "sent to 0 agents" would look like a real answer.
 
     Args:
         subject: Message subject
         message: Message content
         priority: Message priority (low, normal, high, urgent)
         agents: Explicit list of agent session names (takes precedence)
-        role: Filter agents by role (e.g., "implementer", "reviewer")
-        project: Filter agents by project assignment
+        title: Filter agents by governance title (e.g., "member", "architect")
 
     Returns:
         Dict with results:
@@ -302,24 +273,14 @@ def broadcast_notification(
         # Use explicit agent list
         target_agents = agents
     else:
-        # Find agents matching criteria
-        all_agents = _list_agents_via_script()
-
-        for agent_info in all_agents:
-            session_val = agent_info.get("session_name", "")
-            session = str(session_val) if session_val else ""
-            if not session:
+        # The server's Agent record has a name and a governanceTitle; it has no
+        # session_name, role or project field to filter on.
+        for agent in agents_by_id().values():
+            if agent.get("status") == "deleted" or not agent.get("name"):
                 continue
-
-            # Filter by role if specified
-            if role and str(agent_info.get("role", "")) != role:
+            if title and agent.get("governanceTitle") != title:
                 continue
-
-            # Filter by project if specified
-            if project and str(agent_info.get("project", "")) != project:
-                continue
-
-            target_agents.append(session)
+            target_agents.append(str(agent["name"]))
 
     # Send to all target agents
     results: dict[str, str] = {}
@@ -581,8 +542,7 @@ def _cmd_broadcast(args: argparse.Namespace) -> dict[str, object]:
         message=args.message,
         priority=args.priority,
         agents=agents,
-        role=args.role,
-        project=args.project,
+        title=args.title,
     )
 
 
@@ -685,10 +645,11 @@ Examples:
     broadcast_parser.add_argument(
         "--agents",
         "-a",
-        help="Comma-separated list of specific agents (overrides role/project filters)",
+        help="Comma-separated list of specific agents (overrides --title)",
     )
-    broadcast_parser.add_argument("--role", help="Filter agents by role")
-    broadcast_parser.add_argument("--project", help="Filter agents by project")
+    broadcast_parser.add_argument(
+        "--title", help="Only agents with this governance title (e.g. member)"
+    )
 
     # 'install-skill' subcommand
     install_parser = subparsers.add_parser(
