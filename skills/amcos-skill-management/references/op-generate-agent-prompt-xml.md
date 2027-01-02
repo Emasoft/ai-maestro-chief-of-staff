@@ -146,9 +146,9 @@ skills-ref to-prompt $PLUGIN_SKILLS/*/ > /tmp/amcos_skills.xml
 cat /tmp/amcos_skills.xml
 
 # Use in agent definition file
-cat > /path/to/agents/amcos-main-agent.md << 'EOF'
+cat > /path/to/agents/ai-maestro-chief-of-staff-main-agent.md << 'EOF'
 ---
-name: amcos-main-agent
+name: ai-maestro-chief-of-staff-main-agent
 description: Chief of Staff main agent
 ---
 

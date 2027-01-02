@@ -56,7 +56,6 @@ class PerformanceData(TypedDict):
 STATE_FILE_PATTERNS = [
     ".claude/chief-of-staff-state.local.md",
     ".claude/performance-log.local.md",
-    "design/exec-phase.local.md",
 ]
 
 

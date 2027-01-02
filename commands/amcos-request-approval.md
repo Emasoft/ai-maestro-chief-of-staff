@@ -90,7 +90,7 @@ REQUEST_ID="GR-$(date +%Y%m%d%H%M%S)-$(openssl rand -hex 4)"
 {
   "requestId": "GR-20260227150000-a1b2c3d4",
   "type": "terminate",
-  "sourceCOS": "amcos-main",
+  "sourceCOS": "amcos-chief-of-staff",
   "sourceManager": "amama-main",
   "targetCOS": null,
   "targetManager": null,

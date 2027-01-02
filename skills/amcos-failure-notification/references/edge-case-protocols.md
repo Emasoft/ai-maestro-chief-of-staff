@@ -836,4 +836,4 @@ If multiple edge cases compound:
   The per-plugin `cos-memory-*` skills + `rules/memory-protocol.md` mirror were
   removed in favor of the global system (TRDD-59581001); the older session
   memory bank was retired earlier (TRDD-5f717ded).
-- [SKILL.md](../SKILL.md) - Core notification protocols skill
+- [SKILL.md](../SKILL.md) - Failure notification skill

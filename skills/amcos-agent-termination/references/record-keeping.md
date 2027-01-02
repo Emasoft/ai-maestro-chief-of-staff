@@ -113,7 +113,7 @@ echo "[$(date -u +"%Y-%m-%dT%H:%M:%SZ")] [$operation] [$agent_name] $details" >>
 | worker-test-001 | test-engineer | active | 2026-02-01 | 2026-02-04 14:30 |
 | worker-dev-003 | developer | hibernated | 2026-02-02 | 2026-02-04 12:00 |
 
-**Registry:** `/path/to/svgbbox/.ai-maestro/team-registry.json`
+**Team ID:** `<team-uuid>`
 
 ---
 
@@ -126,7 +126,7 @@ echo "[$(date -u +"%Y-%m-%dT%H:%M:%SZ")] [$operation] [$agent_name] $details" >>
 | worker-dev-auth-001 | developer | active | 2026-02-04 | 2026-02-04 16:00 |
 | worker-deploy-001 | deploy-agent | active | 2026-02-04 | 2026-02-04 15:00 |
 
-**Registry:** `/path/to/auth-service/.ai-maestro/team-registry.json`
+**Team ID:** `<team-uuid>`
 ```
 
 **Update procedure:**

@@ -256,7 +256,7 @@ Send via the `amp-send` CLI: `amp-send <recipient> "<subject>" "<message>" --typ
 
 | Target | Session Name | Purpose |
 |--------|--------------|---------|
-| **Chief of Staff** | `amcos-main` | Coordination, escalations, status reports |
+| **Chief of Staff** | `amcos-chief-of-staff` | Coordination, escalations, status reports |
 | **Assistant Manager** | `amama-main` | User communication (always via Chief of Staff) |
 | **Other AMCOS Agents** | `amcos-<name>` | Cross-domain coordination |
 

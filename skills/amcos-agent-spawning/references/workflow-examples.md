@@ -37,7 +37,7 @@
      - svgbbox-impl-03 (extra MEMBER)
      - svgbbox-reviewer-01 (extra MEMBER)
 
-4. Update team registry (.ai-maestro/team-registry.json)
+4. Confirm the new members (`amcos_team_registry.py list --team <team>`)
 
 5. Send role assignments via AI Maestro:
    - svgbbox-impl-01: "Implement auth-service feature"
