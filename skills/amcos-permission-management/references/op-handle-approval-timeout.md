@@ -44,12 +44,12 @@ Handle situations where approval requests do not receive timely responses, inclu
 
 ### Step 1: Check Request Age
 
-List the pending requests via the CLI and pick out `REQUEST_ID`. Calculate the elapsed time since its `requested_at` timestamp.
+List the pending requests via the CLI and pick out `REQUEST_ID`. Calculate the elapsed time since its `createdAt` timestamp.
 
 ```bash
 # Use the frozen aimaestro-governance.sh CLI (never call the API directly)
 aimaestro-governance.sh requests --status pending \
-  | jq --arg id "$REQUEST_ID" '.[] | select(.request_id == $id) | {request_id, requested_at, status}'
+  | jq --arg id "$REQUEST_ID" '.[] | select(.id == $id) | {id, createdAt, status}'
 ```
 
 ### Step 2: Send Reminder at 60 Seconds

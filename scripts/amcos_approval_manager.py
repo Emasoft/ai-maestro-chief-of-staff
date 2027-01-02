@@ -85,6 +85,25 @@ def _extract_id(record: dict[str, Any]) -> Optional[str]:
     return None
 
 
+def _with_local_names(record: dict[str, Any]) -> dict[str, Any]:
+    """Add this script's field names to a server GovernanceRequest.
+
+    The server calls them id, requestedBy, createdAt, updatedAt, rejectReason and
+    payload.agentId. Without the mapping a synced request never matched its local
+    copy, was listed twice and had no requester or creation time.
+    """
+    payload = record.get("payload")
+    names = {
+        "request_id": _extract_id(record),
+        "requester": record.get("requestedBy"),
+        "created_at": record.get("createdAt"),
+        "updated_at": record.get("updatedAt"),
+        "decision_comment": record.get("rejectReason"),
+        "agent_name": payload.get("agentId") if isinstance(payload, dict) else None,
+    }
+    return {**{k: v for k, v in names.items() if v is not None}, **record}
+
+
 class GovernanceAPI:
     """Client for the AI Maestro governance layer via the frozen CLI (#20).
 
@@ -153,8 +172,7 @@ class GovernanceAPI:
 
         Carries the full body as ``--payload-json`` and lifts the recognised
         top-level keys to their dedicated flags. Returns the parsed JSON object
-        on success (so ``create_request``'s ``"request_id" in api_response``
-        check still works), or None on CLI failure.
+        on success (its id is the server's), or None on CLI failure.
         """
         request_type = request_data.get("type") or request_data.get(
             "operation_type"
@@ -212,7 +230,7 @@ class GovernanceAPI:
             return None
         for record in records:
             if _extract_id(record) == str(request_id):
-                return record
+                return _with_local_names(record)
         return None
 
     def decide(
@@ -274,6 +292,7 @@ class GovernanceAPI:
         records = self._as_record_list(result)
         if records is None:
             return None
+        records = [_with_local_names(r) for r in records]
         if requester:
             records = [r for r in records if r.get("requester") == requester]
         return records
@@ -680,10 +699,9 @@ def create_request(
     api_response = api.submit(request_data)
     if api_response is not None:
         request_data["api_synced"] = True
-        # API may return a canonical ID — prefer it
-        if "request_id" in api_response:
-            request_data["request_id"] = api_response["request_id"]
-            request_id = api_response["request_id"]
+        # The server assigns its own id, and approve/reject accept only that one
+        request_id = _extract_id(api_response) or request_id
+        request_data["request_id"] = request_id
 
     # Step 2: Save local YAML mirror (audit trail)
     filepath = save_yaml_mirror(request_id, request_data, pending=True)
@@ -1026,7 +1044,11 @@ def sync_local_to_api(api: GovernanceAPI) -> dict[str, Any]:
             if result is not None:
                 data["api_synced"] = True
                 is_pending = directory == PENDING_DIR
-                save_yaml_mirror(req_id, data, pending=is_pending)
+                server_id = _extract_id(result) or req_id
+                data["request_id"] = server_id
+                save_yaml_mirror(server_id, data, pending=is_pending)
+                if server_id != req_id:
+                    (get_project_root() / directory / f"{req_id}.yaml").unlink()
                 synced += 1
             else:
                 failed += 1

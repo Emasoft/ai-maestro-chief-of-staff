@@ -55,7 +55,7 @@ aimaestro-governance.sh requests --status pending
 When submitting a new approval request:
 
 ```bash
-TYPE="$1"            # request type (e.g. agent_spawn)
+TYPE="$1"            # request type (e.g. create-agent, delete-agent, configure-agent)
 TARGET_HOST="$2"     # target host id
 AGENT="$3"           # subject agent id
 
@@ -74,10 +74,10 @@ aimaestro-governance.sh request \
 # Use the frozen aimaestro-governance.sh CLI (never call the API directly)
 # List all pending requests
 aimaestro-governance.sh requests --status pending | jq '.[] | {
-  id: .request_id,
-  operation: .operation,
-  target: .target,
-  requested_at: .requested_at
+  id: .id,
+  type: .type,
+  agent: .payload.agentId,
+  createdAt: .createdAt
 }'
 ```
 
@@ -87,7 +87,7 @@ aimaestro-governance.sh requests --status pending | jq '.[] | {
 # Use the frozen aimaestro-governance.sh CLI (never call the API directly)
 # Get all pending request IDs (fetch to file, then parse)
 aimaestro-governance.sh requests --status pending > /tmp/amcos-pending.json
-PENDING_IDS=$(jq -r '.[].request_id' /tmp/amcos-pending.json)
+PENDING_IDS=$(jq -r '.[].id' /tmp/amcos-pending.json)
 
 for REQUEST_ID in $PENDING_IDS; do
   # Check AI Maestro inbox for response
@@ -112,16 +112,17 @@ done
 
 ```bash
 # Use the frozen aimaestro-governance.sh CLI (never call the API directly)
-# List pending requests, then compute age client-side from requested_at to
-# decide which need a 60s reminder or a 90s urgent escalation.
+# List pending requests, then compute age client-side from createdAt to
+# decide which need a 60s reminder or a 90s urgent escalation. createdAt has
+# fractional seconds, which fromdateiso8601 refuses, so they are cut first.
 aimaestro-governance.sh requests --status pending > /tmp/amcos-pending.json
 
 NOW=$(date -u +%s)
 NEEDS_REMINDER=$(jq -r --argjson now "$NOW" \
-  '.[] | select(((.requested_at | fromdateiso8601) + 60) <= $now) | .request_id' \
+  '.[] | select(((.createdAt | sub("\\.[0-9]+Z$"; "Z") | fromdateiso8601) + 60) <= $now) | .id' \
   /tmp/amcos-pending.json)
 NEEDS_URGENT=$(jq -r --argjson now "$NOW" \
-  '.[] | select(((.requested_at | fromdateiso8601) + 90) <= $now) | .request_id' \
+  '.[] | select(((.createdAt | sub("\\.[0-9]+Z$"; "Z") | fromdateiso8601) + 90) <= $now) | .id' \
   /tmp/amcos-pending.json)
 
 echo "Needs reminder: $NEEDS_REMINDER"
@@ -151,20 +152,20 @@ fi
 # Use the frozen aimaestro-governance.sh CLI (never call the API directly)
 # Count pending by type
 echo "=== Pending Approvals Status ==="
-aimaestro-governance.sh requests --status pending | jq -r 'group_by(.operation) | map({
-  operation: .[0].operation,
+aimaestro-governance.sh requests --status pending | jq -r 'group_by(.type) | map({
+  type: .[0].type,
   count: length
-}) | .[] | "\(.operation): \(.count) pending"'
+}) | .[] | "\(.type): \(.count) pending"'
 
-# Recently approved requests
+# Recently executed requests (there is no status "approved")
 echo "=== Recent Resolutions ==="
-aimaestro-governance.sh requests --status approved \
-  | jq -r '.[] | "\(.operation) \(.target): \(.status)"' | head -n 5
+aimaestro-governance.sh requests --status executed \
+  | jq -r 'sort_by(.updatedAt) | reverse | .[:5][] | "\(.type) \(.payload.agentId): \(.status)"'
 ```
 
 ## Example
 
-**Scenario:** Track multiple pending approvals for spawn, terminate, and plugin install.
+**Scenario:** Track two pending approvals, one to create an agent and one to delete an agent.
 
 ```bash
 # Use the frozen aimaestro-governance.sh CLI (never call the API directly)
@@ -173,17 +174,19 @@ aimaestro-governance.sh requests --status approved \
 aimaestro-governance.sh requests --status pending
 # Returns JSON array of pending requests:
 # [
-#   {"request_id": "abc-123", "operation": "spawn", "target": "implementer-2", "requested_at": "2025-02-05T10:00:00Z", "status": "pending"},
-#   {"request_id": "def-456", "operation": "terminate", "target": "test-runner-1", "requested_at": "2025-02-05T10:01:00Z", "status": "pending"}
+#   {"id": "abc-123", "type": "create-agent", "payload": {"agentId": "<agent-uuid>"}, "createdAt": "2025-02-05T10:00:00.000Z", "status": "pending"},
+#   {"id": "def-456", "type": "delete-agent", "payload": {"agentId": "<agent-uuid>"}, "createdAt": "2025-02-05T10:01:00.000Z", "status": "pending"}
 # ]
 
-# Check for aged requests needing escalation (older than 60s) — filter client-side on requested_at
+# Check for aged requests needing escalation (older than 60s) — filter client-side on createdAt
 aimaestro-governance.sh requests --status pending \
   | jq --argjson now "$(date -u +%s)" \
-      '.[] | select(((.requested_at | fromdateiso8601) + 60) <= $now) | {id: .request_id, operation: .operation}'
+      '.[] | select(((.createdAt | sub("\\.[0-9]+Z$"; "Z") | fromdateiso8601) + 60) <= $now) | {id, type}'
 ```
 
 ## Tracking State Schema
+
+This is the local tracking record, not the server's `GovernanceRequest`.
 
 ```json
 {
@@ -216,7 +219,7 @@ aimaestro-governance.sh requests --status pending \
 |-------|-------|----------|
 | CLI prints `Error: request … failed (network)` | AI Maestro not running | Start AI Maestro service, retry |
 | JSON parse error on CLI output | Malformed response | Check AI Maestro logs for errors |
-| CLI prints `Error: HTTP 404` | Already resolved or never registered | Re-run `aimaestro-governance.sh requests --status approved` to confirm |
+| CLI prints `Error: HTTP 404` | Already resolved or never registered | Re-run `aimaestro-governance.sh requests` and look for the id to confirm |
 | Concurrent updates | Multiple concurrent approve/reject calls | AI Maestro handles atomicity server-side |
 
 ## Notes
