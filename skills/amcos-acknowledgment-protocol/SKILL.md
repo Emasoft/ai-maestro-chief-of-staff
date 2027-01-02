@@ -53,11 +53,11 @@ See op-acknowledgment-protocol in Resources for full procedure details and examp
 | ACK Type | Timeout | Reminders | Use Case |
 |----------|---------|-----------|----------|
 | Pre-operation ACK | **2 min** | 30s, 60s, 90s | Before disruptive ops |
-| Approval request | **2 min** | 60s, 90s | Manager approval |
+| Approval request | **60 min** (urgent: 10 min) | One escalation | Manager approval |
 | Emergency handoff | **30s** | 10s, 20s | Time-critical emergencies |
 | Health check | **30s** | None | Verifying agent alive |
 
-**Timeout behavior:** Pre-op ACK: proceed after final notice. Approval: proceed if autonomous, else abort. Emergency: proceed immediately.
+**Timeout behavior:** Pre-op ACK: proceed after final notice. Approval: never proceed without an answer. Emergency: proceed immediately.
 
 ## Output
 
@@ -79,10 +79,10 @@ See op-acknowledgment-protocol in Resources for full procedure details and examp
 
 ```bash
 # Send ACK request before disruptive operation
-amp-send.sh code-impl-auth "ACK: hibernate in 2 min" "Please save your work and reply ok within 120 s." --priority high --type request
+amp-send.sh code-impl-auth "ACK: hibernate in 2 min" "Please save your work, then reply 'state saved' within 120 s." --priority high --type request
 ```
 
-Expected: agent replies "ok" within 120s; if no reply after reminders at 30s/60s/90s, proceed with final notice.
+Expected: agent replies "state saved" within 120s; if no reply after reminders at 30s/60s/90s, proceed with final notice.
 
 ## Checklist
 

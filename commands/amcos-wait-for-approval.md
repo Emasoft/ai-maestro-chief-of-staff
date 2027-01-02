@@ -30,15 +30,9 @@ For an agent on another host the decision is on the server: use `amcos_approval_
 | `--on-approved <CMD>` | No | Command to execute if approved |
 | `--on-rejected <CMD>` | No | Command to execute if rejected |
 
-## Timeout Recommendations
+## What the Timeout Means
 
-| Operation Type | Recommended Timeout | Reason |
-|----------------|---------------------|--------|
-| hibernate/wake | 60 seconds | Low risk, quick decision |
-| spawn | 120 seconds | Medium risk, may need review |
-| install | 120 seconds | Medium risk |
-| terminate | 180 seconds | High risk, careful review |
-| replace | 300 seconds | High risk, complex decision |
+It is how long this command looks for an answer, not how long the MANAGER has. When it ends without an answer, the request stays pending and the operation must not be done: no answer is not an approval. Go on with other work, and escalate after 60 minutes (urgent: 10 minutes).
 
 ## Examples
 
@@ -118,10 +112,10 @@ APPROVED
 
   Status: TIMEOUT after 120 seconds
 
-  The approval request did not receive a response within the timeout period.
+  No answer yet. This is not an approval: do not perform the operation.
 
   Options:
-  1. Increase timeout: /amcos-wait-for-approval --request-id GR-... --timeout 300
+  1. Look again later: /amcos-wait-for-approval --request-id GR-...
   2. Check manually: /amcos-check-approval-status --request-id GR-...
   3. Contact manager: /amcos-notify-manager --subject "Approval pending"
 
@@ -134,7 +128,7 @@ APPROVED
 |------|---------|--------|
 | 0 | Approved | Safe to proceed with operation |
 | 1 | Rejected | Operation denied, do not proceed |
-| 2 | Timeout | No response, check manually |
+| 2 | Timeout | No answer yet: do not proceed, look again later |
 | 3 | Deferred | Needs more info, see notes |
 | 4 | Error | Technical error during wait |
 | 5 | Cancelled | Request was cancelled |
@@ -191,11 +185,11 @@ If wait is interrupted (Ctrl+C):
 
 ## Best Practices
 
-1. **Set appropriate timeouts** - Don't wait too long for low-risk operations
+1. **Keep the wait short** - Go on with other work instead of polling
 2. **Use quiet mode for scripts** - Easier to parse in automation
-3. **Implement fallback** - Have a plan if approval times out
+3. **Never act on a timeout** - Without an answer the operation does not happen
 4. **Monitor progress** - Use default output for interactive sessions
-5. **Combine with notification** - Alert manager if timeout is approaching
+5. **Escalate once** - After 60 minutes without an answer, or 10 when urgent
 
 ## Related Commands
 

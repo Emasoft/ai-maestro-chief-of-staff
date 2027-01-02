@@ -5,13 +5,13 @@
 - [1. Submitting an approval request for an operation](#1-submitting-an-approval-request-for-an-operation)
   - [1.1 Approval request template and required fields](#11-approval-request-template-and-required-fields)
   - [1.2 Generating unique request IDs](#12-generating-unique-request-ids)
-  - [1.3 Calculating timeout timestamps](#13-calculating-timeout-timestamps)
+  - [1.3 When to escalate](#13-when-to-escalate)
   - [1.4 Checking autonomous mode before requesting](#14-checking-autonomous-mode-before-requesting)
   - [1.5 Validating request completeness](#15-validating-request-completeness)
 - [2. Understanding approval types and their policies](#2-understanding-approval-types-and-their-policies)
   - [2.1 Complete list of approval types](#21-complete-list-of-approval-types)
-  - [2.2 Default timeouts by type](#22-default-timeouts-by-type)
-  - [2.3 Auto-reject vs escalate policies](#23-auto-reject-vs-escalate-policies)
+  - [2.2 Waiting times](#22-waiting-times)
+  - [2.3 What happens without an answer](#23-what-happens-without-an-answer)
 - [3. Tracking approval request status lifecycle](#3-tracking-approval-request-status-lifecycle)
   - [3.1 Status definitions and transitions](#31-status-definitions-and-transitions)
   - [3.2 Pending approvals request structure](#32-pending-approvals-request-structure)
@@ -20,15 +20,13 @@
   - [4.1 AI Maestro message format for approval requests](#41-ai-maestro-message-format-for-approval-requests)
   - [4.2 Setting priority levels](#42-setting-priority-levels)
   - [4.3 Formatting human-readable request summaries](#43-formatting-human-readable-request-summaries)
-- [5. Handling escalation timeline and reminders](#5-handling-escalation-timeline-and-reminders)
-  - [5.1 Escalation timeline stages (0s, 30s, 60s, 90s, 120s)](#51-escalation-timeline-stages-0s-30s-60s-90s-120s)
-  - [5.2 Sending reminder messages at intervals](#52-sending-reminder-messages-at-intervals)
-  - [5.3 Tracking reminder count and elapsed time](#53-tracking-reminder-count-and-elapsed-time)
-- [6. Processing timeout conditions](#6-processing-timeout-conditions)
-  - [6.1 Timeout policy decision tree by type](#61-timeout-policy-decision-tree-by-type)
-  - [6.2 Auto-rejecting non-critical requests](#62-auto-rejecting-non-critical-requests)
-  - [6.3 Escalating critical operations with extended timeout](#63-escalating-critical-operations-with-extended-timeout)
-  - [6.4 Final auto-reject after extended timeout expires](#64-final-auto-reject-after-extended-timeout-expires)
+- [5. Escalating a request without an answer](#5-escalating-a-request-without-an-answer)
+  - [5.1 Escalation timeline](#51-escalation-timeline)
+  - [5.2 Sending the escalation message](#52-sending-the-escalation-message)
+  - [5.3 Tracking escalations](#53-tracking-escalations)
+- [6. Keeping or withdrawing a waiting request](#6-keeping-or-withdrawing-a-waiting-request)
+  - [6.1 The request stays pending](#61-the-request-stays-pending)
+  - [6.2 Withdrawing a request](#62-withdrawing-a-request)
 - [7. Receiving and processing approval decisions](#7-receiving-and-processing-approval-decisions)
   - [7.1 Decision message format from AMAMA](#71-decision-message-format-from-amama)
   - [7.2 Validating decision matches pending request](#72-validating-decision-matches-pending-request)
@@ -70,13 +68,13 @@ Complete reference for the AMCOS approval workflow system, covering request subm
 - [1. Submitting an approval request for an operation](#1-submitting-an-approval-request-for-an-operation)
   - [1.1 Approval request template and required fields](#11-approval-request-template-and-required-fields)
   - [1.2 Generating unique request IDs](#12-generating-unique-request-ids)
-  - [1.3 Calculating timeout timestamps](#13-calculating-timeout-timestamps)
+  - [1.3 When to escalate](#13-when-to-escalate)
   - [1.4 Checking autonomous mode before requesting](#14-checking-autonomous-mode-before-requesting)
   - [1.5 Validating request completeness](#15-validating-request-completeness)
 - [2. Understanding approval types and their policies](#2-understanding-approval-types-and-their-policies)
   - [2.1 Complete list of approval types](#21-complete-list-of-approval-types)
-  - [2.2 Default timeouts by type](#22-default-timeouts-by-type)
-  - [2.3 Auto-reject vs escalate policies](#23-auto-reject-vs-escalate-policies)
+  - [2.2 Waiting times](#22-waiting-times)
+  - [2.3 What happens without an answer](#23-what-happens-without-an-answer)
 - [3. Tracking approval request status lifecycle](#3-tracking-approval-request-status-lifecycle)
   - [3.1 Status definitions and transitions](#31-status-definitions-and-transitions)
   - [3.2 Pending approvals file structure](#32-pending-approvals-file-structure)
@@ -85,15 +83,13 @@ Complete reference for the AMCOS approval workflow system, covering request subm
   - [4.1 AI Maestro message format for approval requests](#41-ai-maestro-message-format-for-approval-requests)
   - [4.2 Setting priority levels](#42-setting-priority-levels)
   - [4.3 Formatting human-readable request summaries](#43-formatting-human-readable-request-summaries)
-- [5. Handling escalation timeline and reminders](#5-handling-escalation-timeline-and-reminders)
-  - [5.1 Escalation timeline stages (0s, 30s, 60s, 90s, 120s)](#51-escalation-timeline-stages-0s-30s-60s-90s-120s)
-  - [5.2 Sending reminder messages at intervals](#52-sending-reminder-messages-at-intervals)
-  - [5.3 Tracking reminder count and elapsed time](#53-tracking-reminder-count-and-elapsed-time)
-- [6. Processing timeout conditions](#6-processing-timeout-conditions)
-  - [6.1 Timeout policy decision tree by type](#61-timeout-policy-decision-tree-by-type)
-  - [6.2 Auto-rejecting non-critical requests](#62-auto-rejecting-non-critical-requests)
-  - [6.3 Escalating critical operations with extended timeout](#63-escalating-critical-operations-with-extended-timeout)
-  - [6.4 Final auto-reject after extended timeout expires](#64-final-auto-reject-after-extended-timeout-expires)
+- [5. Escalating a request without an answer](#5-escalating-a-request-without-an-answer)
+  - [5.1 Escalation timeline](#51-escalation-timeline)
+  - [5.2 Sending the escalation message](#52-sending-the-escalation-message)
+  - [5.3 Tracking escalations](#53-tracking-escalations)
+- [6. Keeping or withdrawing a waiting request](#6-keeping-or-withdrawing-a-waiting-request)
+  - [6.1 The request stays pending](#61-the-request-stays-pending)
+  - [6.2 Withdrawing a request](#62-withdrawing-a-request)
 - [7. Receiving and processing approval decisions](#7-receiving-and-processing-approval-decisions)
   - [7.1 Decision message format from AMAMA](#71-decision-message-format-from-amama)
   - [7.2 Validating decision matches pending request](#72-validating-decision-matches-pending-request)
@@ -158,8 +154,8 @@ All approval requests MUST follow this exact JSON structure:
   },
   "priority": "normal|high|urgent",
   "submitted_at": "<ISO_timestamp>",
-  "timeout_at": "<ISO_timestamp>",
-  "status": "pending|approved|rejected|revision_needed|timeout|executing|completed|failed|rolled_back"
+  "escalate_at": "<ISO_timestamp>",
+  "status": "pending|approved|rejected|revision_needed|executing|completed|failed|rolled_back"
 }
 ```
 
@@ -173,7 +169,7 @@ All approval requests MUST follow this exact JSON structure:
 - `rollback_plan` (MANDATORY - cannot be empty)
 - `priority` (normal/high/urgent)
 - `submitted_at` (ISO timestamp)
-- `timeout_at` (ISO timestamp)
+- `escalate_at` (ISO timestamp)
 - `status` (initial: "pending")
 
 ### 1.2 Generating unique request IDs
@@ -181,16 +177,16 @@ All approval requests MUST follow this exact JSON structure:
 `amcos_approval_manager.py create` makes the id (`GR-<timestamp>-<random>`) and returns it as `request_id`. Do not make
 one yourself: the MANAGER would answer an id that no record has.
 
-### 1.3 Calculating timeout timestamps
+### 1.3 When to escalate
 
-Default timeout for all approval types: **120 seconds** from submission.
+60 minutes after submission, or 10 minutes for an urgent request. The rule is in [approval-escalation.md](approval-escalation.md).
 
 ```bash
 # macOS
-timeout_at=$(date -u -v+120S +"%Y-%m-%dT%H:%M:%SZ")
+escalate_at=$(date -u -v+60M +"%Y-%m-%dT%H:%M:%SZ")
 
 # Linux
-timeout_at=$(date -u -d "+120 seconds" +"%Y-%m-%dT%H:%M:%SZ")
+escalate_at=$(date -u -d "+60 minutes" +"%Y-%m-%dT%H:%M:%SZ")
 ```
 
 ### 1.4 Checking autonomous mode before requesting
@@ -244,23 +240,13 @@ Before submission, validate:
 | Plugin Install | `plugin_install` | Installing plugins or skills on agents |
 | Critical Operation | `critical_operation` | Any operation marked as critical (custom) |
 
-### 2.2 Default timeouts by type
+### 2.2 Waiting times
 
-**All approval types have the same default timeout: 120 seconds**
+All approval types wait 60 minutes before you escalate; an urgent request waits 10 minutes.
 
-This timeout is consistent to simplify timeout handling logic.
+### 2.3 What happens without an answer
 
-### 2.3 Auto-reject vs escalate policies
-
-| Type | Timeout Action | Description |
-|------|----------------|-------------|
-| `agent_spawn` | Auto-reject | No escalation, immediate rejection at 120s |
-| `agent_terminate` | Auto-reject | No escalation, immediate rejection at 120s |
-| `agent_replace` | Auto-reject | No escalation, immediate rejection at 120s |
-| `plugin_install` | Auto-reject | No escalation, immediate rejection at 120s |
-| `critical_operation` | Escalate | Priority elevated to URGENT, timeout extended +60s, then auto-reject |
-
-**Critical Operations Escalation**: The only type that gets special treatment at timeout.
+**No answer is not an approval**, for every type. The operation does not happen, the request stays `pending`, and you escalate once (section 5).
 
 ---
 
@@ -280,23 +266,20 @@ pending --> approved --> executing --> completed
    |            +--> revision_needed --> pending
    |
    +--> rejected
-   |
-   +--> timeout (auto-reject or escalate)
 ```
 
 | Status | Description |
 |--------|-------------|
-| `pending` | Awaiting manager decision (initial state) |
+| `pending` | Awaiting manager decision (initial state). It stays pending until the MANAGER answers or you withdraw it |
 | `approved` | Manager approved, ready for execution |
 | `rejected` | Manager rejected with reason (terminal state) |
 | `revision_needed` | Manager requested changes, returns to pending after revision |
-| `timeout` | Request timed out without decision (terminal state) |
 | `executing` | Operation currently being executed |
 | `completed` | Operation completed successfully (terminal state) |
 | `failed` | Operation failed during execution |
 | `rolled_back` | Rollback executed after failure (terminal state) |
 
-**Terminal states**: rejected, timeout, completed, rolled_back (no further transitions)
+**Terminal states**: rejected, completed, rolled_back (no further transitions)
 
 ### 3.2 Pending approvals request structure
 
@@ -339,7 +322,7 @@ decides on the server, because the server does not accept an approval from the a
 |----------|-------------|
 | `normal` | Standard operations, low/medium risk |
 | `high` | Operations affecting multiple agents or resources |
-| `urgent` | Critical operations or escalated timeout requests |
+| `urgent` | Critical operations and escalations |
 
 ### 4.3 Formatting human-readable request summaries
 
@@ -365,103 +348,49 @@ Justification: Team needs additional developer for auth module tasks.
 
 ---
 
-## 5. Handling escalation timeline and reminders
+## 5. Escalating a request without an answer
 
-### 5.1 Escalation timeline stages (0s, 30s, 60s, 90s, 120s)
-
-All approval requests follow this escalation timeline:
+### 5.1 Escalation timeline
 
 | Time Elapsed | Action |
 |--------------|--------|
-| 0s | Submit request to manager via AMAMA |
-| 30s | Send first reminder if no response |
-| 60s | Send second reminder (elevated urgency) |
-| 90s | Send final warning |
-| 120s | Timeout - execute timeout policy |
+| 0 | Submit the request; go on with other work |
+| 60 minutes (urgent: 10 minutes) | Send one escalation to the MANAGER |
+| Each further waiting time | Escalate again, at most once |
 
-### 5.2 Sending reminder messages at intervals
+### 5.2 Sending the escalation message
 
-Send reminder messages via the `amp-send` CLI:
+Send it via the `amp-send` CLI:
 - **Recipient**: the `manager` that `create` returned
-- **Subject**: `REMINDER: Approval pending - [request_id]`
-- **Priority**: `high`
-- **Content**: type `approval_reminder`, message: the reminder text. Include `request_id`, `elapsed_seconds`, `remaining_seconds`.
+- **Subject**: `[ESCALATION] Approval still pending: [request_id]`
+- **Type**: `request`
+- **Priority**: `urgent`
+- **Message**: "Request GR-xxx ([operation] [target]) has waited 60 minutes. It will not be done without your answer. Please approve it, reject it, or ask the user."
 
-**Reminder content examples**:
+If the message cannot be sent, or the MANAGER is not running, report the waiting request up the chain to the MAESTRO.
 
-- **30s reminder**: "Approval request GR-xxx pending for 30 seconds. 90 seconds remaining."
-- **60s reminder**: "ELEVATED: Approval request GR-xxx pending for 60 seconds. 60 seconds remaining."
-- **90s reminder**: "FINAL WARNING: Approval request GR-xxx pending for 90 seconds. 30 seconds remaining. Auto-reject in 30s."
+### 5.3 Tracking escalations
 
-### 5.3 Tracking reminder count and elapsed time
-
-Reminder cadence is driven entirely from the AMP messages the COS sends; the
-frozen CLI exposes no reminder-bookkeeping verb, so track the reminder count
-and last-reminder time in the COS's own tracking notes rather than on the
-governance request itself.
+The frozen CLI exposes no escalation-bookkeeping verb, so note the time of the last escalation in the COS's own tracking notes rather than on the governance request itself.
 
 **Fields to track locally**:
-- `last_reminder_at`: ISO timestamp of last reminder sent
-- `reminder_count`: Increment by 1 each time
+- `last_escalated_at`: ISO timestamp of the last escalation
+- `escalation_count`: Increment by 1 each time
 
 ---
 
-## 6. Processing timeout conditions
+## 6. Keeping or withdrawing a waiting request
 
-### 6.1 Timeout policy decision tree by type
+### 6.1 The request stays pending
 
-At 120 seconds elapsed:
+Do not execute the operation and do not record a rejection because nobody answered: a late answer still counts. Tell the requester that the request is waiting.
 
-```
-Is type "critical_operation"?
-  ├─ YES → Escalate (see 6.3)
-  └─ NO → Auto-reject (see 6.2)
-```
+### 6.2 Withdrawing a request
 
-### 6.2 Auto-rejecting non-critical requests
-
-For types: `agent_spawn`, `agent_terminate`, `agent_replace`, `plugin_install`
-
-**Procedure**:
-1. Reject the timed-out request: `amcos_approval_manager.py respond --id GR-xxx --decision rejected --comment "timeout: no manager response within 120s"` (for another host this also withdraws it on the server)
-2. Nothing to move: the request keeps its final status
-3. Log timeout to audit trail
-4. Notify requester via AI Maestro:
-   ```
-   Request GR-xxx TIMED OUT - auto-rejected.
-   Reason: No manager response within 120 seconds.
-   Resubmit if still needed.
-   ```
-
-### 6.3 Escalating critical operations with extended timeout
-
-For type: `critical_operation`
-
-**Procedure**:
-1. Elevate priority to URGENT
-2. Extend timeout by 60 seconds
-3. Send via the `amp-send` CLI, escalation message to AMAMA:
-   - **Recipient**: the `manager` that `create` returned
-   - **Subject**: `URGENT ESCALATION: critical_operation timeout`
-   - **Priority**: `urgent`
-   - **Content**: type `approval_escalation`, message: "CRITICAL: Approval request GR-xxx has TIMED OUT. Original request: [operation]. Requester: [agent]. Risk: CRITICAL. This request requires immediate attention. Extended timeout: 60 seconds. Approve or Reject IMMEDIATELY." Include `request_id`, `timeout_seconds`: 60.
-4. Log escalation to audit trail
-5. Wait additional 60 seconds
-6. If still no response → proceed to 6.4
-
-### 6.4 Final auto-reject after extended timeout expires
-
-If critical operation receives no response after extended timeout:
-
-1. Reject the request as in 6.2, and record "timeout" in the audit trail
-2. Nothing to move: the request keeps its final status
-3. Log final auto-reject
-4. Notify requester:
-   ```
-   CRITICAL request GR-xxx TIMED OUT - auto-rejected.
-   Extended timeout expired (180s total).
-   Operation NOT executed.
-   ```
+If the operation is no longer needed:
+1. Withdraw it: `amcos_approval_manager.py respond --id GR-xxx --decision rejected --decided-by chief-of-staff --comment "withdrawn: no longer needed"` (for another host this also withdraws it on the server)
+2. Tell the MANAGER and the requester
+3. Log it to the audit trail
 
 ---
 
@@ -790,13 +719,12 @@ Set `enabled: false` and log revocation:
 | Event | Format |
 |-------|--------|
 | Request submitted | `[SUBMIT] type=<type> requester=<agent> operation=<op>` |
-| Reminder sent | `[REMIND] count=<n> elapsed=<s>s remaining=<s>s` |
+| Escalated, no answer | `[ESCALATE] count=<n> waited=<minutes>m` |
 | Decision received | `[DECIDE] decision=<dec> by=<who> reason=<reason>` |
 | Execution started | `[EXEC_START] operation=<op>` |
 | Execution completed | `[EXEC_DONE] result=<success or failure> duration=<ms>ms` |
 | Rollback initiated | `[ROLLBACK_START] reason=<reason>` |
 | Rollback completed | `[ROLLBACK_DONE] result=<success or failure>` |
-| Timeout | `[TIMEOUT] action=<auto_reject or escalate>` |
 | Autonomous execution | `[AUTONOMOUS] type=<type> operation=<op> count=<n>/<max>` |
 
 ### 11.2 Recording submissions, decisions, executions, rollbacks
@@ -805,7 +733,6 @@ Set `enabled: false` and log revocation:
 
 ```
 [2026-02-01T12:00:00Z] [GR-1706795200-abc123] [SUBMIT] type=agent_spawn requester=amcos-lifecycle-manager operation="Create worker-dev-001"
-[2026-02-01T12:00:30Z] [GR-1706795200-abc123] [REMIND] count=1 elapsed=30s remaining=90s
 [2026-02-01T12:00:45Z] [GR-1706795200-abc123] [DECIDE] decision=approved by=manager reason="Team needs additional developer"
 [2026-02-01T12:00:46Z] [GR-1706795200-abc123] [EXEC_START] operation="Create worker-dev-001"
 [2026-02-01T12:00:52Z] [GR-1706795200-abc123] [EXEC_DONE] result=success duration=6000ms
@@ -895,8 +822,8 @@ Set `enabled: false` and log revocation:
 This approval workflow engine provides:
 
 ✅ **Complete request lifecycle** - From submission to execution to rollback
-✅ **Escalation timeline** - 0s → 30s → 60s → 90s → 120s with reminders
-✅ **Timeout policies** - Auto-reject for standard ops, escalate for critical ops
+✅ **Escalation** - Once after 60 minutes, or 10 minutes when urgent
+✅ **No answer is not an approval** - The request waits; the operation does not happen
 ✅ **Autonomous mode** - Pre-approved operations with rate limiting
 ✅ **Rollback procedures** - Automated rollback on execution failure
 ✅ **Audit trail** - Complete log of all approval activities

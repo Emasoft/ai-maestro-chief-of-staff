@@ -497,7 +497,7 @@ For complex requests, gather requirements progressively:
    Immediate action required:
    1. Approve now (if still valid)
    2. Cancel request
-   3. Escalate to [alternative approver]
+   3. Escalate up the chain to the MAESTRO
    ```
 
 ---

@@ -612,7 +612,7 @@ Send via the `amp-send` CLI: `amp-send <recipient> "<subject>" "<message>" [--ty
 
 **Steps:**
 1. Check agent idle time via message history using the `amp-inbox` CLI
-2. Send a notification to the agent via the `amp-send` CLI: "You will be hibernated. Save your state and reply ok within 120 seconds."
+2. Send a notification to the agent via the `amp-send` CLI: "You will be hibernated. Save your state, then reply 'state saved' within 120 seconds."
 3. Wait up to 120 seconds, with reminders at 30, 60 and 90 seconds, for an explicit acknowledgment message from the agent confirming it has saved state. If no acknowledgment is received within 120 seconds, log a warning and proceed with caution — do NOT assume the agent has saved state. Record the absence of acknowledgment in the lifecycle log.
 4. Validate that `<agent-name>` matches `^[a-z0-9][a-z0-9-]*$` before constructing the context path. Save agent context to `$CLAUDE_PROJECT_DIR/.ai-maestro/hibernated-agents/<agent-name>/context.json`
 5. Hibernate the agent using the `ai-maestro-agents-management` skill
@@ -642,8 +642,8 @@ Send via the `amp-send` CLI: `amp-send <recipient> "<subject>" "<message>" [--ty
 
 **Steps:**
 1. Delegate to **amcos-approval-coordinator** to request approval from AMAMA
-2. If approved, send notification to agent: "You will be terminated in 120 seconds. Save your state and reply ok."
-3. Wait for the reply, up to 120 seconds, with reminders at 30, 60 and 90 seconds
+2. If approved, send notification to agent: "You will be terminated in 120 seconds. Save your state, then reply 'state saved'."
+3. Wait until the agent confirms that its state is saved, up to 120 seconds, with reminders at 30, 60 and 90 seconds. Without that, do not terminate yet: ask an agent that still answers to finish, and treat one that is silent for 5 minutes as unresponsive
 4. Use the `ai-maestro-agents-management` skill to terminate the agent
 5. Verify the agent session is removed and deregistered
 6. Remove agent from team registry

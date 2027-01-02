@@ -30,11 +30,10 @@ Check approval status by:
 
 | Status | Description |
 |--------|-------------|
-| `pending` | Awaiting manager decision |
+| `pending` | Awaiting manager decision. It stays pending, however long the MANAGER takes |
 | `approved` | Manager approved the operation |
 | `rejected` | Manager denied the operation |
 | `deferred` | Decision postponed, needs more info |
-| `expired` | Request timed out without response |
 | `completed` | Approved and operation executed |
 | `cancelled` | Request was cancelled |
 
@@ -141,7 +140,6 @@ Check approval status by:
 | Pending | `~/.aimaestro/approvals/pending/` |
 | Approved | `~/.aimaestro/approvals/approved/` |
 | Rejected | `~/.aimaestro/approvals/rejected/` |
-| Expired | `~/.aimaestro/approvals/expired/` |
 
 ## Checking via Messages
 
@@ -170,11 +168,11 @@ The operation was denied. Check `notes` field for reason. You may need to:
 ### Deferred
 Manager needs more information. Check `notes` for what is needed and submit a follow-up via `/amcos-notify-manager`.
 
-### Expired
-Request timed out without response. You can:
-- Resubmit with `/amcos-request-approval`
-- Check if AMAMA is online
-- Contact the MAESTRO for manual approval
+### Still Pending
+No answer is not an approval: do not perform the operation. You can:
+- Go on with other work and look again later
+- Escalate once after 60 minutes (urgent: 10 minutes)
+- Report it up the chain to the MAESTRO if the MANAGER is not running
 
 ## Related Commands
 

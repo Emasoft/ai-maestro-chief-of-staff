@@ -48,7 +48,7 @@ Trigger this operation when:
 | ACK Type | Timeout | Reminders | Use Case |
 |----------|---------|-----------|----------|
 | Pre-operation ACK | **120 seconds** | 30s, 60s, 90s | Before disruptive operations |
-| Approval request | **2 minutes** | 60s, 90s | Requesting manager approval |
+| Approval request | **60 min** (urgent: 10 min) | One escalation, then keep waiting | Requesting manager approval |
 | Emergency handoff ACK | **30 seconds** | 10s, 20s | Time-critical emergencies |
 | Health check response | **30 seconds** | None | Verifying agent is alive |
 
@@ -93,7 +93,7 @@ Use `amp-inbox` to check for unread messages from the target agent. Look for res
    - **Priority**: `high`
    - **Content**: type `timeout-notice`, message: "No response received within timeout. Proceeding with operation." Include `timeout_occurred`: true.
 2. Log timeout event
-3. Proceed with operation (for pre-operation ACK) or abort (for approval requests without autonomous mode)
+3. Pre-operation ACK: proceed with the operation. Approval request: do not proceed, because no answer is not an approval
 
 ## Checklist
 
@@ -128,7 +128,7 @@ On "ok" response: Proceed with skill installation.
 
 **Scenario:** Requesting AMAMA approval for expensive operation.
 
-Use the approval script, which asks the MANAGER and records the request (2 minute timeout):
+Use the approval script, which asks the MANAGER and records the request:
 
 ```bash
 uv run python scripts/amcos_approval_manager.py create --type full_rescan --agent <project> \

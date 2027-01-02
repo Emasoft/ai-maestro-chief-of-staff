@@ -61,7 +61,7 @@ Send via the `amp-send` CLI: `amp-send <recipient> "Hibernation Notice" "<messag
 - **Recipient**: the target agent session name
 - **Subject**: `Hibernation Notice`
 - **Priority**: `high`
-- **Content**: type `hibernation-warning`, informing the agent it will be hibernated in 120 seconds, or as soon as it has saved its state and replied 'ok'
+- **Content**: type `hibernation-warning`, informing the agent it will be hibernated in 120 seconds, or as soon as it has saved its state and replied 'state saved'
 
 **Verify**: confirm message delivery via the `amp-send` CLI's output.
 
@@ -117,12 +117,12 @@ For agent `dev-frontend-bob`:
    - **Priority**: `normal`
    - **Content**: type `status-request`, message: "Are you currently working on any active tasks?"
 2. Wait for IDLE response
-3. Send via the `amp-send` CLI: `amp-send dev-frontend-bob "Hibernation Notice" "End of day hibernation in 120 seconds. Save your state and reply ok." --type notification --priority high`.
+3. Send via the `amp-send` CLI: `amp-send dev-frontend-bob "Hibernation Notice" "End of day hibernation in 120 seconds. Save your state, then reply 'state saved'." --type notification --priority high`.
    - **Recipient**: `dev-frontend-bob`
    - **Subject**: `Hibernation Notice`
    - **Priority**: `high`
-   - **Content**: type `hibernation-warning`, message: "End of day hibernation in 120 seconds. Save your state and reply ok."
-4. Wait for the reply, up to 120 seconds, with reminders at 30, 60 and 90 seconds
+   - **Content**: type `hibernation-warning`, message: "End of day hibernation in 120 seconds. Save your state, then reply 'state saved'."
+4. Wait until the agent confirms that its state is saved, up to 120 seconds, with reminders at 30, 60 and 90 seconds
 5. Use the `ai-maestro-agents-management` skill to hibernate agent `dev-frontend-bob`
 6. Use the `ai-maestro-agents-management` skill to confirm that the agent is hibernated. Write nothing to the registry
 7. Log the event (no `log` subcommand exists — send a team notification via

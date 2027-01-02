@@ -22,7 +22,7 @@
 
 **Submit approval request:**
 - [ ] Request approval from AMAMA via amcos-approval-coordinator sub-agent
-- [ ] Wait for approval decision (timeout: 120s)
+- [ ] Wait for the approval decision (no answer is not an approval; escalate after 60 min, urgent 10 min)
 - [ ] If rejected, notify requester and STOP
 - [ ] If approved, continue
 
@@ -54,13 +54,13 @@
 
 **Submit approval request:**
 - [ ] Request approval from AMAMA via amcos-approval-coordinator
-- [ ] Wait for approval decision (timeout: 120s)
+- [ ] Wait for the approval decision (no answer is not an approval; escalate after 60 min, urgent 10 min)
 - [ ] If rejected, notify requester and STOP
 - [ ] If approved, continue
 
 **Notify agent of termination:**
-- [ ] Send notification to agent: "You will be terminated in 120 seconds. Save your state and reply ok."
-- [ ] Wait for the reply, up to 120 seconds, with reminders at 30, 60 and 90 seconds
+- [ ] Send notification to agent: "You will be terminated in 120 seconds. Save your state, then reply 'state saved'."
+- [ ] Wait until the agent confirms that its state is saved, up to 120 seconds, with reminders at 30, 60 and 90 seconds
 
 **Execute termination:**
 - [ ] Use the `ai-maestro-agents-management` skill to terminate the agent by name
@@ -87,8 +87,8 @@
 - [ ] Create hibernation directory: `mkdir -p $CLAUDE_PROJECT_DIR/.ai-maestro/hibernated-agents/<agent-name>/`
 
 **Notify agent:**
-- [ ] Send message to agent: "You will be hibernated due to inactivity. Save your state and reply ok."
-- [ ] Wait for the reply, up to 120 seconds, with reminders at 30, 60 and 90 seconds
+- [ ] Send message to agent: "You will be hibernated due to inactivity. Save your state, then reply 'state saved'."
+- [ ] Wait until the agent confirms that its state is saved, up to 120 seconds, with reminders at 30, 60 and 90 seconds
 
 **Execute hibernation:**
 - [ ] Save agent context to disk

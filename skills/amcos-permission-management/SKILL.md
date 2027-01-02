@@ -56,13 +56,9 @@ Since Claude Code v2.1.259, `managedMcpServers` (organization-managed servers) n
 2. Monitor transitions through approval states
 3. Another host: handle `429` with exponential backoff
 
-### PROCEDURE 3: Handle Timeouts and Escalation
+### PROCEDURE 3: Escalate When Nobody Answers
 
-| Elapsed | Action |
-|---------|--------|
-| 60s | Reminder to pending approver(s) |
-| 90s | Urgent notification |
-| 120s | Auto-proceed (spawn/wake) or abort (terminate/hibernate/critical) |
+**No answer is not an approval.** After 60 min (urgent: 10 min) escalate once to the MANAGER; the request stays pending. Rule: `references/approval-escalation.md`
 
 ### Checklist
 
@@ -72,7 +68,7 @@ Copy this checklist and track your progress:
 - [ ] Identify required approvers (source and/or target manager)
 - [ ] Submit the request and keep its `request_id`
 - [ ] Wait for the decision and record it
-- [ ] Handle timeouts per escalation timeline
+- [ ] No answer: escalate, do not act
 
 ## Output
 
@@ -86,7 +82,7 @@ See governance-details-and-examples in Resources for payload format and approval
 
 | Issue | Resolution |
 |-------|------------|
-| Manager offline | Escalation timeline (60s/90s/120s) |
+| Manager offline | Report to the MAESTRO; do not act |
 | API 429 | Back off per Retry-After header |
 | MANAGER's AMP name | `manager` in the result of `create`, or `aimaestro-governance.sh status` (`managerName`). Names such as `amama-assistant-manager` in the references are examples |
 | Conflicting approvals | Latest timestamp wins; log conflict |

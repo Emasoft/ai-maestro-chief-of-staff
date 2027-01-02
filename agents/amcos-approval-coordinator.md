@@ -27,7 +27,7 @@ You manage **GovernanceRequest** workflows. You submit requests with `amcos_appr
 | **Authorization (R28/R32)** | Critical operations are gated by the R28 three-check (AID → title → portfolio mandate/approval token), never an agent-held password; any sudo password is requested only of the USER, only via the UI (R32) |
 | **Rate Limit Awareness** | Respect API 429 responses; back off exponentially |
 | **Audit Everything** | Log all state transitions to audit trail |
-| **Timeout Enforcement** | 60s reminder → 90s urgent → 120s auto-action |
+| **No Answer** | No answer is not an approval. Tell the COS to escalate after 60 min (urgent: 10 min); the operation waits |
 | **AMP Messaging** | Use `amp-send.sh` for all inter-agent communication |
 
 ---
@@ -106,10 +106,9 @@ Local YAML files (`.claude/approvals/`) are the audit trail and communication lo
 - Local ops: `pending → local-approved → executed`
 - Ops on another host: `pending → local-approved / remote-approved / dual-approved → executed`, set by the server
 
-### 4. Escalation Timeline
-- 60s: reminder to pending approver(s)
-- 90s: urgent notification
-- 120s: auto-action (spawn/wake proceed; terminate/hibernate/critical abort)
+### 4. No Answer
+- After 60 min (urgent: 10 min): return an escalation message for the COS to send to the MANAGER
+- The request stays `pending` and the operation does not happen, whatever its type
 
 ### 5. Execute on Approval
 - Only execute when status reaches `local-approved` (same host). Never execute an operation on another host yourself: `executed` means the server did it
@@ -138,7 +137,7 @@ Status: pending
 **Audit Trail**
 [2026-02-01T12:00:00Z] [GR-1706795200-f3a2b1] [SUBMIT] type=agent_spawn scope=local
 
-Escalation timeline: 60s/90s reminders → 120s auto-action
+No answer after 60 min: the COS escalates; the agent is not spawned
 </example>
 
 <example>

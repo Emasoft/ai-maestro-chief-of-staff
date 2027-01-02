@@ -69,7 +69,7 @@ Copy this checklist and track your progress:
 | `403` on resolve | Caller is neither source COS nor MANAGER | The target COS answers by AMP instead |
 | `409` on resolve | Already resolved, or agent in another closed team | Read the `error` text |
 | AMP delivery failure | Agent offline | Retry 3x with 10s intervals |
-| Manager unresponsive | Approval pending | Remind after 30min, escalate after 2h |
+| Manager unresponsive | Approval pending | Escalate after 60 min (urgent: 10 min); do not transfer |
 
 ## Examples
 

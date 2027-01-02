@@ -2,217 +2,85 @@
 
 ## Contents
 
-- 3.1 What is approval escalation - Understanding timeout handling
-- 3.2 Escalation triggers - When escalation occurs
-  - 3.2.1 First timeout (60 seconds) - Reminder notification
-  - 3.2.2 Second timeout (90 seconds) - Urgent notification
-  - 3.2.3 Final timeout (120 seconds) - Proceed or abort decision
+- 3.1 The rule - No answer is not an approval
+- 3.2 When to escalate - Waiting times
 - 3.3 Escalation procedure - Step-by-step handling
-  - 3.3.1 Reminder notification - First follow-up
-  - 3.3.2 Urgent notification - Second follow-up
-  - 3.3.3 Proceed decision - When to continue without approval
-  - 3.3.4 Abort decision - When to cancel operation
-  - 3.3.5 Audit logging - Recording escalation
+  - 3.3.1 While you wait
+  - 3.3.2 Escalating once
+  - 3.3.3 After you escalated
+  - 3.3.4 Audit logging - Recording escalation
 - 3.4 Autonomous operation mode - Manager directive handling
 - 3.5 Examples - Escalation scenarios
 - 3.6 Troubleshooting - Escalation issues
 
 ---
 
-## 3.1 What Is Approval Escalation
+## 3.1 The Rule
 
-Approval escalation is the process of handling situations where AMAMA (the Assistant Manager) does not respond to an approval request within the expected timeframe. AMCOS cannot wait indefinitely for approval, as this would block critical operations and reduce system effectiveness.
+**No answer is not an approval.** While the MANAGER has not answered, the operation does not happen, whatever its type: spawn, wake, hibernate, terminate, replace, plugin install or transfer. It is not rejected either: the request stays `pending`, so a late answer still counts.
 
-**Escalation purpose:**
-- Remind AMAMA of pending approval requests
-- Alert the user to urgent decisions needed
-- Provide a clear path forward when approval is not received
-- Maintain audit trail of all escalation attempts
-- Balance responsiveness with proper authorization
+Only two things let you act without asking, and both were given before the operation:
 
-**Escalation timeline:**
+- a MANAGER mandate (R30) that covers it
+- an autonomous directive that covers it and has not expired (section 3.4)
 
-```
-T+0s          T+60s           T+90s           T+120s
-  │             │               │                │
-  ▼             ▼               ▼                ▼
-REQUEST     REMINDER        URGENT           TIMEOUT
-SENT        SENT            SENT             REACHED
-            │               │                │
-            escalation=1    escalation=2     escalation=3
-                                             │
-                                             ▼
-                                      PROCEED or ABORT
-```
+This page holds the rule for the whole plugin. Where another page seems to say something else, follow this one.
 
 ---
 
-## 3.2 Escalation Triggers
+## 3.2 When to Escalate
 
-### 3.2.1 First Timeout (60 Seconds) - Reminder Notification
+| Request | Wait | Then |
+|---------|------|------|
+| Normal | 60 minutes | Escalate once (3.3.2) |
+| Urgent: work has stopped until it is decided | 10 minutes | Escalate once (3.3.2) |
 
-**Trigger condition:** 60 seconds elapsed since request submission with no response.
-
-**Action:** Send reminder notification to AMAMA.
-
-**Notification characteristics:**
-- Priority: `high`
-- Subject: `[REMINDER] Pending Approval: {operation} {target}`
-- Content includes: original request reference, elapsed time, remaining time
-- Updates escalation_count to 1
-
-**Purpose:** Gentle reminder that may have been missed or is pending user attention.
-
-### 3.2.2 Second Timeout (90 Seconds) - Urgent Notification
-
-**Trigger condition:** 90 seconds elapsed since request submission with no response.
-
-**Action:** Send urgent notification to AMAMA.
-
-**Notification characteristics:**
-- Priority: `urgent`
-- Subject: `[URGENT] Approval Required: {operation} {target} - Will proceed in 30s`
-- Content includes: warning of impending timeout, action that will be taken
-- Updates escalation_count to 2
-
-**Purpose:** Escalate visibility and communicate consequence of non-response.
-
-### 3.2.3 Final Timeout (120 Seconds) - Proceed or Abort Decision
-
-**Trigger condition:** 120 seconds elapsed since request submission with no response.
-
-**Action:** Determine whether to proceed without approval or abort the operation.
-
-**Decision criteria:**
-
-| Operation | Default Action | Rationale |
-|-----------|---------------|-----------|
-| spawn | PROCEED | Work blocked; user can terminate if unwanted |
-| terminate | ABORT | Destructive; safer to keep agent running |
-| hibernate | PROCEED | Non-destructive; can wake if needed |
-| wake | PROCEED | Work blocked; user can hibernate if unwanted |
-| plugin_install | ABORT | Security-sensitive; requires explicit approval |
-
-**Updates:** escalation_count to 3, decision to `timeout_proceed` or `timeout_abort`
+The project's `design/requirements/PRRD.md` may set other times. If it does, use those.
 
 ---
 
 ## 3.3 Escalation Procedure
 
-### 3.3.1 Reminder Notification - First Follow-up
+### 3.3.1 While You Wait
 
-**When:** escalation_count is 0 and 60 seconds have elapsed.
+1. Go on with work that does not depend on the answer. Do not poll in a loop
+2. Look in `amp-inbox` between tasks and at each idle sweep
+3. When the answer comes, record it with `amcos_approval_manager.py respond` and act on it
 
-**Steps:**
+### 3.3.2 Escalating Once
 
-1. Compose reminder message
-2. Send to AMAMA via AI Maestro
-3. Update request: last_reminder_at, escalation_count = 1, status = escalated
-4. Log escalation event
+**When:** the waiting time of section 3.2 is over.
 
-**Message format:**
-
-Send via the `amp-send` CLI: `amp-send <recipient> "<subject>" "<message>" [--type T] [--priority P]`:
-- **Recipient**: `amama-assistant-manager`
-- **Subject**: `[REMINDER] Pending Approval: {operation} {target}`
-- **Priority**: `high`
-- **Content**: type `approval_reminder`, message: "Reminder: approval request pending for 60 seconds". Include `request_id`, `original_request_time` (submitted_at), `elapsed_seconds`: 60, `timeout_in_seconds`: 60, `original_operation`, `original_target`, `original_justification`.
-
-### 3.3.2 Urgent Notification - Second Follow-up
-
-**When:** escalation_count is 1 and 90 seconds have elapsed.
-
-**Steps:**
-
-1. Determine action on timeout (proceed or abort)
-2. Compose urgent message with warning
-3. Send to AMAMA via AI Maestro
-4. Update request: last_reminder_at, escalation_count = 2
-5. Log escalation event
-
-**Message format:**
-
-Send via the `amp-send` CLI:
-- **Recipient**: `amama-assistant-manager`
-- **Subject**: `[URGENT] Approval Required: {operation} {target} - Will {action} in 30s`
+Send one message via the `amp-send` CLI:
+- **Recipient**: the `manager` that `create` returned
+- **Subject**: `[ESCALATION] Approval still pending: {request_id}`
+- **Type**: `request`
 - **Priority**: `urgent`
-- **Content**: type `approval_urgent`, message: "URGENT: Will {action} without approval in 30 seconds if no response". Include `request_id`, `original_request_time` (submitted_at), `elapsed_seconds`: 90, `timeout_in_seconds`: 30, `action_on_timeout` ("proceed" or "abort"), `original_operation`, `original_target`.
+- **Message**: "Request {request_id} ({operation} {target}) has waited {minutes} minutes. It will not be done without your answer. Please approve it, reject it, or ask the user."
 
-### 3.3.3 Proceed Decision - When to Continue Without Approval
+The MANAGER's side then decides, or asks the user. You do not check whether the user is present.
 
-**When:** Final timeout reached and operation is in proceed-allowed category.
+If the message cannot be sent, or the MANAGER is not `running` in `aimaestro-agent.sh hibernation`, report the waiting request up the chain to the MAESTRO.
 
-**Proceed-allowed operations:**
-- `spawn` - Creating agents is reversible (can terminate)
-- `hibernate` - Suspending agents is reversible (can wake)
-- `wake` - Waking agents is reversible (can hibernate)
+### 3.3.3 After You Escalated
 
-**Steps:**
+1. Leave the request `pending` and go back to 3.3.1
+2. Escalate again at most once per further waiting time
+3. If the operation is no longer needed, withdraw it: `amcos_approval_manager.py respond --id <request_id> --decision rejected --decided-by chief-of-staff --comment "withdrawn: no longer needed"`, and tell the MANAGER
+4. If a yes comes late, check first that the reason still holds
 
-1. Log timeout decision with justification
-2. Resolve request with decision = `timeout_proceed`
-3. Execute the operation
-4. Send post-operation notification to AMAMA using the `amp-send` CLI
-
-**Post-operation notification:**
-
-Send via the `amp-send` CLI:
-- **Recipient**: `amama-assistant-manager`
-- **Subject**: `[TIMEOUT PROCEED] Completed: {operation} {target}`
-- **Priority**: `normal`
-- **Content**: type `timeout_notification`, message: "Operation completed after approval timeout". Include `request_id`, `operation`, `target`, `executed_at` (ISO-8601 timestamp), `escalation_count`: 3, `notes`: "Proceeded after 3 notification attempts with no response. User can reverse if needed."
-
-**Verify**: confirm message delivery via the `amp-send` CLI's sent messages feature.
-
-### 3.3.4 Abort Decision - When to Cancel Operation
-
-**When:** Final timeout reached and operation is in abort-required category.
-
-**Abort-required operations:**
-- `terminate` - Permanent; cannot be undone
-- `plugin_install` - Security-sensitive; requires explicit consent
-
-**Steps:**
-
-1. Log timeout decision with justification
-2. Resolve request with decision = `timeout_abort`
-3. Do NOT execute the operation
-4. Send abort notification to AMAMA using the `amp-send` CLI
-
-**Abort notification:**
-
-Send via the `amp-send` CLI:
-- **Recipient**: `amama-assistant-manager`
-- **Subject**: `[TIMEOUT ABORT] Cancelled: {operation} {target}`
-- **Priority**: `high`
-- **Content**: type `timeout_notification`, message: "Operation cancelled due to approval timeout". Include `request_id`, `operation`, `target`, `cancelled_at` (ISO-8601 timestamp), `escalation_count`: 3, `notes`: "Aborted after 3 notification attempts with no response. Please respond to proceed."
-
-### 3.3.5 Audit Logging - Recording Escalation
+### 3.3.4 Audit Logging - Recording Escalation
 
 **Every escalation event must be logged:**
 
 ```yaml
 # Escalation event log
 escalation_events:
-  - timestamp: "2025-02-02T10:31:00Z"
+  - timestamp: "2025-02-02T11:00:00Z"
     request_id: "GR-20250202100000-a0000005"
-    escalation_level: 1
-    action: "reminder_sent"
-    message_id: "msg-abc123"
-
-  - timestamp: "2025-02-02T10:31:30Z"
-    request_id: "GR-20250202100000-a0000005"
-    escalation_level: 2
-    action: "urgent_sent"
-    message_id: "msg-def456"
-    warning: "Will proceed in 30 seconds"
-
-  - timestamp: "2025-02-02T10:32:00Z"
-    request_id: "GR-20250202100000-a0000005"
-    escalation_level: 3
-    action: "timeout_proceed"
-    reason: "No response after 3 attempts"
-    operation_executed: true
+    action: "escalated"
+    waited_minutes: 60
+    operation_executed: false
 ```
 
 **Audit log location:** `docs_dev/audit/amcos-escalations-{date}.yaml`
@@ -283,109 +151,28 @@ autonomous_directives:
 
 ## 3.5 Examples
 
-### Example 1: Complete Escalation Sequence (Proceed)
+### Example 1: Spawn Request Without an Answer
 
-```python
-# T+0: Spawn request submitted
-request_id = create_request("spawn", "metrics-agent-01")  # amcos_approval_manager.py create makes the id
-# Status: pending, escalation_count: 0
-
-# T+60: First timeout
-send_reminder(request_id)
-# Message: "[REMINDER] Pending Approval: spawn metrics-agent-01"
-# Status: escalated, escalation_count: 1
-
-# T+90: Second timeout
-send_urgent(request_id, action_on_timeout="proceed")
-# Message: "[URGENT] Approval Required: spawn metrics-agent-01 - Will proceed in 30s"
-# escalation_count: 2
-
-# T+120: Final timeout
-timeout_decision = "proceed"  # spawn is proceed-allowed
-resolve_timeout(request_id, timeout_decision)
-# decision: timeout_proceed, escalation_count: 3
-
-# Execute operation
-spawn_agent("metrics-agent-01", config)
-
-# Send notification
-send_timeout_notification(request_id, "spawn", "metrics-agent-01", "proceed")
-# Message: "[TIMEOUT PROCEED] Completed: spawn metrics-agent-01"
-
-# Audit trail
-{
-    "request_id": "GR-20250202100000-a0000007",
-    "decision": "timeout_proceed",
-    "decided_by": "timeout",
-    "escalation_count": 3,
-    "notes": "Proceeded after 3 notification attempts with no response"
-}
+```text
+10:00  create --type spawn --agent metrics-agent-01   -> GR-20250202100000-a0000007, pending
+       Go on with other work; look in amp-inbox between tasks
+11:00  No answer after 60 minutes: one urgent escalation to the MANAGER
+       The agent is NOT spawned; the request stays pending
+11:20  The MANAGER answers "approved"
+       respond --decision approved, then spawn the agent
 ```
 
-### Example 2: Complete Escalation Sequence (Abort)
+### Example 2: Urgent Replacement Request
 
-```python
-# T+0: Plugin install request submitted
-request_id = create_request("plugin_install", "security-scanner")  # amcos_approval_manager.py create makes the id
-# Status: pending, escalation_count: 0
-
-# T+60: First timeout
-send_reminder(request_id)
-# escalation_count: 1
-
-# T+90: Second timeout
-send_urgent(request_id, action_on_timeout="abort")
-# Message: "[URGENT] Approval Required: plugin_install security-scanner - Will abort in 30s"
-# escalation_count: 2
-
-# T+120: Final timeout
-timeout_decision = "abort"  # plugin_install is abort-required
-resolve_timeout(request_id, timeout_decision)
-# decision: timeout_abort, escalation_count: 3
-
-# DO NOT execute operation
-
-# Send notification
-send_timeout_notification(request_id, "plugin_install", "security-scanner", "abort")
-# Message: "[TIMEOUT ABORT] Cancelled: plugin_install security-scanner"
-
-# Audit trail
-{
-    "request_id": "GR-20250202100000-d0000002",
-    "decision": "timeout_abort",
-    "decided_by": "timeout",
-    "escalation_count": 3,
-    "notes": "Aborted after 3 notification attempts with no response"
-}
+```text
+10:00  create --type replace --risk high --agent feature-impl-03   -> pending; the team has stopped
+10:10  No answer after 10 minutes: one urgent escalation to the MANAGER
+       No replacement is created; help the team with work that does not need the agent
+10:15  The MANAGER answers "no, wait for the host repair"
+       respond --decision rejected, then do what the answer says
 ```
 
-### Example 3: Response Received During Escalation
-
-```python
-# T+0: Request submitted
-request_id = "GR-20250202100000-c0000004"
-# Status: pending
-
-# T+60: First reminder sent
-# escalation_count: 1
-
-# T+75: Response received (before urgent)
-response = {
-    "request_id": "GR-20250202100000-c0000004",
-    "decision": "approved",
-    "notes": "Confirmed. Terminate the agent."
-}
-
-# Process response
-resolve_request(request_id, response)
-# Status: resolved, decision: approved, decided_by: amama
-
-# Escalation stops - no further timeouts
-# Execute termination with approval
-terminate_agent("failing-worker-01")
-```
-
-### Example 4: Autonomous Operation
+### Example 3: Autonomous Operation
 
 ```python
 # Directive received from AMAMA
@@ -417,7 +204,7 @@ if operation in directive["scope"] and not directive_expired(directive):
     }
 ```
 
-### Example 5: Directive Scope Check
+### Example 4: Directive Scope Check
 
 ```python
 # Directive allows: spawn, hibernate, wake
@@ -436,61 +223,16 @@ if operation not in directive["scope"] or operation in directive["excluded"]:
 
 ## 3.6 Troubleshooting
 
-### Issue: AMAMA is offline during escalation
+### Issue: The MANAGER is offline
 
 **Symptoms:**
 - Messages fail to send
-- No acknowledgment of reminders
-
-**Cause:** AMAMA session not running or AI Maestro connectivity issue.
+- The MANAGER is not `running` in `aimaestro-agent.sh hibernation`
 
 **Resolution:**
-1. Check AMAMA status in AI Maestro registry
-2. If AMAMA offline: log the condition, proceed with timeout decision
-3. Queue notifications for when AMAMA comes online
-4. Consider alerting user through alternative channel if critical
-
-### Issue: Urgent messages not being seen
-
-**Symptoms:**
-- Escalation completes without user seeing urgent message
-- User reports not receiving notifications
-
-**Cause:** AMAMA may not be surfacing urgent messages to user.
-
-**Resolution:**
-1. Verify message was delivered (check AI Maestro logs)
-2. Confirm AMAMA is processing urgent priority correctly
-3. Consider additional notification channels for urgent matters
-4. Review AMAMA's notification handling skill
-
-### Issue: Premature timeout
-
-**Symptoms:**
-- Timeout occurs before 120 seconds
-- User responds but AMCOS already proceeded
-
-**Cause:** Timer calculation error or system clock issue.
-
-**Resolution:**
-1. Verify system time is synchronized
-2. Use monotonic time for interval calculations
-3. Check that submitted_at is recorded correctly
-4. Add buffer time (e.g., 125 seconds instead of 120)
-
-### Issue: Timeout not proceeding when it should
-
-**Symptoms:**
-- Request stays pending beyond 120 seconds
-- No timeout resolution
-
-**Cause:** Monitoring loop not checking timeouts, or escalation_count not incrementing.
-
-**Resolution:**
-1. Verify monitoring loop is running
-2. Check escalation_count is being updated
-3. Verify timeout_at calculation
-4. Manually trigger timeout check
+1. Report the waiting request up the chain to the MAESTRO
+2. Leave the request `pending` and do not perform the operation
+3. Send the escalation again when the MANAGER is back
 
 ### Issue: Autonomous directive not being honored
 
@@ -509,27 +251,13 @@ if operation not in directive["scope"] or operation in directive["excluded"]:
 ### Issue: Duplicate escalation messages
 
 **Symptoms:**
-- Multiple reminders sent at same escalation level
-- AMAMA receives repeated notifications
+- The MANAGER receives the same escalation several times
 
-**Cause:** escalation_count not being updated, or check running multiple times.
+**Cause:** The time of the last escalation was not noted.
 
 **Resolution:**
-1. Verify escalation_count is persisted after update
-2. Use locking to prevent concurrent escalation checks
-3. Check for duplicate monitoring loop instances
-
-```python
-# Prevent duplicate escalations
-def send_escalation_if_needed(request):
-    with escalation_lock:
-        if request["escalation_count"] >= get_required_level(request):
-            return  # Already escalated to this level
-
-        send_escalation(request)
-        request["escalation_count"] += 1
-        save_state()
-```
+1. Note when you escalated each request
+2. Escalate again only after one more full waiting time
 
 ---
 

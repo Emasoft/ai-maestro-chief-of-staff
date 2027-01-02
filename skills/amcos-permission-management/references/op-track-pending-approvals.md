@@ -101,12 +101,10 @@ for REQUEST_ID in $PENDING_IDS; do
     DECISION=$(echo $RESPONSE | jq -r '.content.decision')
     echo "Response received for $REQUEST_ID: $DECISION"
 
-    # Apply the decision via the CLI (approve or reject)
-    if [ "$DECISION" = "approved" ]; then
-      aimaestro-governance.sh approve "$REQUEST_ID"
-    elif [ "$DECISION" = "rejected" ]; then
-      aimaestro-governance.sh reject "$REQUEST_ID"
-    fi
+    # Record the decision. The server refuses an approval from the agent that filed the request:
+    # for another host the managers approve there themselves
+    uv run python scripts/amcos_approval_manager.py respond --id "$REQUEST_ID" \
+      --decision "$DECISION" --decided-by manager --comment "answered by AMP"
   fi
 done
 ```
@@ -116,20 +114,21 @@ done
 ```bash
 # Use the frozen aimaestro-governance.sh CLI (never call the API directly)
 # List pending requests, then compute age client-side from createdAt to
-# decide which need a 60s reminder or a 90s urgent escalation. createdAt has
+# decide which to escalate: after 60 minutes, or 10 when urgent. No answer is
+# not an approval, so none of them is executed. createdAt has
 # fractional seconds, which fromdateiso8601 refuses, so they are cut first.
 aimaestro-governance.sh requests --status pending > /tmp/amcos-pending.json
 
 NOW=$(date -u +%s)
-NEEDS_REMINDER=$(jq -r --argjson now "$NOW" \
-  '.[] | select(((.createdAt | sub("\\.[0-9]+Z$"; "Z") | fromdateiso8601) + 60) <= $now) | .id' \
+WAITED_60_MIN=$(jq -r --argjson now "$NOW" \
+  '.[] | select(((.createdAt | sub("\\.[0-9]+Z$"; "Z") | fromdateiso8601) + 3600) <= $now) | .id' \
   /tmp/amcos-pending.json)
-NEEDS_URGENT=$(jq -r --argjson now "$NOW" \
-  '.[] | select(((.createdAt | sub("\\.[0-9]+Z$"; "Z") | fromdateiso8601) + 90) <= $now) | .id' \
+WAITED_10_MIN=$(jq -r --argjson now "$NOW" \
+  '.[] | select(((.createdAt | sub("\\.[0-9]+Z$"; "Z") | fromdateiso8601) + 600) <= $now) | .id' \
   /tmp/amcos-pending.json)
 
-echo "Needs reminder: $NEEDS_REMINDER"
-echo "Needs urgent: $NEEDS_URGENT"
+echo "Escalate: $WAITED_60_MIN"
+echo "Escalate if urgent: $WAITED_10_MIN"
 ```
 
 ### Step 6: Update Tracking on Resolution
@@ -181,10 +180,10 @@ aimaestro-governance.sh requests --status pending
 #   {"id": "def-456", "type": "configure-agent", "payload": {"agentId": "<agent-uuid>"}, "createdAt": "2025-02-05T10:01:00.000Z", "status": "pending"}
 # ]
 
-# Check for aged requests needing escalation (older than 60s) — filter client-side on createdAt
+# Check for requests to escalate (older than 60 minutes) — filter client-side on createdAt
 aimaestro-governance.sh requests --status pending \
   | jq --argjson now "$(date -u +%s)" \
-      '.[] | select(((.createdAt | sub("\\.[0-9]+Z$"; "Z") | fromdateiso8601) + 60) <= $now) | {id, type}'
+      '.[] | select(((.createdAt | sub("\\.[0-9]+Z$"; "Z") | fromdateiso8601) + 3600) <= $now) | {id, type}'
 ```
 
 ## Tracking State Schema
@@ -198,9 +197,8 @@ This is the local tracking record, not the server's `GovernanceRequest`.
       "operation": "spawn|terminate|hibernate|wake|plugin_install",
       "target": "agent_name or plugin_name",
       "requested_at": "ISO-8601",
-      "status": "pending|approved|rejected|modified|timeout",
-      "reminder_sent": false,
-      "urgent_sent": false
+      "status": "pending|approved|rejected|modified",
+      "last_escalated_at": "ISO-8601 or null"
     }
   },
   "resolved": [

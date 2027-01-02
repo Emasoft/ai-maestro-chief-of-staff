@@ -667,8 +667,11 @@ def test_planned_interruptions_give_120_seconds() -> None:
         text = p.read_text(encoding="utf-8")
         assert not re.search(r"Wait (?:30|60) seconds", text), f"{p.relative_to(PLUGIN_ROOT)}: waits less than it announced"
         assert "up to 120 seconds" in text, f"{p.relative_to(PLUGIN_ROOT)}: does not wait for the reply"
-        if p.name != "op-restart-agent-plugin.md":
-            assert "confirms that its state is saved" in text, f"{p.relative_to(PLUGIN_ROOT)}: an 'ok' alone would end the wait before the state is saved"
+        assert "confirms that its state is saved" in text, f"{p.relative_to(PLUGIN_ROOT)}: an 'ok' alone would end the wait before the state is saved"
+        if p.name != "op-terminate-agent.md":
+            assert "reply ok" not in text, f"{p.relative_to(PLUGIN_ROOT)}: asks for an 'ok' instead of a confirmed save"
+        else:
+            assert "do not terminate yet" in text, f"{p.relative_to(PLUGIN_ROOT)}: terminates although a requested state dump is missing"
     short_wait = re.compile(r"Wait (?:30|60) seconds for (?:the )?agent to (?:save|prepare)|await_(?:termination_)?response\(agent_id, timeout=(?:30|60)\)")
     offenders = [where for where, line in lines if short_wait.search(line)]
     assert not offenders, f"line(s) wait less than 120 seconds: {offenders}"
@@ -683,6 +686,28 @@ def test_planned_interruptions_give_120_seconds() -> None:
     for p in notices:
         text = p.read_text(encoding="utf-8")
         assert "60 seconds" not in text and "120 seconds" in text, f"{p.relative_to(PLUGIN_ROOT)}: wrong reply time"
+
+
+def test_no_answer_never_counts_as_an_approval() -> None:
+    """Pages let a spawn go ahead after 120 seconds of silence, or rejected it; the rule is to wait and escalate (#37)."""
+    lines = _taught_lines()
+    acts_on_silence = re.compile(
+        r"auto-?(?:proceed|reject|abort|action)|timeout_(?:proceed|abort)|action_on_timeout|will proceed (?:in|without)"
+        r"|proceed(?:ed|ing)? (?:without (?:an )?approval in|after approval timeout)|proceed or abort (?:decision|\|)",
+        re.IGNORECASE,
+    )
+    offenders = [where for where, line in lines if acts_on_silence.search(line)]
+    assert not offenders, f"line(s) act on a request nobody answered: {offenders}"
+    short = re.compile(r"approv[^|\n]{0,40}\b(?:120 ?s|2 min|15 min)|approval request \| \*\*2 min", re.IGNORECASE)
+    offenders = [where for where, line in lines if short.search(line)]
+    assert not offenders, f"line(s) give the MANAGER less than 10 minutes: {offenders}"
+    rows = [(where, line) for where, line in lines if line.startswith("| Approval request |")]
+    assert len(rows) == 5, f"expected the SKILL.md table and its four reference copies, found {rows}"
+    for where, line in rows:
+        assert "60 min" in line and "10 min" in line, f"{where}: {line}"
+    refs = SKILLS_DIR / "amcos-permission-management"
+    for name in ("SKILL.md", "references/approval-escalation.md", "references/op-handle-approval-timeout.md", "references/approval-workflow-engine.md"):
+        assert "No answer is not an approval" in (refs / name).read_text(encoding="utf-8"), f"{name}: does not state the rule"
 
 
 def test_replacement_answers_are_recorded_as_yes_or_no() -> None:

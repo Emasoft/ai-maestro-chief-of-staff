@@ -72,7 +72,7 @@ Send a termination notice via the `amp-send` CLI:
 
 ### Step 4: Execute Termination
 
-Wait for the agent's 'ok'. If you requested a state dump, wait until the agent confirms that its state is saved (Step 2). Wait up to 120 seconds, with reminders at 30, 60 and 90 seconds. If no confirmation arrives, log a warning first. Then use the `ai-maestro-agents-management` skill to terminate the agent with confirmation.
+Wait for the agent's 'ok'. If you requested a state dump, wait until the agent confirms that its state is saved (Step 2). Wait up to 120 seconds, with reminders at 30, 60 and 90 seconds. If a requested state dump is not confirmed, do not terminate yet: ask an agent that still answers to finish, and treat one that is silent for 5 minutes as unresponsive (forced termination). Otherwise use the `ai-maestro-agents-management` skill to terminate the agent with confirmation.
 
 If graceful termination fails, use the force option if available.
 

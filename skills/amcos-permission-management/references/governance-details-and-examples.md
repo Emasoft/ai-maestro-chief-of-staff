@@ -71,7 +71,7 @@ audit_trail:
     targetCOS: "..."
     targetManager: "..."
     decided_at: "ISO-8601"
-    escalation_count: 0|1|2|3
+    escalation_count: 0
 ```
 
 **Audit file location:** `docs_dev/audit/amcos-governance-{date}.yaml`
@@ -135,7 +135,7 @@ PROCEDURE 1 -> amcos_approval_manager.py create --type configure-agent --scope c
                  --payload-json '{"agentId":"<uuid>","configuration":{"operation":"add-plugin","scope":"local","plugins":["<plugin>"]}}'
                  (sourceTeam: svgbbox-library-team, targetTeam: maestro-api-team)
 PROCEDURE 2 -> amcos_approval_manager.py wait --id <request_id>: pending -> remote-approved -> executed
-PROCEDURE 3 -> 60s reminder sent to targetManager (no response yet)
+PROCEDURE 3 -> no answer after 60 min: one escalation to the MANAGER; nothing is installed meanwhile
 Result: status=executed. The server installed the plugin; do not install it yourself
 ```
 

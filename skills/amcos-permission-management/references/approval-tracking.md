@@ -17,7 +17,7 @@
 
 ## 2.1 What Is Approval Tracking
 
-Approval tracking is the process of maintaining state for all pending, approved, rejected, and timed-out approval requests. AMCOS must track every approval request from submission to resolution to ensure:
+Approval tracking is the process of maintaining state for all pending, approved and rejected approval requests. AMCOS must track every approval request from submission to resolution to ensure:
 
 - No requests are lost or forgotten
 - Responses are matched to the correct requests
@@ -35,10 +35,7 @@ REQUEST SUBMITTED ──► PENDING ──► RESPONSE RECEIVED ──► RESOLV
                         │                         MODIFIED / DELAYED
                         │
                         ▼
-                    ESCALATED (timeout)
-                        │
-                        ▼
-                TIMEOUT_PROCEED / TIMEOUT_ABORT
+                ESCALATED (no answer yet; still waiting)
 ```
 
 ---
@@ -56,17 +53,17 @@ request:
 
   # Timing
   submitted_at: "ISO-8601 - when request was sent"
-  last_reminder_at: "ISO-8601 | null - when last reminder was sent"
-  timeout_at: "ISO-8601 - when timeout will occur"
+  last_escalated_at: "ISO-8601 | null - when it was last escalated"
+  escalate_at: "ISO-8601 - when to escalate if there is no answer"
   resolved_at: "ISO-8601 | null - when decision was received"
 
   # State
   status: "string - pending|escalated|resolved"
-  escalation_count: "integer - number of reminders sent (0-3)"
+  escalation_count: "integer - number of escalations sent"
 
   # Resolution
-  decision: "string | null - approved|rejected|modified|delayed|timeout_proceed|timeout_abort"
-  decided_by: "string | null - amama|autonomous|timeout"
+  decision: "string | null - approved|rejected|modified|delayed"
+  decided_by: "string | null - amama|autonomous"
   modifications: "object | null - any modifications to original request"
   notes: "string | null - decision notes"
 
@@ -87,28 +84,28 @@ request:
 
 1. Create new tracking entry with status `pending`
 2. Set `submitted_at` to current timestamp
-3. Calculate `timeout_at` as submitted_at + 120 seconds
+3. Calculate `escalate_at` as submitted_at + 60 minutes (urgent: 10 minutes)
 4. Set `escalation_count` to 0
 5. Store in active requests collection
 6. Write to state file
 
 **Implementation:**
 
-`amcos_approval_manager.py create` already keeps the request record. This is your own note about reminders; use
+`amcos_approval_manager.py create` already keeps the request record. This is your own note about escalations; use
 the `request_id` that `create` returned.
 
 ```python
-def register_request(request_id, operation, target, details, justification):
+def register_request(request_id, operation, target, details, justification, urgent=False):
     now = datetime.utcnow().isoformat() + "Z"
-    timeout = (datetime.utcnow() + timedelta(seconds=120)).isoformat() + "Z"
+    escalate_at = (datetime.utcnow() + timedelta(minutes=10 if urgent else 60)).isoformat() + "Z"
 
     entry = {
         "request_id": request_id,
         "operation": operation,
         "target": target,
         "submitted_at": now,
-        "last_reminder_at": None,
-        "timeout_at": timeout,
+        "last_escalated_at": None,
+        "escalate_at": escalate_at,
         "resolved_at": None,
         "status": "pending",
         "escalation_count": 0,
@@ -127,19 +124,14 @@ def register_request(request_id, operation, target, details, justification):
 
 ### 2.3.2 Status Monitoring
 
-**When:** Continuously while requests are pending.
+**When:** Between tasks and at each idle sweep. Do not poll in a loop.
 
-**Monitoring loop:**
+**At each look:**
 
 1. Check for incoming messages from AMCOS
 2. Match messages to pending requests by `request_id`
-3. Check if any pending requests have exceeded escalation thresholds
-4. Trigger escalation if needed
-
-**Escalation thresholds:**
-- 60 seconds: First reminder (escalation_count = 1)
-- 90 seconds: Urgent notification (escalation_count = 2)
-- 120 seconds: Final timeout (escalation_count = 3)
+3. Check if any pending request has reached its `escalate_at`
+4. Escalate it once, as in [approval-escalation.md](approval-escalation.md). No answer is not an approval
 
 **Check for responses:**
 
@@ -165,30 +157,28 @@ AMCOS may have multiple approval requests pending simultaneously. Each request i
 
 **Concurrency rules:**
 
-1. Each request has its own timeout timer
+1. Each request has its own waiting time
 2. Escalations are sent per-request, not batched
 3. Responses are matched by `request_id`, not by order
-4. One request's timeout does not affect others
+4. One request without an answer does not affect others
 
 **Managing multiple requests:**
 
 ```python
 def get_pending_requests():
-    return [r for r in active_requests.values() if r["status"] == "pending"]
+    return [r for r in active_requests.values() if r["status"] in ("pending", "escalated")]
 
-def check_all_timeouts():
+def check_waiting_requests():
     now = datetime.utcnow()
 
     for request in get_pending_requests():
-        submitted = datetime.fromisoformat(request["submitted_at"].rstrip("Z"))
-        elapsed = (now - submitted).total_seconds()
-
-        if elapsed >= 120 and request["escalation_count"] < 3:
-            trigger_final_timeout(request)
-        elif elapsed >= 90 and request["escalation_count"] < 2:
-            send_urgent_reminder(request)
-        elif elapsed >= 60 and request["escalation_count"] < 1:
-            send_first_reminder(request)
+        if now >= datetime.fromisoformat(request["escalate_at"].rstrip("Z")):
+            send_escalation(request)  # the operation still does not happen
+            request["status"] = "escalated"
+            request["last_escalated_at"] = now.isoformat() + "Z"
+            request["escalation_count"] += 1
+            request["escalate_at"] = (now + timedelta(minutes=60)).isoformat() + "Z"  # urgent: 10
+            save_state_file()
 ```
 
 **Priority handling:**
@@ -201,7 +191,7 @@ When multiple requests are pending, process responses in this order:
 
 ### 2.3.4 Resolution Recording
 
-**When:** Upon receiving a response from AMCOS or upon timeout.
+**When:** Upon receiving the MANAGER's answer, or when you withdraw the request.
 
 **Steps:**
 
@@ -240,26 +230,6 @@ def resolve_request(request_id, response):
     return request
 ```
 
-**Timeout resolution:**
-
-```python
-def resolve_timeout(request_id, action):
-    request = active_requests[request_id]
-    now = datetime.utcnow().isoformat() + "Z"
-
-    request["status"] = "resolved"
-    request["resolved_at"] = now
-    request["decision"] = f"timeout_{action}"  # timeout_proceed or timeout_abort
-    request["decided_by"] = "timeout"
-    request["notes"] = f"Timed out after {request['escalation_count']} escalation attempts"
-
-    resolved_requests[request_id] = request
-    del active_requests[request_id]
-
-    write_audit_entry(request)
-    save_state_file()
-```
-
 ---
 
 ## 2.4 State File Format
@@ -287,8 +257,8 @@ active_requests:
     operation: "spawn"
     target: "backend-api-03"
     submitted_at: "2025-02-02T10:29:00Z"
-    last_reminder_at: null
-    timeout_at: "2025-02-02T10:31:00Z"
+    last_escalated_at: null
+    escalate_at: "2025-02-02T11:29:00Z"
     resolved_at: null
     status: "pending"
     escalation_count: 0
@@ -309,9 +279,9 @@ active_requests:
     request_id: "GR-20250202100000-b0000002"
     operation: "hibernate"
     target: "test-runner-02"
-    submitted_at: "2025-02-02T10:28:30Z"
-    last_reminder_at: "2025-02-02T10:29:30Z"
-    timeout_at: "2025-02-02T10:30:30Z"
+    submitted_at: "2025-02-02T09:28:30Z"
+    last_escalated_at: "2025-02-02T10:28:30Z"
+    escalate_at: "2025-02-02T11:28:30Z"
     resolved_at: null
     status: "escalated"
     escalation_count: 1
@@ -323,7 +293,7 @@ active_requests:
     details:
       agent_name: "test-runner-02"
       idle_duration: "52 minutes"
-      last_activity: "2025-02-02T09:36:00Z"
+      last_activity: "2025-02-02T08:36:00Z"
       expected_wake_trigger: "New test suite ready"
 
 resolved_requests:
@@ -405,29 +375,23 @@ entry = register_request(
 
 # State file updated with new entry
 # Status: pending
-# Timeout at: submitted_at + 120 seconds
+# Escalate at: submitted_at + 60 minutes
 ```
 
 ### Example 2: Monitoring and Escalation
 
 ```python
-# T+0: Request registered
+# 10:00  Request registered
 # Status: pending, escalation_count: 0
 
-# T+60: First timeout reached
-check_all_timeouts()
-# Sends reminder to AMCOS
-# Updates: last_reminder_at, escalation_count: 1, status: escalated
+# 11:00  No answer after 60 minutes
+check_waiting_requests()
+# Sends one escalation to the MANAGER; the operation does not happen
+# Updates: last_escalated_at, escalate_at, escalation_count: 1, status: escalated
 
-# T+90: Second timeout reached
-check_all_timeouts()
-# Sends urgent notification to AMCOS
-# Updates: last_reminder_at, escalation_count: 2
-
-# T+120: Final timeout reached
-check_all_timeouts()
-# Determines proceed or abort based on operation type
-# Updates: resolved_at, decision: timeout_proceed|timeout_abort, escalation_count: 3
+# 11:20  The MANAGER answers
+check_for_responses()
+# Updates: resolved_at, decision: approved
 ```
 
 ### Example 3: Receiving and Processing Response
@@ -475,8 +439,8 @@ active_requests = {
         "status": "escalated",
         "operation": "terminate",
         "target": "agent-b",
-        "submitted_at": "2025-02-02T10:38:00Z",
-        "escalation_count": 2
+        "submitted_at": "2025-02-02T09:38:00Z",
+        "escalation_count": 1
     },
     "GR-20250202100000-b0000004": {
         "status": "pending",
@@ -552,62 +516,31 @@ def save_state_safe():
 3. If truly missing, log warning and discard response
 4. Review state persistence for gaps
 
-### Issue: Timeout not triggering
+### Issue: A request was never escalated
 
 **Symptoms:**
-- Request pending beyond 120 seconds
+- Request pending for more than 60 minutes (urgent: 10 minutes)
 - No escalation sent
 
-**Cause:** Monitoring loop not running or timestamp calculation error.
+**Cause:** Nobody looked at the waiting requests, or a timestamp is wrong.
 
 **Resolution:**
-1. Verify monitoring loop is active
+1. Check the waiting requests at each idle sweep
 2. Check system time synchronization
-3. Verify timeout_at calculation
-4. Manually trigger timeout check
+3. Verify the `escalate_at` calculation
 
-### Issue: Escalation count exceeds maximum
-
-**Symptoms:**
-- escalation_count > 3
-- Continuous escalation messages
-
-**Cause:** Timeout not properly resolving request.
-
-**Resolution:**
-1. Cap escalation_count at 3
-2. Force resolve after escalation_count reaches 3
-3. Check resolve_timeout function for bugs
-
-### Issue: Memory growth from unresolved requests
+### Issue: Requests pile up without an answer
 
 **Symptoms:**
-- active_requests grows indefinitely
-- Memory usage increases over time
+- active_requests grows
+- The MANAGER answers none of them
 
-**Cause:** Requests never being resolved or moved to resolved.
+**Cause:** The MANAGER is offline, or the requests are no longer needed.
 
 **Resolution:**
-1. Implement maximum pending request limit
-2. Force-expire very old requests (> 1 hour)
-3. Periodically clean up stale entries
-
-```python
-def cleanup_stale_requests():
-    now = datetime.utcnow()
-    max_age = timedelta(hours=1)
-
-    for request_id, request in list(active_requests.items()):
-        submitted = datetime.fromisoformat(request["submitted_at"].rstrip("Z"))
-        if (now - submitted) > max_age:
-            request["decision"] = "expired"
-            request["decided_by"] = "cleanup"
-            request["notes"] = "Force-expired after 1 hour"
-            resolved_requests[request_id] = request
-            del active_requests[request_id]
-
-    save_state()
-```
+1. Report the waiting requests up the chain to the MAESTRO
+2. Withdraw those that are no longer needed
+3. Never close a request only because it is old: a late answer still counts
 
 ---
 

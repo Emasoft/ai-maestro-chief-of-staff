@@ -1095,7 +1095,7 @@ def wait_for_decision(
                 "request_id": request_id,
                 "status": "timeout",
                 "waited_seconds": int(elapsed),
-                "message": f"No decision within {timeout_seconds}s",
+                "message": f"No decision within {timeout_seconds}s. This is not an approval: do not perform the operation.",
             }
 
         # Poll API first (authoritative)

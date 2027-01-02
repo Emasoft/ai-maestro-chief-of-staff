@@ -67,12 +67,12 @@ Attempt recovery strategies 1-4 in order
 **Symptom**: Sent urgent replacement request, no response from AMAMA.
 
 **Solution**:
-1. Wait 15 minutes
+1. Wait 10 minutes
 2. Send via the `amp-send` CLI (`amp-send <recipient> "<subject>" "<message>" --type notification --priority urgent`) a reminder:
    - **Recipient**: the MANAGER (`managerName` in `aimaestro-governance.sh status`)
    - **Subject**: `[REMINDER] Agent replacement still awaiting approval`
    - **Priority**: `urgent`
-   - **Content**: type `reminder`, message: "Original request sent 15 minutes ago. Agent [agent-name] replacement requires approval." Include the `request_id` that `amcos_approval_manager.py create` returned.
+   - **Content**: type `reminder`, message: "Original request sent 10 minutes ago. Agent [agent-name] replacement requires approval." Include the `request_id` that `amcos_approval_manager.py create` returned.
 3. If MAESTRO contact is configured, escalate up the chain to the MAESTRO
 4. Do NOT proceed with replacement without manager approval
 

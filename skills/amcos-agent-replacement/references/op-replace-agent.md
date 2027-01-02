@@ -100,9 +100,9 @@ Therefore:
 
    Keep the returned `request_id`; the MANAGER answers with it.
 
-2. **Wait for approval** (max 15 minutes)
+2. **Wait for approval**. No answer is not an approval: without a yes, create no replacement
 
-3. **If no response**: Send reminder, then escalate up the chain to the MAESTRO
+3. **If no response after 10 minutes**: Send reminder, then escalate up the chain to the MAESTRO
 
 ### Phase 3: Create Replacement Agent
 

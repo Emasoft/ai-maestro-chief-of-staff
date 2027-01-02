@@ -195,13 +195,7 @@ reminders.
 
 ### 1.3.5 Response Awaiting
 
-**Step 6:** Wait for AMAMA response with timeout handling.
-
-Timeout schedule:
-- T+0: Request sent
-- T+60s: Send reminder notification
-- T+90s: Send urgent notification
-- T+120s: Timeout reached
+**Step 6:** Go on with other work until the MANAGER answers. No answer is not an approval. After 60 minutes (urgent: 10 minutes) escalate once, as in [approval-escalation.md](approval-escalation.md).
 
 **Check for response:**
 
@@ -319,7 +313,7 @@ uv run python scripts/amcos_approval_manager.py create --type plugin_install --a
 
 **Symptoms:**
 - Request sent successfully
-- No response after 120 seconds
+- No response after 60 minutes (urgent: 10 minutes)
 
 **Cause:** AMAMA may be offline, busy, or user is unavailable.
 
@@ -327,7 +321,7 @@ uv run python scripts/amcos_approval_manager.py create --type plugin_install --a
 1. Use the `ai-maestro-agents-management` skill to verify AMAMA is online
 2. If AMAMA offline, wait for it to come online or notify user
 3. If AMAMA online but no response, follow escalation procedure
-4. See [approval-escalation.md](approval-escalation.md) for timeout handling
+4. Do not perform the operation while there is no answer
 
 ### Issue: Received unexpected response format
 
@@ -341,7 +335,7 @@ uv run python scripts/amcos_approval_manager.py create --type plugin_install --a
 1. Log the raw response for debugging
 2. Extract decision if present in any form
 3. If completely unparseable, send clarification request to AMAMA
-4. Treat as "delayed" and re-request after 30 seconds
+4. Do not act until the answer is clear
 
 ### Issue: The answer names an unknown request ID
 

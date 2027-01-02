@@ -74,55 +74,42 @@ AMAMA replies with type `approval_response`, `request_id`: "GR-20250202100000-c0
 
 ## 3. Handling Approval Timeout
 
-**Use this example when:** AMCOS does not respond to your approval request within the timeout period.
+**Use this example when:** the MANAGER does not answer your approval request.
 
 ### Timeline
 
 | Time | Event | Action |
 |------|-------|--------|
-| T+0 | Initial request sent | Wait for response |
-| T+60s | First timeout | Send reminder |
-| T+90s | Second timeout | Send urgent notification |
-| T+120s | Final timeout | Proceed or abort |
+| 10:00 | Request sent, normal priority | Go on with other work |
+| 11:00 | No answer after 60 minutes (urgent: 10) | Escalate once; do not spawn |
+| 11:20 | The MANAGER answers | Record the answer, then act on it |
 
-### Reminder Notification (T+60 seconds)
-
-Send via the `amp-send` CLI:
-- **Recipient**: `amama-assistant-manager`
-- **Subject**: `[REMINDER] Pending Approval: Spawn code-impl-auth`
-- **Priority**: `high`
-- **Content**: type `approval_reminder`, message: "Reminder: approval request pending for 60 seconds". Include `request_id`: "GR-20250202100000-a0000001", `original_request_time`: "2025-02-02T10:00:00Z", `timeout_in_seconds`: 60.
-
-### Urgent Notification (T+90 seconds)
+### Escalation (after 60 minutes)
 
 Send via the `amp-send` CLI:
-- **Recipient**: `amama-assistant-manager`
-- **Subject**: `[URGENT] Approval Required: Spawn code-impl-auth - Will proceed in 30s`
+- **Recipient**: the `manager` that `create` returned
+- **Subject**: `[ESCALATION] Approval still pending: GR-20250202100000-a0000001`
+- **Type**: `request`
 - **Priority**: `urgent`
-- **Content**: type `approval_urgent`, message: "URGENT: Will proceed without approval in 30 seconds". Include `request_id`: "GR-20250202100000-a0000001", `original_request_time`: "2025-02-02T10:00:00Z", `timeout_in_seconds`: 30, `action_on_timeout`: "proceed".
+- **Message**: "Request GR-20250202100000-a0000001 (spawn code-impl-auth) has waited 60 minutes. It will not be done without your answer. Please approve it, reject it, or ask the user."
 
-### Audit Trail Entry (T+120 seconds - No Response)
+### Audit Trail Entry (No Answer Yet)
 
 ```json
 {
-  "timestamp": "2025-02-02T10:02:00Z",
-  "operation": "spawn",
-  "target": "code-impl-auth",
+  "timestamp": "2025-02-02T11:00:00Z",
   "request_id": "GR-20250202100000-a0000001",
-  "decision": "timeout_proceed",
-  "decided_by": "timeout",
-  "escalation_count": 3,
-  "notes": "Proceeded after 3 notification attempts with no response"
+  "action": "escalated",
+  "waited_minutes": 60,
+  "operation_executed": false
 }
 ```
 
 ### Key Points
 
-- Always send reminder at 60 seconds
-- Always send urgent at 90 seconds
-- Include `action_on_timeout` in urgent message
-- Log `escalation_count` in audit trail
-- Use `timeout_proceed` or `timeout_abort` as decision value
+- No answer is not an approval: never execute the operation because time has passed
+- Do not reject the request either: a late answer still counts
+- The full rule is in [approval-escalation.md](approval-escalation.md)
 
 ---
 

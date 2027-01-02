@@ -73,9 +73,9 @@ skills:
 - Role: Specific role within function (e.g., `coordinator`, `manager`, `installer`)
 
 **Tool Restrictions:**
-- **ALWAYS include**: `Task`, `Bash`, `Read`
+- **ALWAYS include**: `Agent`, `Bash`, `Read`
 - **Include `Write` only if**: Agent creates/modifies files (logs, configs, etc.)
-- **NEVER include**: `Edit`, `Glob`, `Grep` (use Bash or Task delegation instead)
+- **NEVER include**: `Edit`, `Glob`, `Grep` (use Bash or Agent delegation instead)
 - **Rationale**: Sub-agents are workers, not explorers. They follow procedures, not discover code.
 
 ### 2. Agent Title and Role Description
@@ -296,7 +296,7 @@ AMCOS Sub-Agents (Workers)
 
 | Tool | Approval Coordinator | Lifecycle Manager | Plugin Manager | Rationale |
 |------|---------------------|-------------------|----------------|-----------|
-| `Task` | ✓ | ✓ | ✓ | Delegation to helper agents |
+| `Agent` | ✓ | ✓ | ✓ | Delegation to helper agents |
 | `Bash` | ✓ | ✓ | ✓ | Execute CLI commands |
 | `Read` | ✓ | ✓ | ✓ | Read configs, logs, state files |
 | `Write` | ✓ | ✓ | ✓ | Create logs, configs, state files |

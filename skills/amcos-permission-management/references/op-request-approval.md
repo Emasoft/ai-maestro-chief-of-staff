@@ -71,7 +71,7 @@ Keep the returned `request_id`. If `success` is false, nobody was asked: read `e
 
 ### Step 3: Await Response
 
-Poll for response using the `amp-inbox` CLI to check for unread messages matching the request ID. Check every 10 seconds for up to 120 seconds (2 minutes). When a message with the matching `request_id` is found, extract the `decision` field from the response content.
+Go on with other work and look in `amp-inbox` between tasks for a message that names the request ID. Do not poll in a loop. After 60 minutes (urgent: 10 minutes) without an answer, escalate as in [op-handle-approval-timeout.md](op-handle-approval-timeout.md). When a message with the matching `request_id` is found, extract the `decision` field from the response content.
 
 ### Step 4: Handle Decision
 
@@ -97,8 +97,8 @@ case "$DECISION" in
     # Record the answer as rejected, then submit the modified operation as a new request
     ;;
   *)
-    echo "No response within timeout"
-    # Handle timeout (see escalation procedure)
+    echo "No answer yet: this is not an approval"
+    # Do not execute. Escalate after the waiting time
     ;;
 esac
 ```
@@ -135,13 +135,13 @@ Requester: amcos-chief-of-staff
 | Error | Cause | Solution |
 |-------|-------|----------|
 | AI Maestro unreachable | Service down | Log and retry; if critical, request human fallback |
-| AMAMA offline | No manager available | Escalate per timeout procedure |
+| AMAMA offline | No manager available | Report to the MAESTRO; do not act without an answer |
 | `success` is false | The MANAGER is unknown or the message could not be sent | Read `error`, fix the cause, run `create` again |
 | Duplicate request | Same request sent twice | Use the `request_id` the MANAGER answered |
 
 ## Notes
 
-- Never proceed without approval (except in autonomous mode)
+- Never proceed without approval, unless a MANAGER mandate (R30) or an autonomous directive covers the operation
 - Always include clear justification
 - Track all requests in pending file for audit
 - Set appropriate priority based on urgency

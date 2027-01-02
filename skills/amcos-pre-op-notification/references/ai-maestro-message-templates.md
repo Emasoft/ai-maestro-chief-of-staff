@@ -66,7 +66,7 @@ amp-send.sh "amama-assistant-manager" "[ESCALATION] <SITUATION_TYPE>" "Issue: <d
 |-----------|----------|---------|
 | Agent spawn failure (3 attempts) | `urgent` | 5 min |
 | Resource exhaustion | `urgent` | 5 min |
-| Approval timeout (critical) | `urgent` | 2 min |
+| Urgent approval without an answer | `urgent` | 10 min |
 | Agent conflict | `high` | 10 min |
 | GitHub API failure | `high` | 15 min |
 | Plugin failure | `normal` | 30 min |

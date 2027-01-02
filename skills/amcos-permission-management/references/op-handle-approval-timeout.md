@@ -12,26 +12,21 @@ parent-skill: amcos-permission-management
 - [Prerequisites](#prerequisites)
 - [Procedure](#procedure)
   - [Step 1: Check Request Age](#step-1-check-request-age)
-  - [Step 2: Send Reminder at 60 Seconds](#step-2-send-reminder-at-60-seconds)
-  - [Step 3: Send Urgent Notification at 90 Seconds](#step-3-send-urgent-notification-at-90-seconds)
-  - [Step 4: Handle Timeout at 120 Seconds](#step-4-handle-timeout-at-120-seconds)
+  - [Step 2: Escalate Once](#step-2-escalate-once)
+  - [Step 3: Leave the Request Pending](#step-3-leave-the-request-pending)
 - [Example](#example)
-- [Escalation Timeline](#escalation-timeline)
-- [Default Timeout Actions](#default-timeout-actions)
 - [Autonomous Mode](#autonomous-mode)
 - [Error Handling](#error-handling)
 - [Notes](#notes)
 
 ## Purpose
 
-Handle situations where approval requests do not receive timely responses, including sending reminders, escalating urgency, and making proceed/abort decisions.
+Handle an approval request that the MANAGER has not answered. **No answer is not an approval**: the operation does not happen until the MANAGER says yes. The full rule is in [approval-escalation.md](approval-escalation.md).
 
 ## When to Use
 
-- When approval request has been pending for >60 seconds
-- When urgent escalation needed at >90 seconds
-- When maximum timeout (120 seconds) reached
-- When operating in autonomous mode
+- A normal request has been pending for 60 minutes
+- An urgent request, which stops the team's work, has been pending for 10 minutes
 
 ## Prerequisites
 
@@ -52,88 +47,31 @@ aimaestro-governance.sh requests --status pending \
   | jq --arg id "$REQUEST_ID" '.[] | select(.id == $id) | {id, createdAt, status}'
 ```
 
-### Step 2: Send Reminder at 60 Seconds
+### Step 2: Escalate Once
 
-If the request age is between 60 and 90 seconds, and no reminder has been sent yet:
-
-Via the `amp-send` CLI: `amp-send <recipient> "<subject>" "<message>" [--type T] [--priority P]`:
-- **Recipient**: `amama-assistant-manager`
-- **Subject**: `[REMINDER] Approval pending: [REQUEST_ID]`
-- **Priority**: `high`
-- **Content**: type `approval-reminder`, message: "Approval request pending for 60+ seconds. Please respond." Include `request_id`, `original_operation` (from the pending record), `target` (from the pending record).
-
-Then update the tracking file to mark `reminder_sent` as true for this request.
-
-### Step 3: Send Urgent Notification at 90 Seconds
-
-If the request age is between 90 and 120 seconds, and no urgent notification has been sent yet:
-
-Via the `amp-send` CLI:
-- **Recipient**: `amama-assistant-manager`
-- **Subject**: `[URGENT] Approval timeout imminent: [REQUEST_ID]`
+If the request is older than 60 minutes (urgent: 10 minutes) and you have not escalated it yet, send via the `amp-send` CLI:
+- **Recipient**: the `manager` that `create` returned
+- **Subject**: `[ESCALATION] Approval still pending: [REQUEST_ID]`
+- **Type**: `request`
 - **Priority**: `urgent`
-- **Content**: type `approval-urgent`, message: "URGENT: Approval will timeout in 30 seconds. Respond immediately or operation will be aborted." Include `request_id`, `timeout_at` (the calculated timeout timestamp).
+- **Message**: "Request [REQUEST_ID] ([operation] [target]) has waited [minutes] minutes. It will not be done without your answer. Please approve it, reject it, or ask the user."
 
-Then update the tracking file to mark `urgent_sent` as true for this request.
+If the message cannot be sent, or the MANAGER is not running, report the waiting request up the chain to the MAESTRO.
 
-### Step 4: Handle Timeout at 120 Seconds
+### Step 3: Leave the Request Pending
 
-If the request age reaches 120 seconds or more:
-
-**Determine default action based on operation type:**
-
-| Operation | Default Action | Rationale |
-|-----------|----------------|-----------|
-| spawn | proceed | Creates resource, easily terminated if wrong |
-| wake | proceed | Resumes existing resource |
-| terminate | abort | Destructive, prefer manual approval |
-| hibernate | abort | Affects running agent |
-| plugin_install | abort | Could introduce security risks |
-
-**Execute the timeout action:**
-
-1. Update the tracking file status to `timeout_proceed` or `timeout_abort`
-2. Write an audit log entry to `docs_dev/audit/amcos-approvals-[DATE].yaml` with: timestamp, operation, target, request_id, decision, decided_by: "timeout", escalation_count: 2
-3. Via the `amp-send` CLI, notify AMAMA:
-   - **Recipient**: `amama-assistant-manager`
-   - **Subject**: `[TIMEOUT] Approval auto-[proceed/abort]: [REQUEST_ID]`
-   - **Priority**: `high`
-   - **Content**: type `approval-timeout`, message: "Approval request timed out after 120 seconds. Action: [proceed/abort]." Include `request_id`, `operation`, `target`, `action_taken`.
-4. If action is "proceed", execute the operation. If action is "abort", clean up any partial state.
+1. Do not perform the operation, and do not record a rejection: a late answer still counts
+2. Write an entry to `docs_dev/audit/amcos-escalations-[DATE].yaml` with: timestamp, request_id, action: "escalated", waited_minutes, operation_executed: false
+3. Go on with work that does not depend on the answer. Look in `amp-inbox` between tasks; do not poll in a loop
+4. Escalate again at most once per further waiting time
 
 ## Example
 
-**Scenario:** Approval request for spawning `implementer-2` times out.
+**Scenario:** The request to spawn `implementer-2` has no answer.
 
-- Request ID: `abc-123`
-- Operation: `spawn`
-- Target: `implementer-2`
-- Default action for spawn: `proceed`
-
-At 60 seconds: via the `amp-send` CLI, send a reminder to `amama-assistant-manager` with subject "[REMINDER] Approval pending: abc-123", priority `high`.
-
-At 90 seconds: via the `amp-send` CLI, send an urgent notice to `amama-assistant-manager` with subject "[URGENT] Approval timeout imminent: abc-123", priority `urgent`.
-
-At 120 seconds: Log timeout to audit trail, then via the `amp-send` CLI, send timeout notification to `amama-assistant-manager` with subject "[TIMEOUT] Approval auto-proceed: abc-123". Then proceed with spawning `implementer-2`.
-
-## Escalation Timeline
-
-| Time | Event | Action |
-|------|-------|--------|
-| 0s | Request submitted | Wait for response |
-| 60s | Reminder threshold | Send reminder to AMAMA |
-| 90s | Urgent threshold | Send urgent notification |
-| 120s | Timeout | Auto-proceed or auto-abort |
-
-## Default Timeout Actions
-
-| Operation | Default Action | Rationale |
-|-----------|----------------|-----------|
-| spawn | proceed | Creates resource, easily terminated if wrong |
-| wake | proceed | Resumes existing resource |
-| terminate | abort | Destructive, prefer manual approval |
-| hibernate | abort | Affects running agent |
-| plugin_install | abort | Could introduce security risks |
+- Request ID: `GR-20250202100000-a0000008`, submitted at 10:00, normal priority
+- 11:00: send one escalation to the MANAGER. `implementer-2` is not spawned
+- 11:20: the MANAGER answers "approved". Record it with `respond`, then spawn `implementer-2`
 
 ## Autonomous Mode
 
@@ -149,12 +87,10 @@ When operating under autonomous directive, skip the approval wait entirely. Afte
 |-------|-------|----------|
 | Time calculation fails | Date format issues | Use consistent ISO-8601 format |
 | Audit write fails | Permission or path | Ensure docs_dev/audit/ exists |
-| Messaging unavailable | Service unavailable | Log locally, retry later |
-| Multiple timeouts racing | Concurrent requests | Process sequentially |
+| Messaging unavailable | Service unavailable | Log locally, report to the MAESTRO, retry later |
+| Several requests wait | Concurrent requests | Each has its own waiting time |
 
 ## Notes
 
-- Always log timeout decisions to audit trail
-- Prefer abort for destructive operations
+- Log every escalation to the audit trail
 - Document autonomous mode usage
-- Review timeout decisions in regular audits

@@ -286,7 +286,8 @@ send_message(
 
 # Step 3: Wait for state save confirmation
 response = await_response(agent_id, timeout=120)
-assert response["state_saved"] == True
+if not response or not response["state_saved"]:
+    log_warning(agent_id, "hibernating without a confirmed state save")
 
 # Step 4: Hibernate, then confirm the state
 hibernate_agent(agent_id)
