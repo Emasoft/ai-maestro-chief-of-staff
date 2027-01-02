@@ -1,7 +1,7 @@
 ---
 name: amcos-staff-status
 description: "View all remote agents with status, working directory, and tags using AI Maestro CLI"
-argument-hint: "[--status online|offline|hibernated|all] [--format table|json|names]"
+argument-hint: "[--status active|idle|offline|deleted|all] [--format table|json|names]"
 allowed-tools: ["Bash"]
 user-invocable: true
 ---
@@ -18,13 +18,13 @@ Use the `ai-maestro-agents-management` skill to list all agents with the provide
 
 This command lists all registered agents. The operation queries:
 1. Agent registry for registered agents
-2. tmux session status for online/offline detection
+2. Agent status (active, idle, offline)
 3. Agent metadata (tags, working directory, task)
 
 ## What This Command Shows
 
 1. **Agent Name**: Registered agent name
-2. **Status**: online, offline, hibernated
+2. **Status**: active, idle, offline
 3. **Working Directory**: Project folder for the agent
 4. **Tags**: Role/project tags assigned to the agent
 
@@ -32,7 +32,7 @@ This command lists all registered agents. The operation queries:
 
 | Argument | Required | Description |
 |----------|----------|-------------|
-| `--status <status>` | No | Filter by status: `online`, `offline`, `hibernated`, `all` |
+| `--status <status>` | No | Filter by status: `active`, `idle`, `offline`, `deleted`, `all` |
 | `--format <format>` | No | Output format: `table` (default), `json`, `names` |
 | `-q` / `--quiet` | No | Same as `--format names` |
 | `--json` | No | Same as `--format json` |
@@ -40,14 +40,14 @@ This command lists all registered agents. The operation queries:
 ## Examples
 
 ```bash
-# List all agents (default: excludes hibernated)
+# List all agents
 /amcos-staff-status
 
-# List only online agents
-/amcos-staff-status --status online
+# List only agents that are running a turn
+/amcos-staff-status --status active
 
-# List all agents including hibernated
-/amcos-staff-status --status all
+# List agents with no session (hibernated, crashed or never woken)
+/amcos-staff-status --status offline
 
 # Get agent names only (for scripting)
 /amcos-staff-status -q
@@ -64,10 +64,10 @@ This command lists all registered agents. The operation queries:
 ┌────────────────────┬──────────┬─────────────────────────────────┬──────────────────┐
 │ Agent              │ Status   │ Working Directory               │ Tags             │
 ├────────────────────┼──────────┼─────────────────────────────────┼──────────────────┤
-│ backend-api        │ online   │ ~/projects/backend              │ api, implementer │
-│ frontend-dev       │ online   │ ~/projects/frontend             │ ui, react        │
+│ backend-api        │ active   │ ~/projects/backend              │ api, implementer │
+│ frontend-dev       │ idle     │ ~/projects/frontend             │ ui, react        │
 │ test-runner        │ offline  │ ~/projects/tests                │ tester           │
-│ data-processor     │ hibernated│ ~/projects/data                │ worker           │
+│ data-processor     │ offline  │ ~/projects/data                 │ worker           │
 └────────────────────┴──────────┴─────────────────────────────────┴──────────────────┘
 ```
 
@@ -75,9 +75,13 @@ This command lists all registered agents. The operation queries:
 
 | Status | Description |
 |--------|-------------|
-| `online` | Agent is running in a tmux session |
-| `offline` | Agent exists but session is not running |
-| `hibernated` | Agent explicitly hibernated, awaiting wake |
+| `active` | Agent is running a turn |
+| `idle` | Agent session is up, waiting for input |
+| `offline` | No session: hibernated, crashed or never woken |
+| `deleted` | Agent was deleted |
+
+The status cannot tell a hibernated agent from a crashed one. For that, run `aimaestro-agent.sh hibernation`:
+it reports `running`, `hibernated`, `crashed` or `never_woken`.
 
 ## View Agent Details
 
@@ -94,7 +98,7 @@ For detailed information about a specific agent, use the `ai-maestro-agents-mana
 
   ID:           a1b2c3d4-e5f6-7890-abcd-ef1234567890
   Name:         helper-python
-  Status:       online
+  Status:       active
   Program:      claude-code
   Model:        claude-sonnet-5
 

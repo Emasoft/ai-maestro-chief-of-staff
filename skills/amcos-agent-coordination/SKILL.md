@@ -79,7 +79,7 @@ Registry update -> state reflected. Message -> delivery confirmed. Role assignme
 |-------|-----------|
 | Maestro unavailable | File-based fallback, retry 30s |
 | Delivery fails | Retry 3x/10s, escalate to AMAMA |
-| Registry fails | Retry 3x, fallback `aimaestro-teams.sh add-agent` |
+| Registry fails | Retry 3x, escalate to AMAMA; never `aimaestro-teams.sh add-agent` (can wipe members, ai-maestro#194) |
 | Boundary violation | Log, reject, notify AMAMA |
 | Not in registry | Verify FULL name, check if terminated |
 

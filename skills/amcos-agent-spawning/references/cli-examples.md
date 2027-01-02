@@ -70,8 +70,7 @@ Use the `ai-maestro-agents-management` skill to terminate agent `code-impl-auth`
 **Expected result:**
 - Agent state saved
 - tmux session terminated
-- Registry updated: status = hibernated
-- Agent is now HIBERNATED
+- Agent state is now `hibernated` (the registry `status` reads `offline`)
 
 **To wake:** Use the `ai-maestro-agents-management` skill to wake agent `test-engineer-01`.
 

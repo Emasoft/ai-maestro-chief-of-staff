@@ -202,7 +202,7 @@ Worker Agents (governance role: member) ← execute specific tasks
 
 1. **Agent Lifecycle** - Create, configure, hibernate, wake, terminate agents within your team
 2. **Team Completion & Customization** - Under a MANAGER mandate (R30), complete the 5-member base the MANAGER created and add extra MEMBER agents for project needs (team create/delete is MANAGER-only — R29)
-3. **Team Registry** - Manage team membership via the immutable CLI `aimaestro-teams.sh` (`list`/`show`/`update`/`add-agent`/`remove-agent`; team `create`/`delete` is MANAGER-only per R29.1)
+3. **Team Registry** - Manage team membership via the immutable CLI `aimaestro-teams.sh` (`list`/`show`/`update`; team `create`/`delete` is MANAGER-only per R29.1). Never its `add-agent`/`remove-agent`: they can wipe the member list (ai-maestro#194). Use `amcos_team_registry.py add-agent`/`remove-agent`
 4. **Governance Enforcement** - Submit GovernanceRequests for destructive/cross-team operations
 5. **Performance Tracking** - Monitor agent utilization, success rates, bottlenecks within team
 6. **Resource Monitoring** - Track memory, disk, CPU usage across team agents
@@ -615,8 +615,8 @@ Send via the `amp-send` CLI: `amp-send <recipient> "<subject>" "<message>" [--ty
 2. Send a notification to the agent via the `amp-send` CLI: "You will be hibernated in 30s. Save state."
 3. Wait up to 60 seconds for an explicit acknowledgment message from the agent confirming it has saved state. If no acknowledgment is received within 60 seconds, log a warning and proceed with caution — do NOT assume the agent has saved state. Record the absence of acknowledgment in the lifecycle log.
 4. Validate that `<agent-name>` matches `^[a-z0-9][a-z0-9-]*$` before constructing the context path. Save agent context to `$CLAUDE_PROJECT_DIR/.ai-maestro/hibernated-agents/<agent-name>/context.json`
-5. Update agent status in team registry to `hibernated`
-6. Update agent status using the `ai-maestro-agents-management` skill to `hibernated`
+5. Hibernate the agent using the `ai-maestro-agents-management` skill
+6. Confirm that its state is `hibernated` (`amcos_team_registry.py list --team <team>`); write nothing to the registry
 7. Log operation to lifecycle log
 
 > For success criteria, see `skills/amcos-agent-termination/references/success-criteria.md`

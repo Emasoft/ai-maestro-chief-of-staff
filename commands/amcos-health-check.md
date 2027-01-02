@@ -18,7 +18,7 @@ Use the `ai-maestro-agents-management` skill to check agent health with the prov
 
 This command checks agent health. The operation queries:
 1. Agent registry for heartbeat timestamps
-2. tmux session status for online/offline/hibernated detection
+2. tmux session status, and `aimaestro-agent.sh hibernation` to tell hibernated from crashed
 3. System metrics for resource usage (CPU, memory)
 4. Agent responsiveness via AMP delivery confirmation
 
@@ -110,7 +110,7 @@ With `--verbose` flag, additional metrics are shown:
 | `HEALTHY` | Agent is functioning normally | Online, recent heartbeat, responsive |
 | `DEGRADED` | Agent has issues but is running | Online but slow response or stale heartbeat |
 | `OFFLINE` | Agent session is not running | tmux session not found |
-| `HIBERNATED` | Agent is explicitly hibernated | Marked as hibernated in registry |
+| `HIBERNATED` | Agent is explicitly hibernated | State `hibernated` in `aimaestro-agent.sh hibernation` |
 | `UNRESPONSIVE` | Agent is not responding | Online but fails to respond to ping |
 | `UNKNOWN` | Cannot determine health | Agent not found or API error |
 

@@ -92,8 +92,7 @@ Copy this checklist and track your progress:
 - [ ] Request state capture from agent via the `amp-send` CLI
 - [ ] Wait for state capture confirmation
 - [ ] Execute hibernation via `ai-maestro-agents-management` skill
-- [ ] Verify agent status changed to "hibernated"
-- [ ] Confirm the agent is hibernated (the registry follows by itself)
+- [ ] Verify that the agent's state is `hibernated` (`amcos_team_registry.py list --team <team>`); write nothing to the registry
 - [ ] Log hibernation event with timestamp
 - [ ] Note expected wake time if scheduled
 

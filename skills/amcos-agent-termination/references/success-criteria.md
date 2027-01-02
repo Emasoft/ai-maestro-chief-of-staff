@@ -74,23 +74,21 @@ Verify ALL criteria met:
 ## Agent Hibernated Successfully
 
 Verify ALL criteria met:
-- [ ] Agent session still exists (not terminated)
-- [ ] Agent marked as `hibernated` in AI Maestro
-- [ ] Agent status in team registry updated to `hibernated`
+- [ ] Agent is still registered and still a member of its team (its tmux session has ended)
+- [ ] Agent state is `hibernated`
 - [ ] Context saved to disk: `$CLAUDE_PROJECT_DIR/.ai-maestro/hibernated-agents/<agent-name>/context.json`
 - [ ] Agent does NOT respond to messages (sleeping)
 - [ ] Lifecycle log entry written
 
 **Evidence Required:**
-- AI Maestro agents list showing agent status as `hibernated`
-- Team registry showing agent status as `hibernated`
+- Team listing showing the agent's `State` as `hibernated`
 - Context JSON file with valid structure and timestamp
 - No response to health check message within 30s
 - Lifecycle log entry with hibernation timestamp
 
 **Verification Steps:**
 
-1. Use the `ai-maestro-agents-management` skill to get the agent's details and confirm status is `hibernated`.
+1. Run `uv run python scripts/amcos_team_registry.py list --team "<team>"` and confirm that the agent's `State` is `hibernated`. `crashed` is a failure.
 2. Verify context saved: `ls -l $CLAUDE_PROJECT_DIR/.ai-maestro/hibernated-agents/<agent-name>/context.json`
 3. Validate context JSON: `jq . $CLAUDE_PROJECT_DIR/.ai-maestro/hibernated-agents/<agent-name>/context.json`
 4. Send a health check message via the `amp-send` CLI. It should timeout after 30 seconds (agent is sleeping).
@@ -102,16 +100,14 @@ Verify ALL criteria met:
 
 Verify ALL criteria met:
 - [ ] Agent responds to health check message within 30s
-- [ ] Agent status in AI Maestro updated to `active`
-- [ ] Agent status in team registry updated to `active`
+- [ ] Agent state is `running`
 - [ ] Context restored from hibernation snapshot
 - [ ] Agent resumes work from last known state
 - [ ] Lifecycle log entry written
 
 **Evidence Required:**
 - Health check message response with timestamp
-- AI Maestro agents list showing agent status as `active`
-- Team registry showing agent status as `active`
+- Team listing showing the agent's `State` as `running`
 - Agent conversation showing context continuity from before hibernation
 - Agent acknowledges resuming from saved state
 - Lifecycle log entry with wake timestamp
@@ -121,10 +117,9 @@ Verify ALL criteria met:
 1. Send a health check message via the `amp-send` CLI:
    `amp-send <agent-session-name> "Health Check" "ping" --type system --priority normal`
 2. Confirm the agent responds within 30 seconds.
-3. Use the `ai-maestro-agents-management` skill to get the agent's details and confirm status is `active`.
-4. Check team registry: use the `ai-maestro-agents-management` skill to read `<agent-name>` and confirm its status is `active`.
-5. Check lifecycle log: `tail -n 20 docs_dev/amcos-team/agent-lifecycle.log | grep "<agent-name>"`
-6. Verify context file still exists: `test -f $CLAUDE_PROJECT_DIR/.ai-maestro/hibernated-agents/<agent-name>/context.json && echo exists`
+3. Run `uv run python scripts/amcos_team_registry.py list --team "<team>"` and confirm that the agent's `State` is `running`.
+4. Check lifecycle log: `tail -n 20 docs_dev/amcos-team/agent-lifecycle.log | grep "<agent-name>"`
+5. Verify context file still exists: `test -f $CLAUDE_PROJECT_DIR/.ai-maestro/hibernated-agents/<agent-name>/context.json && echo exists`
 
 ---
 
@@ -132,15 +127,14 @@ Verify ALL criteria met:
 
 Verify ALL criteria met:
 - [ ] Team registry reachable: `aimaestro-teams.sh list` returns the teams
-- [ ] Agent listed in team's `members` array
-- [ ] Agent's role correctly specified in registry
+- [ ] Agent's UUID is in the team's `agentIds`
+- [ ] Agent's governance title is correct
 - [ ] Agent notified of team assignment via messaging
 - [ ] AMOA (if exists) notified of new team member
 - [ ] Team directory structure created (if new team)
 
 **Evidence Required:**
-- Team registry JSON file with valid structure
-- Agent entry in team's members array with correct role
+- Team listing with a row for the agent and its correct title
 - Message sent to agent confirming assignment
 - AMOA notification message (if AMOA exists)
 - Team directories created under `.ai-maestro/teams/<team-name>/`
@@ -149,7 +143,7 @@ Verify ALL criteria met:
 **Verification Steps:**
 
 1. Verify team registry reachable: `aimaestro-teams.sh list >/dev/null && echo ok`
-2. Verify agent in team: `aimaestro-teams.sh show <team-id> | jq -r '.agents[]? | select(.name == "<agent-name>")'`
+2. Verify agent in team: `uv run python scripts/amcos_team_registry.py list --team "<team>" | grep "<agent-name>"`
 3. Verify team structure: `test -d .ai-maestro/teams/<team-name> && echo exists`
 4. Use the `amp-inbox` CLI to check inbox for the agent and confirm a team assignment message was delivered:
    - Filter by subject containing "Team Assignment"
@@ -194,10 +188,10 @@ Verify ALL criteria met:
 1. Agent session crashed
 2. AI Maestro connection lost
 3. Agent is processing long-running task
-4. Agent is hibernated but status not updated
+4. Agent is hibernated, which the registry `status` shows only as `offline`
 
 **Verification Steps**:
-1. Use the `ai-maestro-agents-management` skill to check if the agent is listed and its status.
+1. Use the `ai-maestro-agents-management` skill to check if the agent is listed, and read its state with `aimaestro-agent.sh hibernation`.
 2. Use the `ai-maestro-agents-management` skill to perform a health check on the AI Maestro service itself.
 3. Check if the agent's session still exists by reviewing the agent list.
 4. If agent is listed as active but not responding, consider restarting the agent.
@@ -215,7 +209,7 @@ Verify ALL criteria met:
 **Verification Steps**:
 1. Verify team registry reachable: `aimaestro-teams.sh list >/dev/null && echo ok`
 2. Validate the response: `aimaestro-teams.sh list | jq .`
-3. Check for team existence: `aimaestro-teams.sh list | jq -r '.[].name'`
+3. Check for team existence: `aimaestro-teams.sh list | jq -r '.teams[].name'`
 4. Check registry health: `aimaestro-teams.sh list >/dev/null 2>&1 && echo healthy || echo unreachable`
 
 ### Context Not Saved During Hibernation

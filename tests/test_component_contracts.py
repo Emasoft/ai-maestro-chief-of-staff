@@ -504,6 +504,35 @@ def test_components_never_check_for_a_running_agent_status() -> None:
     assert not offenders, f"line(s) check for a status the server does not have: {offenders}"
 
 
+# The `"status": "hibernated"` entries of record-keeping.md are the plugin's own local
+# records, not the server registry, so a quoted JSON key is not matched.
+_FALSE_REGISTRY_CLAIMS = re.compile(
+    r"(?<![\"\w])status`?\s*(?:=|:|is|to|with|shows|changed to|updated to)\s*[`\"]?(?:hibernated|running)\b"
+    r"|\bhibernated\"?\s+status\b"
+    r"|--status (?:online|hibernated|running)\b"
+    r"|aimaestro-(?:teams\.sh list|governance\.sh transfer list)\s*\|\s*jq [^|]*'\.\[\]"
+    r"|aimaestro-teams\.sh show [^|]*\|\s*jq [^|]*'\.(?:agents|members)\b",
+    re.IGNORECASE,
+)
+
+
+def test_components_never_read_a_status_or_field_the_server_does_not_have() -> None:
+    """Hibernated is a state, not a status, and the team and transfer lists are wrapped.
+
+    Agent.status reads "offline" for a hibernated and for a crashed agent alike, and
+    the CLI refuses `--status online|hibernated`. `jq '.[]'` on a wrapped list yields
+    no record, so every check built on it silently found nothing (#34).
+    """
+    offenders = [
+        f"{p.relative_to(PLUGIN_ROOT)}:{i}"
+        for d in (SKILLS_DIR, AGENTS_DIR, COMMANDS_DIR, PLUGIN_ROOT / "docs")
+        for p in sorted(d.rglob("*.md"))
+        for i, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1)
+        if _FALSE_REGISTRY_CLAIMS.search(line)
+    ]
+    assert not offenders, f"line(s) read a status or field the server does not have: {offenders}"
+
+
 @pytest.mark.parametrize("agent", AGENT_FILES, ids=[_id(p) for p in AGENT_FILES])
 def test_agent_declares_no_model_pin(agent: Path) -> None:
     """No agent — main or sub — may pin `model:` (RP-MODEL-01, role-plugins-spec 1.1.0).

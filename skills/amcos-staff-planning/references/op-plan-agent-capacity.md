@@ -47,7 +47,7 @@ List all available agents and their current status:
 
 1. Query the agent registry for active agents
 2. Record each agent's type and unique identifier
-3. Check the health status of each agent (RUNNING, IDLE, ERROR)
+3. Check the registry status of each agent (active, idle, offline)
 4. Note current utilization percentage for each agent
 5. Flag any agents at or near capacity limits
 

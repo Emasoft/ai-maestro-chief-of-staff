@@ -12,7 +12,7 @@
   - 1.3.2 Configuration preparation - Setting parameters
   - 1.3.3 Instance creation - Executing spawn command
   - 1.3.4 Initialization verification - Confirming agent ready
-  - 1.3.5 Registry registration - Recording agent existence
+  - 1.3.5 Registry check - Confirming the agent is registered
 - 1.4 Spawn configuration format - Standard configuration structure
 - 1.5 AI Maestro integration - Messaging new agents
 - 1.6 Examples - Spawn scenarios
@@ -136,22 +136,15 @@ Send a spawn request via the `amp-send` CLI:
 
 **Verification Timeout:** 30 seconds (configurable)
 
-### 1.3.5 Registry registration
+### 1.3.5 Registry check
 
-**Purpose:** Record the new agent in the agent registry.
+**Purpose:** Confirm that the new agent is registered in the team. There is nothing to write: the server registers the agent when it is created.
 
-**Registry Entry:**
-```json
-{
-  "agent_id": "code-impl-login-01",
-  "agent_type": "code-implementer",
-  "status": "RUNNING",
-  "spawned_at": "2025-02-01T10:00:00Z",
-  "spawned_by": "chief-of-staff",
-  "task": "Implement user login",
-  "project": "/path/to/project"
-}
+```bash
+uv run python scripts/amcos_team_registry.py list --team "<team>"
 ```
+
+Expected: one row for the new agent, with `State` `running`.
 
 ---
 
@@ -197,8 +190,7 @@ Send via the `amp-send` CLI:
   "content": {
     "type": "spawn-response",
     "message": "Agent spawned successfully",
-    "agent_id": "code-impl-01",
-    "status": "RUNNING"
+    "agent_id": "code-impl-01"
   }
 }
 ```
@@ -228,7 +220,7 @@ spawn_config = {
 }
 
 result = spawn_agent(spawn_config)
-# Returns: {"agent_id": "code-impl-auth-01", "status": "RUNNING"}
+# Returns: {"agent_id": "code-impl-auth-01"}
 ```
 
 ### Example 2: Spawn Multiple Parallel Agents

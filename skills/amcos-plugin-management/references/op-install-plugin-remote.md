@@ -76,7 +76,7 @@ Via the `amp-send` CLI: `amp-send <recipient> "<subject>" "<message>" [--type T]
 Copy this checklist and track your progress:
 
 - [ ] Verify target agent exists and is accessible
-- [ ] Check agent status (running/hibernated)
+- [ ] Check agent state (running/hibernated)
 - [ ] Add marketplace if not already registered
 - [ ] Execute plugin install
 - [ ] Wait for automatic agent restart

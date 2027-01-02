@@ -32,7 +32,7 @@ Copy this checklist and track your progress:
 - [ ] Send hibernation warning via `amp-send`
 - [ ] Request state capture and wait for confirmation
 - [ ] Execute hibernation via ai-maestro-agents-management skill
-- [ ] Update registry status to hibernated and log event
+- [ ] Confirm the state is `hibernated` and log event
 
 ### Agent States
 
@@ -55,7 +55,7 @@ SPAWNING -> RUNNING <-> HIBERNATED
 
 ### Wake Procedure
 
-1. **Verify hibernated** - Check registry
+1. **Verify hibernated** - State `hibernated` in `amcos_team_registry.py list --team <team>`; `crashed` is a failure
 2. **Check resources** - Confirm slot available (max 5)
 3. **Execute wake** via `ai-maestro-agents-management` (`--continue`)
 4. **Verify responsive** - Expect response within 30s
@@ -110,7 +110,7 @@ Copy this checklist and track your progress:
 - [ ] Request GovernanceRequest approval before hibernate/wake
 - [ ] Confirm agent idle (hibernate) or hibernated (wake)
 - [ ] Execute via ai-maestro-agents-management skill
-- [ ] Update registry status and log event
+- [ ] Confirm the new state and log event
 
 ## Resources
 
@@ -125,13 +125,13 @@ Copy this checklist and track your progress:
     - 3.3.2 State capture - Serializing agent state
     - 3.3.3 State persistence - Writing to storage
     - 3.3.4 Resource release - Freeing memory and connections
-    - 3.3.5 Registry update - Marking as hibernated
+    - 3.3.5 State check - Confirming the hibernated state
   - 3.4 State snapshot format - Hibernation state structure
   - 3.5 Wake procedure - Resuming hibernated agents
     - 3.5.1 State retrieval - Loading from storage
     - 3.5.2 State restoration - Deserializing agent state
     - 3.5.3 Resource reacquisition - Reconnecting services
-    - 3.5.4 Registry update - Marking as running
+    - 3.5.4 State check - Confirming the running state
     - 3.5.5 Work resumption - Continuing interrupted tasks
   - 3.6 Examples - Hibernation and wake scenarios
   - 3.7 Troubleshooting - Hibernation issues

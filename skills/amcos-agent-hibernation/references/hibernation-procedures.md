@@ -12,13 +12,13 @@
   - 3.3.2 State capture - Serializing agent state
   - 3.3.3 State persistence - Writing to storage
   - 3.3.4 Resource release - Freeing memory and connections
-  - 3.3.5 Registry update - Marking as hibernated
+  - 3.3.5 State check - Confirming the hibernated state
 - 3.4 State snapshot format - Hibernation state structure
 - 3.5 Wake procedure - Resuming hibernated agents
   - 3.5.1 State retrieval - Loading from storage
   - 3.5.2 State restoration - Deserializing agent state
   - 3.5.3 Resource reacquisition - Reconnecting services
-  - 3.5.4 Registry update - Marking as running
+  - 3.5.4 State check - Confirming the running state
   - 3.5.5 Work resumption - Continuing interrupted tasks
 - 3.6 Examples - Hibernation and wake scenarios
 - 3.7 Troubleshooting - Hibernation issues
@@ -134,20 +134,15 @@ design/memory/agents/
 - File handles
 - Memory allocations
 
-### 3.3.5 Registry update
+### 3.3.5 State check
 
-**Purpose:** Mark agent as hibernated in registry.
+**Purpose:** Confirm that the agent is hibernated. There is nothing to write: the registry follows what the agent is really doing.
 
-**Registry Entry:**
-```json
-{
-  "agent_id": "code-impl-01",
-  "status": "HIBERNATED",
-  "hibernated_at": "2025-02-01T10:30:00Z",
-  "state_location": "design/memory/agents/code-impl-01/hibernate/",
-  "wake_triggers": ["message_received", "task_assigned", "manual"]
-}
+```bash
+uv run python scripts/amcos_team_registry.py list --team "<team>"
 ```
+
+Expected `State`: `hibernated`. `crashed` means that the clean hibernation did not run.
 
 ---
 
@@ -244,20 +239,15 @@ wake_instructions:
 3. Open required file handles
 4. Verify tool availability
 
-### 3.5.4 Registry update
+### 3.5.4 State check
 
-**Purpose:** Mark agent as running.
+**Purpose:** Confirm that the agent is awake. There is nothing to write.
 
-**Registry Update:**
-```json
-{
-  "agent_id": "code-impl-01",
-  "status": "RUNNING",
-  "woken_at": "2025-02-01T14:00:00Z",
-  "hibernation_duration": "3h 30m",
-  "resumed_task": "T4"
-}
+```bash
+uv run python scripts/amcos_team_registry.py list --team "<team>"
 ```
+
+Expected `State`: `running`.
 
 ### 3.5.5 Work resumption
 
@@ -298,8 +288,9 @@ send_message(
 response = await_response(agent_id, timeout=60)
 assert response["state_saved"] == True
 
-# Step 4: Update registry
-update_registry(agent_id, status="HIBERNATED")
+# Step 4: Hibernate, then confirm the state
+hibernate_agent(agent_id)
+assert get_agent_state(agent_id) == "hibernated"
 ```
 
 ### Example 2: Waking a Hibernated Agent
@@ -308,8 +299,7 @@ update_registry(agent_id, status="HIBERNATED")
 agent_id = "code-impl-01"
 
 # Step 1: Verify agent is hibernated
-status = get_registry_status(agent_id)
-assert status == "HIBERNATED"
+assert get_agent_state(agent_id) == "hibernated"
 
 # Step 2: Load state
 state = load_hibernation_state(agent_id)
@@ -320,8 +310,8 @@ spawn_agent_with_state(agent_id, state)
 # Step 4: Wait for ready signal
 await_agent_ready(agent_id, timeout=60)
 
-# Step 5: Update registry
-update_registry(agent_id, status="RUNNING")
+# Step 5: Confirm the state
+assert agent_is_awake(agent_id)  # State is running
 
 # Step 6: Agent resumes automatically from wake_instructions
 ```

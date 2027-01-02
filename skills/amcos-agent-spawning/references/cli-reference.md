@@ -28,13 +28,13 @@ Complete reference for managing Claude Code agent lifecycles using the `ai-maest
   - 7.2 Updating tag collections
   - 7.3 Adding and removing individual tags
 - 8.0 Listing and filtering agents
-  - 8.1 Filtering by agent state (online/offline/hibernated)
+  - 8.1 Filtering by agent status (active/idle/offline)
   - 8.2 Listing all agents regardless of state
 - 9.0 Inspecting agent details
   - 9.1 Viewing detailed agent information
   - 9.2 JSON output format for scripting
 - 10.0 Agent state management and monitoring
-  - 10.1 Understanding agent states (online/offline/hibernated)
+  - 10.1 Understanding agent states (running/hibernated/crashed/never_woken)
   - 10.2 Health check procedures for unresponsive agents
   - 10.3 Recovery workflows for offline agents
 - 11.0 Error handling and troubleshooting
@@ -178,7 +178,7 @@ Use the `ai-maestro-agents-management` skill to hibernate an agent.
 **What happens during hibernation:**
 1. Agent state is saved to registry
 2. Tmux session is terminated (kills Claude Code process)
-3. Registry status updated to `hibernated`
+3. Agent state becomes `hibernated` (the registry `status` reads `offline`)
 4. System resources (CPU, memory) are freed
 
 **What is preserved:**
@@ -208,7 +208,7 @@ Use the `ai-maestro-agents-management` skill to wake a hibernated agent.
 1. Creates new tmux session with agent name
 2. Changes to working directory
 3. Launches Claude Code with original arguments
-4. Updates registry status to `online`
+4. Agent state becomes `running`
 
 ### 5.2 Wake with automatic session attachment
 
@@ -266,13 +266,16 @@ Use the skill to add a single tag without replacing existing tags, or to remove 
 
 ## 8.0 Listing and filtering agents
 
-### 8.1 Filtering by agent state (online/offline/hibernated)
+### 8.1 Filtering by agent status (active/idle/offline)
 
 Use the `ai-maestro-agents-management` skill to list agents, optionally filtering by status:
-- **online**: currently running agents
-- **offline**: crashed or stopped agents
-- **hibernated**: explicitly suspended agents
-- **all**: all agents regardless of state
+- **active**: agents running a turn
+- **idle**: agents waiting for input
+- **offline**: agents with no session: hibernated, crashed or never woken
+- **deleted**: deleted agents
+- **all**: all agents regardless of status
+
+There is no `online` or `hibernated` filter; the CLI refuses both. To tell a hibernated agent from a crashed one, run `aimaestro-agent.sh hibernation` (see 10.1).
 
 ### 8.2 Listing all agents regardless of state
 
@@ -302,32 +305,36 @@ You can request the agent details in JSON format for programmatic use.
 
 ## 10.0 Agent state management and monitoring
 
-### 10.1 Understanding agent states (online/offline/hibernated)
+### 10.1 Understanding agent states (running/hibernated/crashed/never_woken)
 
-| State | Description | tmux Session | Registry Entry |
-|-------|-------------|--------------|----------------|
-| **online** | Running in tmux session | Exists | status = online |
-| **offline** | Session not running | Does not exist | status = offline |
-| **hibernated** | Explicitly suspended | Does not exist | status = hibernated |
+Read the state with `aimaestro-agent.sh hibernation` (`--json` for scripts). The registry `status` cannot give it: the last three states all read `offline`.
+
+| State | Description | tmux Session | Registry `status` |
+|-------|-------------|--------------|-------------------|
+| **running** | Running in tmux session | Exists | `active` or `idle` |
+| **hibernated** | Cleanly suspended; healthy | Does not exist | `offline` |
+| **crashed** | Session ended without a clean hibernation | Does not exist | `offline` |
+| **never_woken** | Registered but never started | Does not exist | `offline` |
 
 **State transitions:**
-- Create -> online
+- Create -> running (never_woken with `--no-session`)
 - Hibernate -> hibernated
-- Wake -> online (from hibernated)
+- Wake -> running
 - Terminate -> (removed from registry)
-- Session crash -> offline (automatic)
+- Session crash -> crashed (automatic)
 
 ### 10.2 Health check procedures for unresponsive agents
 
-**Step 1:** Use the `ai-maestro-agents-management` skill to show agent details and check status.
+**Step 1:** Read the agent's state with `aimaestro-agent.sh hibernation`.
 
-**Step 2: Interpret status**
+**Step 2: Interpret the state**
 
-| Status | Likely Cause | Next Action |
-|--------|--------------|-------------|
-| online | Agent running but not responding | Check tmux session, inspect logs |
-| offline | Session crashed | Try wake operation |
+| State | Likely Cause | Next Action |
+|-------|--------------|-------------|
+| running | Agent running but not responding | Check tmux session, inspect logs |
+| crashed | Session crashed | Try wake operation |
 | hibernated | Intentionally suspended | Wake to resume |
+| never_woken | Registered but never started | Wake to start |
 
 **Step 3:** Check tmux session directly: `tmux list-sessions | grep <agent-name>`
 
@@ -337,8 +344,8 @@ You can request the agent details in JSON format for programmatic use.
 
 **If agent is offline:**
 
-1. **Try waking**: Use the `ai-maestro-agents-management` skill to wake the agent
-2. **Check if actually hibernated**: Use the skill to show agent details and check for hibernated status
+1. **Check if actually hibernated**: Read the state with `aimaestro-agent.sh hibernation`. A `hibernated` agent is healthy; wake it only if it is needed
+2. **Try waking**: Use the `ai-maestro-agents-management` skill to wake the agent
 3. **If wake fails, delete and recreate**:
    - Save the agent's directory path and configuration using the show operation
    - Use the skill to terminate the agent (with confirmation)
@@ -364,7 +371,7 @@ You can request the agent details in JSON format for programmatic use.
 |-------|-------|----------|
 | "Agent not found" | Not in registry | Already deleted or typo in name |
 | "Agent not online" (hibernate) | Already stopped | No action needed, already hibernated/offline |
-| "Agent not hibernated" (wake) | Agent is online or offline | Check status first using the show operation |
+| "Agent not hibernated" (wake) | Agent is running or crashed | Check the state first with `aimaestro-agent.sh hibernation` |
 | "Cannot restart self" (restart) | Trying to restart current agent | Exit and relaunch Claude Code manually |
 
 ### 11.3 Plugin installation errors and recovery
@@ -398,11 +405,11 @@ You can request the agent details in JSON format for programmatic use.
 1. Use the `ai-maestro-agents-management` skill to list online agents
 2. Define critical agents to keep running (e.g., orchestrator, monitoring)
 3. For each non-critical agent, use the skill to hibernate it
-4. Use the skill to list hibernated agents to verify
+4. Run `aimaestro-agent.sh hibernation` to verify that they are `hibernated`
 
 **Wake all hibernated agents:**
 
-1. Use the skill to list hibernated agents
+1. Run `aimaestro-agent.sh hibernation` and take the agents in state `hibernated`
 2. For each hibernated agent, use the skill to wake it
 3. Use the skill to list online agents to verify
 

@@ -19,7 +19,7 @@ Use the `ai-maestro-agents-management` skill to hibernate the agent with the pro
 This command hibernates an agent session. The operation:
 1. Saves the agent state
 2. Kills the tmux session (frees system resources)
-3. Updates the agent registry status to `hibernated`
+3. Leaves the agent registered, in state `hibernated`
 4. Agent can be woken later with full context preserved
 
 ## Arguments
@@ -46,7 +46,7 @@ This command hibernates an agent session. The operation:
 | State preserved | Yes | No |
 | Can resume | Yes | No |
 | Resource usage | Minimal (state file only) | None |
-| Registry status | `hibernated` | Removed |
+| State | `hibernated` (registry status `offline`) | Removed |
 | Use case | Temporary pause | Permanent shutdown |
 
 **Use hibernation when:**
@@ -63,7 +63,7 @@ This command hibernates an agent session. The operation:
    |
 3. tmux session terminated (resources freed)
    |
-4. Registry updated: status = hibernated
+4. Agent state is hibernated
    |
 5. Agent hibernated successfully
 ```
@@ -85,7 +85,7 @@ When hibernated, AI Maestro preserves:
 
   ✓ Agent state saved
   ✓ tmux session terminated
-  ✓ Registry updated: status = hibernated
+  ✓ Agent state: hibernated
 
 ═══════════════════════════════════════════════════════════════
   Agent 'helper-python' is now HIBERNATED
@@ -96,11 +96,8 @@ When hibernated, AI Maestro preserves:
 
 ## View Hibernated Agents
 
-Use the `ai-maestro-agents-management` skill to list agents:
-- To see all agents including hibernated: list with status filter `all`
-- To see only hibernated agents: list with status filter `hibernated`
-
-Or use the `/amcos-staff-status` command with appropriate flags.
+Run `aimaestro-agent.sh hibernation` and read the agents in state `hibernated`. The agent list has no
+`hibernated` filter: hibernated and crashed agents both have the status `offline` there.
 
 ## Error Handling
 

@@ -76,7 +76,7 @@ grep -r "<UUID>" $CLAUDE_PROJECT_DIR/thoughts/shared/handoffs/
 
 Use the `ai-maestro-agents-management` skill to:
 1. List all agents and verify the target agent name exists
-2. Check the target agent's status (running or hibernated)
+2. Check the target agent's state (running or hibernated)
 
 ### Step 4: Verify Referenced Files Exist
 

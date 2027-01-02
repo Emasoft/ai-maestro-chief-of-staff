@@ -95,7 +95,7 @@ After significant changes, confirm with the teams CLI:
 
 ```bash
 # Current team registry state
-aimaestro-teams.sh list | jq '.[] | {name: .name, members: (.members | length)}'
+aimaestro-teams.sh list | jq '.teams[] | {name: .name, members: (.agentIds | length)}'
 ```
 
 ## Checklist

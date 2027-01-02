@@ -192,7 +192,7 @@ with parameters derived from the failed agent's metadata.
   Step 2: Hibernate Agent
     ✓ Session state saved
     ✓ tmux session detached
-    ✓ Agent status: hibernated
+    ✓ Agent state: hibernated
 
   Step 3: Wake Agent
     ✓ Fresh tmux session created

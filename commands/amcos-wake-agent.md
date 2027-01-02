@@ -20,7 +20,7 @@ This command wakes a hibernated agent session. The operation:
 1. Retrieves agent state from storage
 2. Creates a new tmux session
 3. Launches Claude Code with restored context
-4. Updates the agent registry status to `online`
+4. Leaves the agent in state `running`
 
 ## Arguments
 
@@ -69,7 +69,7 @@ This command wakes a hibernated agent session. The operation:
    |
 4. Claude Code launched in session
    |
-5. Registry updated: status = online
+5. Agent state is running
    |
 6. Agent is now ONLINE
    |
@@ -94,7 +94,7 @@ When woken, the agent:
   ✓ Agent state retrieved
   ✓ tmux session created: helper-python
   ✓ Claude Code launched
-  ✓ Registry updated: status = online
+  ✓ Agent state: running
 
 ═══════════════════════════════════════════════════════════════
   Agent 'helper-python' is now ONLINE
@@ -118,7 +118,7 @@ When woken, the agent:
 | Error | Cause | Solution |
 |-------|-------|----------|
 | "Agent not found" | Agent doesn't exist | Check name with `/amcos-staff-status` |
-| "Agent is not hibernated" | Agent is online or offline | Check current status |
+| "Agent is not hibernated" | Agent is running or crashed | Check the state with `aimaestro-agent.sh hibernation` |
 | "Failed to create session" | tmux issue | Check tmux is running |
 
 ## Restart Agent (After Plugin Install)

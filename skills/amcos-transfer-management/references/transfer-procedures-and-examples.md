@@ -16,7 +16,7 @@
 ## Initiating a Transfer (Outbound - from YOUR team)
 
 1. **Validate the agent** - Confirm the agent is an active member of YOUR team using the team registry
-2. **Validate the target** - Confirm the target team exists and has capacity by inspecting the teams list: `aimaestro-teams.sh list | jq '.[] | select(.id == "<target-team-id>")'`
+2. **Validate the target** - Confirm the target team exists and has capacity by inspecting the teams list: `aimaestro-teams.sh list | jq '.teams[] | select(.id == "<target-team-id>")'`
 3. **Check for existing requests** - Ensure the agent does not already have a pending TransferRequest: `aimaestro-governance.sh transfer list --agent <agent-id> --status pending`
 4. **Create the TransferRequest** - Submit via the frozen governance CLI (export `AID_AUTH` first — the server reads `requestedBy` from the authenticated identity):
    ```bash
@@ -50,7 +50,7 @@
 1. **Receive the transfer notification** - Check AMP inbox for transfer-approval-request messages
 2. **Review the request** - Retrieve the TransferRequest details from the list:
    ```bash
-   aimaestro-governance.sh transfer list | jq '.[] | select(.id == "<id>")'
+   aimaestro-governance.sh transfer list | jq '.requests[] | select(.id == "<id>")'
    ```
 3. **Evaluate fitness** - Assess whether the agent fits your team's needs and whether you have capacity
 4. **Submit your approval (or rejection)** as target COS:
@@ -137,7 +137,7 @@ amp-send.sh "ampa-alpha-backend" "Transfer complete" \
 amp-inbox
 
 # Step 2: Review the transfer request details
-aimaestro-governance.sh transfer list | jq '.[] | select(.id == "tr-001")'
+aimaestro-governance.sh transfer list | jq '.requests[] | select(.id == "tr-001")'
 # Verify: agent capabilities match your team needs, you have capacity
 
 # Step 3: Approve as target COS

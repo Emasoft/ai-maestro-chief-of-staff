@@ -32,13 +32,15 @@ CLI commands below, never by calling the HTTP API.
 | `aimaestro-teams.sh show <teamId>` | Show one team |
 | `aimaestro-teams.sh update <teamId> [flags]` | Update a team |
 | `aimaestro-teams.sh delete <teamId> [--delete-agents]` | Delete a team — **MANAGER-only** (R29.1); not a COS action |
-| `aimaestro-teams.sh add-agent <teamId> <agentUUID>` | Add one member (COS, under a MANAGER mandate; auth via AID — R28, no password) |
-| `aimaestro-teams.sh remove-agent <teamId> <agentUUID>` | Remove one member (COS, under a MANAGER mandate; auth via AID — R28, no password) |
+| `aimaestro-teams.sh add-agent <teamId> <agentUUID>` | **Do not use** — can wipe the member list (ai-maestro#194); see [Agents](#agents) |
+| `aimaestro-teams.sh remove-agent <teamId> <agentUUID>` | **Do not use** — can wipe the member list (ai-maestro#194); see [Agents](#agents) |
 
 ### Agents
 
-Team membership is changed via `aimaestro-teams.sh add-agent` / `remove-agent`
-(above). The two formerly-verbless registry operations are now settled
+Team membership is changed via `aimaestro-teams.sh update <teamId> --agents <uuid,uuid,...>`
+(COS, under a MANAGER mandate; auth via AID — R28, no password). The list replaces the
+whole membership, so always send every current `agentIds` entry plus or minus the one you
+change. `amcos_team_registry.py remove-agent` does this for a removal. The two formerly-verbless registry operations are now settled
 (hub TRDD-IBKR7F74, 2026-08-25):
 
 | Operation | Status |
@@ -66,7 +68,7 @@ Team creation is a **MANAGER** action — the MANAGER creates the team and auto-
 # Run by the MANAGER (not the COS); auth via AID — R28, no password
 aimaestro-teams.sh create \
   --name "svgbbox-library-team" \
-  --gh-owner "Emasoft" --gh-repo "svgbbox"
+  --gh-owner "Emasoft" --gh-repo "svgbbox" --gh-number <project-number>
 ```
 
 ### Register an Agent to a Team
@@ -82,19 +84,22 @@ aimaestro-agent.sh create <name> --no-session --team <team-uuid> \
 To attach an **already-registered** agent (by UUID) to a team:
 
 ```bash
-aimaestro-teams.sh add-agent svgbbox-library-team <agent-uuid>   # COS, under a MANAGER mandate; auth via AID — R28, no password
+# COS, under a MANAGER mandate; auth via AID — R28, no password
+aimaestro-teams.sh show <team-uuid> | jq -r '.team.agentIds | join(",")'   # the current members
+aimaestro-teams.sh update <team-uuid> --agents <current-uuids>,<agent-uuid>
 ```
 
 ### List Team Agents
 
 ```bash
-aimaestro-teams.sh show svgbbox-library-team | jq '.agents'
+aimaestro-teams.sh show <team-uuid> | jq '.team.agentIds'             # member UUIDs
+uv run python scripts/amcos_team_registry.py list --team <team-name>   # names, titles, hosts, states
 ```
 
 ### Update a Team
 
 ```bash
-aimaestro-teams.sh update svgbbox-library-team --gh-owner "Emasoft" --gh-repo "svgbbox"
+aimaestro-teams.sh update <team-uuid> --gh-owner "Emasoft" --gh-repo "svgbbox" --gh-number <project-number>
 ```
 
 ---
@@ -288,8 +293,8 @@ Fix login validation bug
 
 ## AMCOS Responsibilities
 
-1. **Complete & customize the team** the MANAGER created — under a MANAGER mandate (R30), add/configure the 5 base members + extra MEMBERs via `aimaestro-teams.sh add-agent`. Team `create`/`delete` is MANAGER-only (R29.1), not a COS responsibility.
-2. **Register agents** — attach an existing agent UUID with `aimaestro-teams.sh add-agent <teamId> <agentUUID>`; register a brand-new agent with `aimaestro-agent.sh create <name> --no-session --team <teamId> --title <governance-title> --plugin <role-plugin>`.
+1. **Complete & customize the team** the MANAGER created — under a MANAGER mandate (R30), add/configure the 5 base members + extra MEMBERs as shown in item 2. Team `create`/`delete` is MANAGER-only (R29.1), not a COS responsibility.
+2. **Register agents** — attach an existing agent UUID with `aimaestro-teams.sh update <teamId> --agents <all current UUIDs>,<agentUUID>`; register a brand-new agent with `aimaestro-agent.sh create <name> --no-session --team <teamId> --title <governance-title> --plugin <role-plugin>`.
 3. **Agent status** is never set directly (REFUSED by the ai-maestro#76 ruling — status reflects reality); drive it through the lifecycle actions (hibernate / wake / delete) and the registry follows.
 4. **Notify all team agents** of registry changes via AMP:
 

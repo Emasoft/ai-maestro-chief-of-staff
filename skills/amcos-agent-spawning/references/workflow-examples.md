@@ -74,7 +74,7 @@
    - Hibernate still-idle agents
    - Update tmux session states
 
-5. Update team registry with hibernated status
+5. Confirm the state `hibernated` for each agent (`amcos_team_registry.py list --team <team>`)
 
 6. Report hibernation to AMAMA
 ```
@@ -83,7 +83,7 @@
 - Always send warning before hibernation (grace period)
 - Re-check activity after warning period
 - Only hibernate agents that remain idle
-- Update registry with hibernated status and timestamp
+- Write nothing to the registry; log the hibernation with a timestamp
 
 ---
 

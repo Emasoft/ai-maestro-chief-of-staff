@@ -70,7 +70,7 @@ assistant: Hibernating docs-writer.
 Use the `ai-maestro-agents-management` skill to hibernate the agent:
 - **Name**: `docs-writer`
 
-**Verify**: agent status shows "hibernated" in the agent list.
+**Verify**: `aimaestro-agent.sh hibernation` shows the agent as `hibernated`.
 
 To wake later, use the `ai-maestro-agents-management` skill to wake the agent.
 </example>

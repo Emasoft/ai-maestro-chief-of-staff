@@ -92,8 +92,8 @@
 
 **Execute hibernation:**
 - [ ] Save agent context to disk
-- [ ] Update agent status in AI Maestro to `hibernated`
-- [ ] Confirm the agent is hibernated (the registry follows by itself)
+- [ ] Hibernate the agent via the `ai-maestro-agents-management` skill
+- [ ] Confirm the state is `hibernated` (the registry follows by itself)
 - [ ] Configure agent to ignore messages (sleep mode)
 
 **Post-hibernation:**
@@ -112,8 +112,8 @@
 
 **Execute wake:**
 - [ ] Restore agent context from snapshot
-- [ ] Update agent status in AI Maestro to `active`
-- [ ] Confirm the agent is awake (the registry follows by itself)
+- [ ] Wake the agent via the `ai-maestro-agents-management` skill
+- [ ] Confirm the state is `running` (the registry follows by itself)
 - [ ] Re-enable message processing
 
 **Verify wake:**
@@ -137,7 +137,7 @@
 - [ ] Identify team members and their roles
 
 **Verify the MANAGER-created team** (R29.1 — the MANAGER creates the team + the COS + the 5 base members; the COS does NOT run `create`):
-- [ ] Confirm the team exists via CLI: `aimaestro-teams.sh list | jq '.[].name'`
+- [ ] Confirm the team exists via CLI: `aimaestro-teams.sh list | jq '.teams[].name'`
 - [ ] If any of the 5 base members is missing, the team is FROZEN (R31) — completing the base (below) is your FIRST action, under the MANAGER's mandate (R30)
 
 **Assign agents to team:**

@@ -117,7 +117,7 @@ Pre-operation notifications are the first step in the notification protocol flow
 **Steps:**
 1. Identify the operation being performed
 2. Determine which agents the operation affects
-3. Use the `ai-maestro-agents-management` skill to list all agents and check their status (only notify RUNNING agents)
+3. Use the `ai-maestro-agents-management` skill to list all agents (only notify agents that are online)
 4. Build list of target agents by filtering for relevant agents (by role, project, or name pattern)
 
 ### 1.3.2 Compose notification

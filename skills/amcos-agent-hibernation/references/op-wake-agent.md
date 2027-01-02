@@ -35,7 +35,7 @@ version: 1.0.0
 
 ## Prerequisites
 
-- Agent exists in team registry with status "hibernated"
+- Agent is a member of the team and its state is `hibernated`
 - Hibernation state file exists at `~/.ai-maestro/agent-states/<session-name>-hibernation.json`
 - AI Maestro is running locally
 - The `ai-maestro-agents-management` skill is available
@@ -46,16 +46,16 @@ version: 1.0.0
 
 ### Step 1: Verify Agent Is Hibernated
 
-Check the agent's status in the team registry:
-
-`list` only supports `--team` (no `--filter-name`/`--show-status`) — list the
-team and read the agent's status from the output:
+List the team and read the `State` column of the agent. The state comes from
+`aimaestro-agent.sh hibernation`. Do not use the registry `status`: it reads
+`offline` for a hibernated agent and for a crashed one.
 
 ```bash
 uv run python scripts/amcos_team_registry.py list --team "<team>"
 ```
 
-Expected: status = "hibernated"
+Expected state: `hibernated`. A `crashed` agent is a failure, not a sleeping agent:
+handle it with the `amcos-failure-detection` skill.
 
 Verify the state file exists at `~/.ai-maestro/agent-states/<agent-session-name>-hibernation.json`.
 
@@ -109,7 +109,7 @@ sending a team notification via `amp-send` instead.
 
 Copy this checklist and track your progress:
 
-- [ ] Verify agent is in "hibernated" status
+- [ ] Verify that the agent's state is `hibernated`
 - [ ] Verify hibernation state file exists
 - [ ] Check resource availability (running agent count)
 - [ ] Execute wake via `ai-maestro-agents-management` skill
@@ -126,10 +126,10 @@ Copy this checklist and track your progress:
 
 For agent `dev-frontend-bob`:
 
-1. Verify hibernated status:
+1. Verify that the state is `hibernated`:
    ```bash
    uv run python scripts/amcos_team_registry.py list --team "<team>"
-   # Read status for dev-frontend-bob from the output
+   # Read the State column for dev-frontend-bob
    ```
 2. Check capacity: count the team members that are online with the `ai-maestro-agents-management` skill. At 5, hibernate another agent first
 3. Use the `ai-maestro-agents-management` skill to wake agent `dev-frontend-bob`
@@ -147,7 +147,9 @@ For agent `dev-frontend-bob`:
 
 | Error | Cause | Resolution |
 |-------|-------|------------|
-| Agent not found in hibernated status | Agent was terminated or never hibernated | Spawn new agent instead |
+| State is `running` | Agent is already awake | Nothing to do |
+| State is `crashed` | Session ended without a clean hibernation | Use the `amcos-failure-detection` skill |
+| Agent not listed in the team | Agent was terminated | Spawn new agent instead |
 | State file missing | Hibernation did not save state properly | Wake without state, agent starts fresh |
 | Wake command fails | tmux session corrupted | Delete and respawn agent |
 | Agent not responding after wake | Claude Code instance crashed | Hibernate→wake again (R10.3, own-team); if still crashed, escalate to `op-replace-agent` (delete+create, MANAGER-gated) — never inject/kill (R42) |

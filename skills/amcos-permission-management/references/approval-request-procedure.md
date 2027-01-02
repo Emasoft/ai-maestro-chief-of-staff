@@ -255,7 +255,7 @@ The approval request message sent via the `amp-send` CLI must contain:
 
 **Terminate details:**
 - `agent_name`: agent to terminate
-- `current_status`: running, idle, or error
+- `current_status`: active, idle, or offline
 - `reason`: task_complete, failed, redundant, or user_request
 - `final_report`: summary of work done
 - `pending_work`: none or description of incomplete work
