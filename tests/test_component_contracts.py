@@ -507,10 +507,11 @@ def test_components_never_check_for_a_running_agent_status() -> None:
 # The `"status": "hibernated"` entries of record-keeping.md are the plugin's own local
 # records, not the server registry, so a quoted JSON key is not matched.
 _FALSE_REGISTRY_CLAIMS = re.compile(
-    r"(?<![\"\w])status`?\s*(?:=|:|is|to|with|shows|changed to|updated to)\s*[`\"]?(?:hibernated|running)\b"
-    r"|\bhibernated\"?\s+status\b"
+    r"(?<![\"\w])status`?\s*(?:=|:|is|to|with|shows|changed to|updated to|==)\s*[`\"]?(?:hibernated|running|online)\b"
+    r"|\b(?:hibernated\"?|online\")\s+status\b"
     r"|--status (?:online|hibernated|running)\b"
     r"|aimaestro-(?:teams\.sh list|governance\.sh transfer list)\s*\|\s*jq [^|]*'\.\[\]"
+    r"|aimaestro-governance\.sh requests [^|]*--status approved\b"
     r"|aimaestro-teams\.sh show [^|]*\|\s*jq [^|]*'\.(?:agents|members)\b",
     re.IGNORECASE,
 )

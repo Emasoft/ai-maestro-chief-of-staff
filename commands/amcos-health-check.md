@@ -82,7 +82,7 @@ With `--verbose` flag, additional metrics are shown:
   Health Check: backend-api
 ═══════════════════════════════════════════════════════════════
 
-  Status:           online
+  State:            running
   Health:           HEALTHY
 
   Heartbeat:

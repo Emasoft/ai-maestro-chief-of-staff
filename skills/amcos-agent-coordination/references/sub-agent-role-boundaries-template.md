@@ -231,7 +231,7 @@ All operations MUST be logged:
 **Example**:
 ```
 [2026-02-01T12:00:00Z] [OP-1706795200-abc123] [START] operation=agent_spawn target=worker-dev-001
-[2026-02-01T12:00:05Z] [OP-1706795200-abc123] [SUCCESS] duration=5000ms status=online
+[2026-02-01T12:00:05Z] [OP-1706795200-abc123] [SUCCESS] duration=5000ms state=running
 ```
 
 ---

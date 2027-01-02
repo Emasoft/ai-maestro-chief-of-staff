@@ -36,7 +36,7 @@
 
 - **Step 1**: Use the `ai-maestro-agents-management` skill to check agent `svgbbox-impl-01` status. Expected: "offline" or "unknown"
 - **Step 3**: Use the `ai-maestro-agents-management` skill to hibernate then wake agent `svgbbox-impl-01` (R10.3 own-team; wake reloads plugin/config, R17.21). Never inject a tmux keystroke or call `POST /api/sessions/[id]/restart` — R42-revoked cross-agent session-injection.
-- **Step 4**: Wait 60 seconds, then use the `ai-maestro-agents-management` skill to verify agent status is "online"
+- **Step 4**: Wait 60 seconds, then use the `ai-maestro-agents-management` skill to verify that the agent's state is `running`
 - **Step 5**: Use the `amp-inbox` CLI to check for pending messages for agent `svgbbox-impl-01`. Expected: 0 pending
 - **Step 6**: Send via the `amp-send` CLI to report recovery to AMAMA:
   - **Recipient**: `amama-assistant-manager`
@@ -75,7 +75,7 @@
   - **Subject**: `[HANDOFF] Replacement agent created: feature-impl-04`
   - **Priority**: `high`
   - **Content**: type `replacement-notification`, message requesting handoff documentation and task reassignment, including old and new agent names
-- **Step 7**: Use the `ai-maestro-agents-management` skill to verify new agent `feature-impl-04` status is "online"
+- **Step 7**: Use the `ai-maestro-agents-management` skill to verify that the state of the new agent `feature-impl-04` is `running`
 
 ---
 
@@ -96,7 +96,7 @@
 
 - **Step 1**: Heartbeat system logs: "api-impl-02 heartbeat missed at HH:MM:SS"
 - **Step 3**: Wait 60 seconds (no action required for transient failures)
-- **Step 4**: Use the `ai-maestro-agents-management` skill to verify agent `api-impl-02` status is "online"
+- **Step 4**: Use the `ai-maestro-agents-management` skill to verify that the state of agent `api-impl-02` is `running`
 - No escalation needed for transient failures
 
 ---

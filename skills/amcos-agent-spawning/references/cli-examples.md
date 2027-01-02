@@ -33,7 +33,7 @@ Use the `ai-maestro-agents-management` skill to create a new agent:
 - tmux session created with the agent name
 - Agent is now ONLINE
 
-**Verify**: the new agent appears in the agent list with "online" status.
+**Verify**: `aimaestro-agent.sh hibernation` shows the new agent as `running`.
 
 **Required Claude Code Arguments:**
 

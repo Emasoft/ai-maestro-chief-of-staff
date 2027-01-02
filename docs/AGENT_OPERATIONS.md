@@ -208,7 +208,7 @@ Use the `ai-maestro-agents-management` skill to create a new agent:
 | `--plugin-dir` | Path to the plugin to load |
 | `--agent` | Agent definition file to use |
 
-**Verify**: the new agent appears in the agent list with "online" status.
+**Verify**: `aimaestro-agent.sh hibernation` shows the new agent as `running`.
 
 ### 5.3 Role to Plugin/Agent Mapping
 
@@ -262,7 +262,7 @@ Use the `ai-maestro-agents-management` skill to wake the agent:
 - Claude Code resumes from last state
 - Agent reconnects to the agent registry
 
-**Verify**: agent status shows "online" in the agent list, and tmux session is running.
+**Verify**: `aimaestro-agent.sh hibernation` shows the agent as `running`, and tmux session is running.
 
 ---
 

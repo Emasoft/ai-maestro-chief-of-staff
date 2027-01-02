@@ -120,7 +120,7 @@ After approval, use the `ai-maestro-agents-management` skill to create a new age
 - **Tags**: role, project, and `replacement` tag
 - **Program args**: include standard Claude Code flags
 
-**Verify**: the new agent appears in the agent list with "online" status.
+**Verify**: `aimaestro-agent.sh hibernation` shows the new agent as `running`.
 
 ### Step 3: Request Handoff from AMOA
 

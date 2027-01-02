@@ -94,7 +94,7 @@ Use the `ai-maestro-agents-management` skill to create a new agent. Provide:
 5. Creates tmux session with the agent name
 6. Launches Claude Code with the specified arguments
 
-**Verify**: the new agent appears in the agent list with "online" status.
+**Verify**: `aimaestro-agent.sh hibernation` shows the new agent as `running`.
 
 ### 2.2 Creation with task description and tags
 

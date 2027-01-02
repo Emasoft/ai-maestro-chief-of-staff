@@ -211,7 +211,7 @@ START: Failure detected
  agent status]              |
     |                       v
     v                      END
-[Agent status == "online"?]
+[Agent state is running?]
     |           |
     | No        | Yes (online but not responding)
     v           v

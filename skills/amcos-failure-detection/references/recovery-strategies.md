@@ -65,7 +65,7 @@ AMCOS employs five recovery strategies in order of escalating intervention:
 
 Use this strategy when:
 - Failure is classified as **transient**
-- Agent has missed 1-2 heartbeats but status shows "online" or "busy"
+- Agent has missed 1-2 heartbeats but its state is still `running`
 - Network issues are suspected (other agents also having brief issues)
 - Agent is likely processing a complex request
 

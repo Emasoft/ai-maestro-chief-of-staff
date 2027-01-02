@@ -266,7 +266,7 @@ Send via the `amp-send` CLI (`amp-send <recipient> "<subject>" "<message>" --typ
 
 The new agent should automatically register when it starts (via AI Maestro hooks).
 
-Use the `ai-maestro-agents-management` skill to verify the agent is registered with status "online".
+Use the `ai-maestro-agents-management` skill to verify the agent is registered and its state is `running`.
 
 If registration fails, troubleshoot:
 1. Check agent has AI Maestro hooks enabled
@@ -290,7 +290,7 @@ Send via the `amp-send` CLI (`amp-send <recipient> "<subject>" "<message>" --typ
 - **Content**: type `agent-replacement-notification`, including:
   - Message explaining the replacement and requesting handoff documentation and task reassignment
   - Old agent details (name, status "terminated", last commit, tasks in progress)
-  - New agent details (name, status "online", working directory, git branch)
+  - New agent details (name, state `running`, working directory, git branch)
   - Actions required: generate handoff document, update GitHub Project kanban
 
 ### 4.6.2 Requesting Handoff Document Generation

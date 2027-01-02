@@ -57,7 +57,7 @@ Use the `ai-maestro-agents-management` skill to create a new agent:
 - **Tags**: `reviewer,auth,security`
 - **Program args**: include standard Claude Code flags
 
-**Verify**: the new agent appears in the agent list with "online" status.
+**Verify**: `aimaestro-agent.sh hibernation` shows the new agent as `running`.
 
 Post-spawn: use the `ai-maestro-agents-management` skill to install plugins on the new agent.
 </example>

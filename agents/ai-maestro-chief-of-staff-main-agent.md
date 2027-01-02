@@ -549,7 +549,7 @@ Use the `ai-maestro-agents-management` skill to create a new agent:
 - **Task**: task description
 - **Program args**: include `--plugin-dir` pointing to the plugin directory, and `--agent` with the main agent name from the plugin
 
-**Verify**: the new agent appears in the agent list with "online" status.
+**Verify**: `aimaestro-agent.sh hibernation` shows the new agent as `running`.
 
 **Send Inter-Agent Message:**
 
@@ -590,7 +590,7 @@ Send via the `amp-send` CLI: `amp-send <recipient> "<subject>" "<message>" [--ty
    - **Directory**: `/path/to/project`
    - **Task**: "Develop auth module"
    - **Program args**: include `--plugin-dir` and `--agent` flags as needed
-   - **Verify**: agent appears in agent list with "online" status
+   - **Verify**: `aimaestro-agent.sh hibernation` shows the agent as `running`
 3. Verify agent health by sending a health check message via the `amp-send` CLI (30s timeout)
 4. Use `amcos_team_registry.py add-agent` to add agent to team
 5. Notify AMOA of new agent availability via the `amp-send` CLI

@@ -176,7 +176,7 @@ If `--notify-orchestrator` is set, send a notification to AMOA via the `amp-send
 
   Steps:
     ✓ Source agent validated
-    ✓ Target agent validated (status: online)
+    ✓ Target agent validated (state: running)
     ✓ Handoff file read (2.4 KB)
     ✓ Transfer message sent (msg-id: abc123)
     ✓ Orchestrator notified

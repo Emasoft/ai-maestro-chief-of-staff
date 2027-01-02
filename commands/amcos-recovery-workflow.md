@@ -92,7 +92,7 @@ Execute a recovery workflow for a failed, unresponsive, or degraded agent. Suppo
 2. Wait for the agent to come online (timeout: 60s)
 3. Verify health (if `--verify`)
 
-**Verify**: agent status shows "online" and health check reports "HEALTHY".
+**Verify**: `aimaestro-agent.sh hibernation` shows the agent as `running` and health check reports "HEALTHY".
 
 ### Action: hibernate-wake
 
@@ -115,7 +115,7 @@ Execute a recovery workflow for a failed, unresponsive, or degraded agent. Suppo
 4. Wait for the agent to come online (timeout: 60s)
 5. Verify health (if `--verify`)
 
-**Verify**: agent status shows "online" and health check reports "HEALTHY".
+**Verify**: `aimaestro-agent.sh hibernation` shows the agent as `running` and health check reports "HEALTHY".
 
 ### Action: replace
 
