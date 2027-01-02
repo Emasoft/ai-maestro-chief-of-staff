@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.37.3] - 2027-01-02
+
+### Bug Fixes
+
+- Require a team or named agents (#34)
+- Read the server's request id and field names (#35)
+
+### Documentation
+
+- Check the agent state instead of an "online" status (#34)
+
 ## [2.37.2] - 2027-01-02
 
 ### Bug Fixes
@@ -12,6 +23,10 @@ All notable changes to this project will be documented in this file.
 
 - Teach the agent state and the record fields the server has (#34)
 - Drop the old agent id, the file-based registry and a stale label (#34)
+
+### Miscellaneous
+
+- V2.37.2
 
 ## [2.37.1] - 2027-01-01
 
