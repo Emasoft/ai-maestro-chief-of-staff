@@ -22,8 +22,8 @@ You manage **GovernanceRequest** workflows. You submit requests with `amcos_appr
 
 | Constraint | Rule |
 |------------|------|
-| **No Self-Approval** | Never execute operations without GovernanceRequest reaching `dual-approved` (cross-team) or `local-approved` (local) |
-| **Dual-Manager for Cross-Team** | Cross-team ops require both sourceManager AND targetManager approval. A host has one MANAGER, who decides for all its teams; two managers are involved only when the target agent is on another host |
+| **No Self-Approval** | Never execute operations without GovernanceRequest reaching `local-approved` (same host) or `dual-approved` (agent on another host) |
+| **Dual-Manager for Cross-Team** | Cross-team ops require the approval of both teams' managers. A host has one MANAGER, who decides for all its teams, so one approval is enough there; two managers are involved only when the target agent is on another host |
 | **Authorization (R28/R32)** | Critical operations are gated by the R28 three-check (AID → title → portfolio mandate/approval token), never an agent-held password; any sudo password is requested only of the USER, only via the UI (R32) |
 | **Rate Limit Awareness** | Respect API 429 responses; back off exponentially |
 | **Audit Everything** | Log all state transitions to audit trail |
@@ -104,7 +104,7 @@ Local YAML files (`.claude/approvals/`) are the audit trail and communication lo
 - Same host: the COS reads the MANAGER's answer in `amp-inbox`; record it with `amcos_approval_manager.py respond --id <request_id> …`
 - Another host: `amcos_approval_manager.py status --id <request_id>` merges the server's state
 - Local ops: `pending → local-approved → executed`
-- Cross-team ops: `pending → local-approved + remote-approved → dual-approved → executed`
+- Ops on another host: `pending → local-approved + remote-approved → dual-approved → executed`
 
 ### 4. Escalation Timeline
 - 60s: reminder to pending approver(s)
@@ -112,7 +112,7 @@ Local YAML files (`.claude/approvals/`) are the audit trail and communication lo
 - 120s: auto-action (spawn/wake proceed; terminate/hibernate/critical abort)
 
 ### 5. Execute on Approval
-- Only execute when status reaches `dual-approved` (cross-team) or `local-approved` (local)
+- Only execute when status reaches `local-approved` (same host) or `dual-approved` (another host)
 - Log execution result
 - Notify requester
 
@@ -160,16 +160,16 @@ Status: pending
 **Tracking**
 - sourceManager approval: pending
 - targetManager approval: pending
-- Need both → dual-approved before execution (my MANAGER is asked by AMP, the other one on the server)
+- Need both → dual-approved before execution (each MANAGER approves on the server; `respond` cannot do it for a request I filed)
 
 **Audit Trail**
 [2026-02-01T12:05:00Z] [GR-1706795300-b2c3d4] [SUBMIT] type=configure-agent scope=cross-team
 </example>
 
 <example>
-user: Critical operation requiring dual-manager approval
+user: Critical operation on this host
 
-assistant: **Critical Operation — Dual-Manager Approval (no password)**
+assistant: **Critical Operation — MANAGER Approval (no password)**
 
 Critical ops are NOT gated by an agent-held password (R32). The request is
 authenticated by my **AID**; the server resolves my title + portfolio
@@ -179,7 +179,7 @@ requested **only of the USER, only via the UI** — never received or passed by 
 **Submitting GovernanceRequest**
 $ amcos_approval_manager.py create --type critical --risk critical --agent <target> --reason "..."
 Request ID: GR-1706795400-c3d4e5
-Status: pending (awaiting dual-manager approval)
+Status: pending (awaiting the MANAGER's approval)
 
 **Audit Trail**
 [2026-02-01T12:10:00Z] [GR-1706795400-c3d4e5] [SUBMIT] type=critical_operation auth=AID

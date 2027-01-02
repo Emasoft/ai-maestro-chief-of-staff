@@ -533,6 +533,31 @@ def test_components_send_only_message_types_amp_send_accepts() -> None:
     assert not offenders, f"message type(s) amp-send refuses: {offenders}"
 
 
+def test_approval_requests_go_through_the_approval_script() -> None:
+    """One way to ask: a manual message has an id no record knows, so its answer is lost (#35)."""
+    offenders = [
+        f"{p.relative_to(PLUGIN_ROOT)}:{i}"
+        for d in (SKILLS_DIR, AGENTS_DIR, COMMANDS_DIR, PLUGIN_ROOT / "docs")
+        for p in sorted(d.rglob("*.md"))
+        for i, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1)
+        if re.search(r"\*\*Subject\*\*: `\[?APPROVAL (REQUIRED|REQUEST)|amp-send.*APPROVAL REQUIRED", line)
+    ]
+    assert not offenders, f"line(s) ask for approval with a manual message: {offenders}"
+
+
+def test_amp_send_examples_pass_priority_as_an_option() -> None:
+    """amp-send takes three positional arguments; the old order sends "high" as the message (#35)."""
+    old_order = re.compile(r"""amp-send(?:\.sh)?\s[^\n]*(?:\\\n[^\n]*)?(?<!--priority)[ ]"?(?:low|normal|high|urgent)"?\s+(?:\\\n\s*)?'\{""")
+    offenders = [
+        f"{p.relative_to(PLUGIN_ROOT)}:{text.count(chr(10), 0, m.start()) + 1}"
+        for d in (SKILLS_DIR, AGENTS_DIR, COMMANDS_DIR, PLUGIN_ROOT / "docs")
+        for p in sorted(d.rglob("*.md"))
+        for text in [p.read_text(encoding="utf-8")]
+        for m in old_order.finditer(text)
+    ]
+    assert not offenders, f"amp-send call(s) in the old argument order: {offenders}"
+
+
 def test_same_host_approvals_are_not_sent_to_the_server() -> None:
     """The server's request queue refuses its own host and has no spawn or plugin type (#35)."""
     types = {"add-to-team", "remove-from-team", "assign-cos", "remove-cos", "transfer-agent", "configure-agent"}

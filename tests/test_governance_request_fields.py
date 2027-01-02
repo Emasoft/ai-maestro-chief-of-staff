@@ -54,24 +54,25 @@ case "$1" in
     [ -n "$AID_AUTH" ] || {{ echo "Error: --password and --requested-by are required without AID_AUTH" >&2; exit 1; }}
     cat "{dir}/record.json" ;;
   requests) printf '[%s]' "$(cat "{dir}/record.json")" ;;
-  whoami) cat "{dir}/whoami.json" ;;
-  approve|reject) cat "{dir}/record.json" ;;
+  status) cat "{dir}/status.json" ;;
+  approve|reject) [ -e "{dir}/refuse" ] && {{ echo "Error: HTTP 403 An agent cannot approve its own governance request" >&2; exit 1; }}; cat "{dir}/record.json" ;;
   *) exit 1 ;;
 esac
 """
 AMP_STUB = """#!/bin/sh
 [ -e "{dir}/amp-down" ] && exit 1
-to="$1"
+to="$1"; text="$3"
 while [ $# -gt 0 ]; do [ "$1" = --type ] && kind="$2"; shift; done
 case "$kind" in request|response|notification|task|status|alert|update|handoff|ack|system) ;; *) echo "Error: Invalid type" >&2; exit 1 ;; esac
 echo "$to $kind" >> "{dir}/amp.sent"
+printf '%s\\n' "$text" > "{dir}/amp.text"
 """
 
 
 @pytest.fixture
 def host(tmp_path: Path) -> Path:
     """A project folder with both CLIs up."""
-    (tmp_path / "whoami.json").write_text('{"hasManager": true, "managerName": "boss"}', encoding="utf-8")
+    (tmp_path / "status.json").write_text('{"hasManager": true, "managerName": "boss"}', encoding="utf-8")
     (tmp_path / "record.json").write_text(json.dumps(RECORD), encoding="utf-8")
     for name, text in (("gov-cli", GOV_STUB), ("amp-send", AMP_STUB)):
         (tmp_path / name).write_text(text.format(dir=tmp_path), encoding="utf-8")
@@ -86,8 +87,7 @@ def _run(host: Path, *args: str, **extra_env: str) -> dict[str, object]:
         AIMAESTRO_GOVERNANCE_CLI=str(host / "gov-cli"),
         AIMAESTRO_AGENT_DIR=str(host),
         CLAUDE_PROJECT_DIR=str(host),
-        AID_AUTH="test-token",
-        **extra_env,
+        **{"AID_AUTH": "test-token", **extra_env},
     )
     proc = subprocess.run([sys.executable, str(SCRIPT), *args], capture_output=True, text=True, timeout=60, env=env)
     line = next((x for x in proc.stdout.splitlines() if x.startswith("{")), None)
@@ -105,7 +105,7 @@ def test_a_same_host_request_goes_to_the_manager_only(host: Path) -> None:
     result = _run(host, *LOCAL)
     assert (result["success"], result["message_sent"], result["api_synced"]) == (True, True, False)
     assert _lines(host / "amp.sent") == ["boss request"], "the server names the manager"
-    assert _lines(host / "gov.argv") == ["whoami"], "the server refuses a request to its own host"
+    assert _lines(host / "gov.argv") == ["status"], "the server refuses a request to its own host"
 
 
 def test_create_fails_when_nobody_could_be_asked(host: Path) -> None:
@@ -118,7 +118,7 @@ def test_create_fails_when_nobody_could_be_asked(host: Path) -> None:
 
 def test_create_fails_when_the_host_has_no_manager(host: Path) -> None:
     """A guessed name would be accepted by amp-send and read by nobody."""
-    (host / "whoami.json").write_text('{"hasManager": false, "managerName": null}', encoding="utf-8")
+    (host / "status.json").write_text('{"hasManager": false, "managerName": null}', encoding="utf-8")
     result = _run(host, *LOCAL)
     assert (result["success"], result["manager"]) == (False, None)
     assert _lines(host / "amp.sent") == []
@@ -137,7 +137,7 @@ def test_the_answer_of_the_manager_is_recorded_without_the_server(host: Path) ->
     _run(host, "respond", "--id", request_id, "--decision", "approved", "--comment", "go")
     assert _run(host, "status", "--id", request_id)["status"] == "local-approved"
     assert _lines(host / "amp.sent") == ["boss request", "cos response"]
-    assert _lines(host / "gov.argv") == ["whoami"]
+    assert _lines(host / "gov.argv") == ["status"]
 
 
 def test_a_cross_host_request_is_filed_with_what_the_server_requires(host: Path) -> None:
@@ -145,8 +145,37 @@ def test_a_cross_host_request_is_filed_with_what_the_server_requires(host: Path)
     assert (result["request_id"], result["api_synced"]) == (SERVER_ID, True)
     assert _lines(host / "gov.argv") == [
         f"request --type configure-agent --target-host other-host --role chief-of-staff --payload-json {PAYLOAD}",
-        "whoami",
+        "status",
     ]
+    assert f"aimaestro-governance.sh approve {SERVER_ID}" in (host / "amp.text").read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize(("target", "auth"), [("this-host", "test-token"), ("other-host", "")])
+def test_create_warns_when_the_server_did_not_take_the_request(host: Path, target: str, auth: str) -> None:
+    args = [target if a == "other-host" else a for a in REMOTE]
+    result = _run(host, *args, AID_AUTH=auth)
+    assert (result["success"], result["api_synced"]) == (True, False)
+    assert "did not take the request" in str(result["warning"])
+    assert "Not on the server yet" in (host / "amp.text").read_text(encoding="utf-8")
+
+
+def test_create_warns_when_only_the_server_has_the_request(host: Path) -> None:
+    (host / "amp-down").touch()
+    result = _run(host, *REMOTE)
+    assert (result["success"], result["message_sent"]) == (True, False)
+    assert "the manager was not told" in str(result["warning"])
+
+
+def test_a_decision_the_server_refuses_is_not_recorded(host: Path) -> None:
+    """The server refuses the approval of an agent's own request."""
+    _run(host, *REMOTE)
+    (host / "refuse").touch()
+    sent = _lines(host / "amp.sent")
+    result = _run(host, "respond", "--id", SERVER_ID, "--decision", "approved", "--comment", "go")
+    assert result["success"] is False
+    assert "did not take the decision" in str(result["error"])
+    assert _run(host, "status", "--id", SERVER_ID)["status"] == "pending"
+    assert _lines(host / "amp.sent") == sent, "a decision was announced that the server does not have"
 
 
 @pytest.mark.parametrize(
@@ -185,7 +214,10 @@ def test_an_id_given_to_the_manager_still_works_after_a_sync(host: Path) -> None
     (host / "server-down").unlink()
     (host / "gov.argv").unlink()
     assert _run(host, "sync")["synced"] == 1
-    assert _lines(host / "gov.argv")[-1].endswith(PAYLOAD), "the payload was damaged in the local file"
+    filed = next(x for x in _lines(host / "gov.argv") if x.startswith("request "))
+    assert filed.endswith(PAYLOAD), "the payload was damaged in the local file"
+    told = (host / "amp.text").read_text(encoding="utf-8")
+    assert request_id in told and f"approve {SERVER_ID}" in told, "the manager cannot approve without the server's id"
     assert _run(host, "list", "--status", "pending")["total_count"] == 1
     _run(host, "respond", "--id", request_id, "--decision", "approved", "--comment", "go")
     assert _lines(host / "gov.argv")[-1] == f"approve {SERVER_ID}"

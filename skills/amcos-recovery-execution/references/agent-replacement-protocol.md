@@ -146,21 +146,24 @@ Create an artifact inventory at `$CLAUDE_PROJECT_DIR/.amcos/agent-health/artifac
 
 AMCOS must request approval from the manager (AMAMA) before creating a replacement agent.
 
-Send via the `amp-send` CLI: `amp-send <recipient> "<subject>" "<message>" [--type T] [--priority P]` — the replacement approval request:
-- **Recipient**: `amama-assistant-manager`
-- **Subject**: `[APPROVAL REQUIRED] Agent replacement request`
-- **Priority**: `urgent`
-- **Content**: type `replacement-approval-request`, including:
-  - Message explaining the terminal failure and need for replacement
-  - Agent name
-  - Failure summary (failure type, cause, detected timestamp, recovery attempts count, last recovery attempt timestamp)
-  - Impact assessment (tasks affected, estimated work lost, downstream dependencies)
-  - Replacement plan (new agent name, target host, estimated time to operational, handoff required from AMOA)
-  - Artifacts preserved and lost
-  - Awaiting approval flag
-  - Response requested by timestamp
+Ask with the approval script; it finds the MANAGER and records the request:
 
-**Verify**: confirm message delivery via the `amp-send` CLI's confirmation output.
+```bash
+uv run python scripts/amcos_approval_manager.py create --type replace --risk high \
+  --agent <failed-agent> --reason "<the points below, in a few sentences>"
+```
+
+Put these points in `--reason`:
+
+- Message explaining the terminal failure and need for replacement
+- Agent name
+- Failure summary (failure type, cause, detected timestamp, recovery attempts count, last recovery attempt timestamp)
+- Impact assessment (tasks affected, estimated work lost, downstream dependencies)
+- Replacement plan (new agent name, target host, estimated time to operational, handoff required from AMOA)
+- Artifacts preserved and lost
+- When you need the answer
+
+**Verify**: `success` and `message_sent` are true in the result. Keep the returned `request_id`: the MANAGER answers with it.
 
 ### 4.4.2 Required Information for Approval
 

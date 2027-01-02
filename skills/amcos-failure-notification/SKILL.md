@@ -74,8 +74,7 @@ See [op-failure-notification](references/op-failure-notification.md) — Topics:
 
 ```bash
 # Send failure notification after skill install error
-amp-send.sh code-impl-auth "FAILURE: skill install" high \
-  '{"type":"failure","error":"Skill validation failed - missing SKILL.md","recovery":"Fix SKILL.md and retry"}'
+amp-send.sh code-impl-auth "FAILURE: skill install" "Skill validation failed - missing SKILL.md. Recovery: Fix SKILL.md and retry." --priority high --type alert
 ```
 
 Expected: agent receives failure details with recovery steps; failure logged with timestamp.

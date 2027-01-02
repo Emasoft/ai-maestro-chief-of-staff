@@ -79,8 +79,7 @@ See op-acknowledgment-protocol in Resources for full procedure details and examp
 
 ```bash
 # Send ACK request before disruptive operation
-amp-send.sh code-impl-auth "ACK: hibernate in 60s" high \
-  '{"type":"acknowledgment-request","timeout":60}'
+amp-send.sh code-impl-auth "ACK: hibernate in 60s" "Please save your work and reply ok within 60 s." --priority high --type request
 ```
 
 Expected: agent replies "ok" within 60s; if no reply after reminders at 15s/30s/45s, proceed with final notice.

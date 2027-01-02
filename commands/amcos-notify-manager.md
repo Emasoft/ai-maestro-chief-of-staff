@@ -13,7 +13,7 @@ Send notifications to the Assistant Manager (AMAMA) about issues, status updates
 ## Usage
 
 Send via the `amp-send` CLI: `amp-send <recipient> "<subject>" "<message>" [--type T] [--priority P]`
-- **Recipient**: `ai-maestro-assistant-manager-agent` (AMAMA)
+- **Recipient**: the MANAGER's AMP name: `aimaestro-governance.sh status | jq -r .managerName`
 - **Subject**: the provided subject
 - **Content**: structured message with type, message body, timestamp, and optional metadata
 - **Priority**: the provided priority level
@@ -24,14 +24,12 @@ Send via the `amp-send` CLI: `amp-send <recipient> "<subject>" "<message>" [--ty
 
 | Type | Description | Default Priority |
 |------|-------------|------------------|
-| `status_update` | Regular progress update | normal |
-| `issue_report` | Problem requiring attention | high |
-| `alert` | Urgent situation | urgent |
-| `completion` | Task or operation completed | normal |
-| `request_info` | Need information from manager | normal |
-| `escalation` | Issue beyond AMCOS authority | high |
-| `health_check` | Agent/system health status | normal |
-| `resource_alert` | Resource constraint warning | high |
+| `status` | Regular progress update, agent or system health | normal |
+| `alert` | Problem, resource warning, or issue beyond AMCOS authority | high or urgent |
+| `update` | Task or operation completed | normal |
+| `request` | Need information from manager | normal |
+
+`amp-send` refuses other names. To ask for an approval use `/amcos-request-approval`.
 
 ## Arguments
 
@@ -40,7 +38,7 @@ Send via the `amp-send` CLI: `amp-send <recipient> "<subject>" "<message>" [--ty
 | `--subject <TEXT>` | **Yes** | Brief subject line (max 100 chars) |
 | `--message <TEXT>` | **Yes** | Full message content |
 | `--priority <PRIORITY>` | No | Priority: normal, high, urgent (default: normal) |
-| `--type <TYPE>` | No | Notification type (default: status_update) |
+| `--type <TYPE>` | No | Notification type (default: `status`) |
 | `--agent <NAME>` | No | Related agent name (for context) |
 | `--metadata <JSON>` | No | Additional structured data as JSON |
 | `--require-ack` | No | Request acknowledgment from AMAMA |
@@ -97,7 +95,7 @@ Send via the `amp-send` CLI: `amp-send <recipient> "<subject>" "<message>" [--ty
 ## Message Content Structure
 
 Notifications to AMAMA include the following content fields:
-- **type**: the notification type (e.g., `issue_report`, `status_update`, `alert`)
+- **type**: the notification type (`status`, `alert`, `update` or `request`)
 - **message**: the full notification message
 - **timestamp**: UTC timestamp of the notification
 - **related_agent**: (optional) name of the related agent
@@ -114,10 +112,10 @@ Notifications to AMAMA include the following content fields:
   Timestamp: 2025-02-02 15:30:00 UTC
   Message ID: msg-20250202153000-b2c3d4e5
 
-  To:       ai-maestro-assistant-manager-agent (AMAMA)
+  To:       <manager-name> (AMAMA)
   Subject:  Agent helper-python unresponsive
   Priority: HIGH
-  Type:     issue_report
+  Type:     alert
 
   Message:
   Agent helper-python has not responded to heartbeat for 10 minutes.

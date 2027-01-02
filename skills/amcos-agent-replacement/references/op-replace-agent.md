@@ -91,25 +91,14 @@ Therefore:
 
 ### Phase 2: Request Manager Approval
 
-1. **Notify AMAMA (Assistant Manager)**
-   > **Note**: Send via the `amp-send` CLI (`amp-send <recipient> "<subject>" "<message>" --type request --priority urgent`). The JSON structure below shows the message content.
+1. **Ask the MANAGER**
 
-   ```json
-   {
-     "from": "amcos-chief-of-staff",
-     "to": "amama-assistant-manager",
-     "subject": "APPROVAL NEEDED: Replace agent [AGENT_NAME]",
-     "priority": "urgent",
-     "content": {
-       "type": "replacement-request",
-       "message": "Agent [AGENT_NAME] has failed terminally. Requesting approval to create replacement.",
-       "failed_agent": "AGENT_NAME",
-       "failure_type": "terminal",
-       "recovery_attempts": 3,
-       "impact": "N tasks in progress (from the Phase-1 kanban capture): [task-id, ...] — will need ORCHESTRATOR reassignment"
-     }
-   }
+   ```bash
+   uv run python scripts/amcos_approval_manager.py create --type replace --risk high \
+     --agent [AGENT_NAME] --reason "Failed terminally: [CAUSE]. Replacement: [NEW_AGENT_NAME]. Tasks to reassign: [TASK_IDS]"
    ```
+
+   Keep the returned `request_id`; the MANAGER answers with it.
 
 2. **Wait for approval** (max 15 minutes)
 

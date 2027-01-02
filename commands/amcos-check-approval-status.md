@@ -13,9 +13,8 @@ Check the status of pending, approved, or rejected approval requests from the As
 ## Usage
 
 Check approval status by:
-1. Using the `amp-inbox` CLI to check for incoming approval response messages matching the request ID
-2. Checking local approval files in `~/.aimaestro/approvals/pending/`
-3. Using the `amp-inbox` CLI to check for unread messages of type `approval_response`
+1. Using the `amp-inbox` CLI to check for incoming approval response messages from the MANAGER that name the request ID
+2. Running `amcos_approval_manager.py status --id <ID>` or `list --status pending|all`; for an agent on another host this includes the server's state
 
 ## Arguments
 
@@ -43,7 +42,7 @@ Check approval status by:
 
 ```bash
 # Check a specific request
-/amcos-check-approval-status --request-id AMCOS-20250202150000-a1b2c3d4
+/amcos-check-approval-status --request-id GR-20250202150000-a1b2c3d4
 
 # List all pending approvals
 /amcos-check-approval-status --status pending
@@ -62,7 +61,7 @@ Check approval status by:
   APPROVAL REQUEST STATUS
 =======================================================================
 
-  Request ID: AMCOS-20250202150000-a1b2c3d4
+  Request ID: GR-20250202150000-a1b2c3d4
 
   +------------------+--------------------------------------------+
   | Field            | Value                                      |
@@ -96,9 +95,9 @@ Check approval status by:
   +-----+---------------------------+------------+---------------+----------+
   | #   | Request ID                | Operation  | Target Agent  | Priority |
   +-----+---------------------------+------------+---------------+----------+
-  | 1   | AMCOS-20250202150000-a1b2  | terminate  | helper-python | high     |
-  | 2   | AMCOS-20250202143000-c3d4  | spawn      | helper-tester | normal   |
-  | 3   | AMCOS-20250202120000-e5f6  | install    | helper-docs   | normal   |
+  | 1   | GR-20250202150000-a1b2  | terminate  | helper-python | high     |
+  | 2   | GR-20250202143000-c3d4  | spawn      | helper-tester | normal   |
+  | 3   | GR-20250202120000-e5f6  | install    | helper-docs   | normal   |
   +-----+---------------------------+------------+---------------+----------+
 
   Total Pending: 3
@@ -113,7 +112,7 @@ Check approval status by:
 {
   "requests": [
     {
-      "request_id": "AMCOS-20250202150000-a1b2c3d4",
+      "request_id": "GR-20250202150000-a1b2c3d4",
       "operation_type": "terminate",
       "agent_name": "helper-python",
       "status": "approved",

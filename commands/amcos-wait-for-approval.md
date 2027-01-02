@@ -13,15 +13,17 @@ Wait for an approval response from the Assistant Manager (AMAMA) with configurab
 ## Usage
 
 Poll for an approval response from AMAMA using the `amp-inbox` CLI:
-1. Check for unread messages matching the request ID and type `approval_response`
+1. Check for unread messages from the MANAGER that name the request ID
 2. Poll at the configured interval until response received or timeout
-3. Return the approval decision when found
+3. Record the answer with `amcos_approval_manager.py respond --id <ID> --decision approved|rejected --comment "<answer>"` and return the decision
+
+For an agent on another host the decision is on the server: use `amcos_approval_manager.py wait --id <ID>` instead. It ends when both managers have approved or one has rejected; read `status` in its result.
 
 ## Arguments
 
 | Argument | Required | Description |
 |----------|----------|-------------|
-| `--request-id <ID>` | **Yes** | Request ID to wait for (e.g., AMCOS-20250202150000-a1b2c3d4) |
+| `--request-id <ID>` | **Yes** | Request ID to wait for (e.g., GR-20250202150000-a1b2c3d4) |
 | `--timeout <SECONDS>` | No | Maximum wait time (default: 120 seconds) |
 | `--poll-interval <SECONDS>` | No | Check frequency (default: 5 seconds) |
 | `--quiet` | No | Minimal output, just return decision |
@@ -42,21 +44,21 @@ Poll for an approval response from AMAMA using the `amp-inbox` CLI:
 
 ```bash
 # Basic wait for approval
-/amcos-wait-for-approval --request-id AMCOS-20250202150000-a1b2c3d4
+/amcos-wait-for-approval --request-id GR-20250202150000-a1b2c3d4
 
 # Wait with custom timeout
-/amcos-wait-for-approval --request-id AMCOS-20250202150000-a1b2c3d4 --timeout 300
+/amcos-wait-for-approval --request-id GR-20250202150000-a1b2c3d4 --timeout 300
 
 # Quiet mode for scripting
-/amcos-wait-for-approval --request-id AMCOS-20250202150000-a1b2c3d4 --quiet
+/amcos-wait-for-approval --request-id GR-20250202150000-a1b2c3d4 --quiet
 
 # With conditional execution
-/amcos-wait-for-approval --request-id AMCOS-20250202150000-a1b2c3d4 \
+/amcos-wait-for-approval --request-id GR-20250202150000-a1b2c3d4 \
   --on-approved "terminate helper-python" \
   --on-rejected "echo 'Termination denied by manager'"
 
 # Fast polling for urgent requests
-/amcos-wait-for-approval --request-id AMCOS-20250202150000-a1b2c3d4 \
+/amcos-wait-for-approval --request-id GR-20250202150000-a1b2c3d4 \
   --timeout 60 --poll-interval 2
 ```
 
@@ -67,7 +69,7 @@ Poll for an approval response from AMAMA using the `amp-inbox` CLI:
   WAITING FOR APPROVAL
 =======================================================================
 
-  Request ID: AMCOS-20250202150000-a1b2c3d4
+  Request ID: GR-20250202150000-a1b2c3d4
   Operation:  terminate
   Target:     helper-python
 
@@ -110,7 +112,7 @@ APPROVED
   WAITING FOR APPROVAL - TIMEOUT
 =======================================================================
 
-  Request ID: AMCOS-20250202150000-a1b2c3d4
+  Request ID: GR-20250202150000-a1b2c3d4
   Operation:  terminate
   Target:     helper-python
 
@@ -119,8 +121,8 @@ APPROVED
   The approval request did not receive a response within the timeout period.
 
   Options:
-  1. Increase timeout: /amcos-wait-for-approval --request-id AMCOS-... --timeout 300
-  2. Check manually: /amcos-check-approval-status --request-id AMCOS-...
+  1. Increase timeout: /amcos-wait-for-approval --request-id GR-... --timeout 300
+  2. Check manually: /amcos-check-approval-status --request-id GR-...
   3. Contact manager: /amcos-notify-manager --subject "Approval pending"
 
 =======================================================================
@@ -174,7 +176,7 @@ When using `--on-approved` and `--on-rejected`, the command executes the appropr
 
 | Error | Cause | Solution |
 |-------|-------|----------|
-| "Invalid request ID" | Malformed ID | Check ID format: AMCOS-YYYYMMDDHHMMSS-XXXXXXXX |
+| "Invalid request ID" | Malformed ID | Use the `request_id` that `/amcos-request-approval` returned |
 | "Request not found" | Unknown ID | Verify request was submitted |
 | "AI Maestro not responding" | API down | Check AI Maestro service |
 | "Polling error" | Network issue | Retry with increased interval |

@@ -30,11 +30,10 @@
 
 ### Request Message
 
-Send via the `amp-send` CLI: `amp-send <recipient> "<subject>" "<message>" [--type T] [--priority P]`:
-- **Recipient**: `amama-assistant-manager`
-- **Subject**: `[APPROVAL REQUEST] Spawn Agent: code-impl-auth`
-- **Priority**: `high`
-- **Content**: type `approval_request`, message: "Requesting approval to spawn new agent". Include `request_id`: "spawn-req-2025-02-02-001", `operation`: "spawn", `details`: { `agent_name`: "code-impl-auth", `agent_role`: "code-implementer", `task`: "Implement user authentication module", `working_directory`: "{baseDir}/auth", `expected_duration`: "2 hours", `resource_requirements`: "standard" }, `justification`: "New authentication module required per design doc AMAA-AUTH-001".
+```bash
+uv run python scripts/amcos_approval_manager.py create --type spawn --agent code-impl-auth \
+  --reason "Role code-implementer, folder {baseDir}/auth, about 2 hours. New authentication module required per design doc AMAA-AUTH-001"
+```
 
 ### Expected Response (Approval)
 
@@ -55,11 +54,10 @@ AMAMA replies with type `approval_response`, `request_id`: "spawn-req-2025-02-02
 
 ### Request Message
 
-Send via the `amp-send` CLI:
-- **Recipient**: `amama-assistant-manager`
-- **Subject**: `[APPROVAL REQUEST] Terminate Agent: data-processor-03`
-- **Priority**: `normal`
-- **Content**: type `approval_request`, message: "Requesting approval to terminate agent". Include `request_id`: "term-req-2025-02-02-002", `operation`: "terminate`, `details`: { `agent_name`: "data-processor-03", `current_status`: "idle", `reason`: "task_complete", `final_report`: "Processed 1500 records. All tasks complete.", `pending_work": "none" }, `justification`: "Agent has completed all assigned data processing tasks".
+```bash
+uv run python scripts/amcos_approval_manager.py create --type terminate --agent data-processor-03 \
+  --reason "Processed 1500 records; all tasks complete, no pending work"
+```
 
 ### Expected Response (Rejection with Alternative)
 

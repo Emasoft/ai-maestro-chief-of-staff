@@ -69,10 +69,10 @@ Attempt recovery strategies 1-4 in order
 **Solution**:
 1. Wait 15 minutes
 2. Send via the `amp-send` CLI (`amp-send <recipient> "<subject>" "<message>" --type notification --priority urgent`) a reminder:
-   - **Recipient**: `amama-assistant-manager` (or the manager session name)
+   - **Recipient**: the MANAGER (`managerName` in `aimaestro-governance.sh status`)
    - **Subject**: `[REMINDER] Agent replacement still awaiting approval`
    - **Priority**: `urgent`
-   - **Content**: type `reminder`, message: "Original request sent 15 minutes ago. Agent [agent-name] replacement requires approval." Include `original_subject`: "[APPROVAL REQUIRED] Agent replacement request".
+   - **Content**: type `reminder`, message: "Original request sent 15 minutes ago. Agent [agent-name] replacement requires approval." Include the `request_id` that `amcos_approval_manager.py create` returned.
 3. If MAESTRO contact is configured, escalate up the chain to the MAESTRO
 4. Do NOT proceed with replacement without manager approval
 
@@ -142,7 +142,7 @@ Attempt recovery strategies 1-4 in order
 ```
 
 **Notify stakeholders** via the `amp-send` CLI (`amp-send <recipient> "<subject>" "<message>" --type notification --priority high`):
-- **Recipient**: `amama-assistant-manager` (or the manager session name)
+- **Recipient**: the MANAGER (`managerName` in `aimaestro-governance.sh status`)
 - **Subject**: `[INCIDENT] Deadline missed - post-mortem required`
 - **Priority**: `high`
 - **Content**: type `incident-report`, message: "Emergency handoff for [agent-name] did not prevent deadline miss. Post-mortem recommended." Include `deadline_missed` timestamp and `work_completed_at` timestamp.

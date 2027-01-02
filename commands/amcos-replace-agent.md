@@ -103,13 +103,14 @@ Replace a failed, terminated, or unhealthy agent with a new one. This command or
 
 ### Step 1: Request Approval from AMAMA
 
-Send an approval request to the AMAMA via the `amp-send` CLI: `amp-send <recipient> "<subject>" "<message>" [--type T] [--priority P]`
-- **Recipient**: `amama-assistant-manager`
-- **Subject**: `[APPROVAL REQUEST] Replace Agent: <failed-agent>`
-- **Content**: approval request with failed agent details, new agent name, role, project, and reason
-- **Priority**: `high`
+```bash
+uv run python scripts/amcos_approval_manager.py create --type replace --risk high --agent <failed-agent> \
+  --reason "<what failed>. Replacement: <new-agent>, role <role>, project <project>. <reason>"
+```
 
-**Verify**: approval response received from AMAMA.
+The script finds the MANAGER, sends the request and records it. Keep the returned `request_id`.
+
+**Verify**: the MANAGER approved that `request_id`. Record the answer with `amcos_approval_manager.py respond`.
 
 ### Step 2: Create New Agent
 

@@ -214,7 +214,7 @@ class GovernanceAPI:
 
     def manager_name(self) -> Optional[str]:
         """Return the AMP name of this host's MANAGER (a host has exactly one), or None."""
-        result = self._run_gov(["whoami"], "whoami")
+        result = self._run_gov(["status"], "manager lookup")
         name = result.get("managerName") if isinstance(result, dict) else None
         return str(name) if name else None
 
@@ -647,6 +647,38 @@ def _server_id(local: Optional[dict[str, Any]], request_id: str) -> Optional[str
     return request_id if local.get("api_synced") else None
 
 
+def _how_to_answer(request_id: str, server_id: Optional[str], target_host: Optional[str]) -> str:
+    """Tell the MANAGER where the answer counts.
+
+    The server refuses an approval by the agent that filed the request, so an AMP
+    answer cannot approve a cross-host request: the MANAGER has to do it there.
+    """
+    if server_id:
+        return (
+            f"Decide on the server: aimaestro-governance.sh approve {server_id} "
+            f'(or: reject {server_id} --reason "...")'
+        )
+    if target_host:
+        return "Not on the server yet. You will get the server's id when it is filed."
+    return f"Answer by AMP with the request id {request_id}: approved or rejected, and why."
+
+
+def _message_manager(
+    api: "GovernanceAPI", request_id: str, subject: str, message: str, priority: str
+) -> tuple[Optional[str], bool]:
+    """Send one request message to this host's MANAGER. Returns (name, sent)."""
+    # No default name: a wrong one would be accepted by amp-send and read by nobody
+    manager = os.environ.get("AMCOS_MANAGER_SESSION") or api.manager_name()
+    if not manager:
+        return None, False
+    content = {
+        "type": "request",  # amp-send refuses any type outside its own list
+        "message": message,
+        "request_id": request_id,
+    }
+    return manager, send_amp_message(to=manager, subject=subject, content=content, priority=priority)
+
+
 def _is_decided(request: dict[str, Any]) -> bool:
     """Tell whether a request is decided. Another host needs both managers."""
     status = request.get("status", "")
@@ -752,10 +784,12 @@ def create_request(
     # Step 2: Save local YAML mirror (audit trail)
     filepath = save_yaml_mirror(request_id, request_data, pending=True)
 
-    # Step 3: Send AMP notification to manager for approval routing
-    message_content = {
-        "type": "request",  # amp-send refuses any type outside its own list
-        "message": (
+    # Step 3: Ask the MANAGER by AMP
+    manager, message_sent = _message_manager(
+        api,
+        request_id,
+        subject=f"[GOVERNANCE] {operation_type}: {agent_name}",
+        message=(
             f"GovernanceRequest submitted for {operation_type}.\n\n"
             f"Request ID: {request_id}\n"
             f"Operation: {operation_type}\n"
@@ -763,16 +797,13 @@ def create_request(
             f"Reason: {reason}\n"
             f"Scope: {scope}\n"
             f"Risk: {risk_level}\n"
-            f"Requester: {requester}"
+            f"Requester: {requester}\n\n"
+            + _how_to_answer(
+                request_id,
+                request_id if request_data["api_synced"] else None,
+                target_host,
+            )
         ),
-        "request_id": request_id,
-    }
-    # No default name: a wrong one would be accepted by amp-send and read by nobody
-    manager = os.environ.get("AMCOS_MANAGER_SESSION") or api.manager_name()
-    message_sent = bool(manager) and send_amp_message(
-        to=str(manager),
-        subject=f"[GOVERNANCE] {operation_type}: {agent_name}",
-        content=message_content,
         priority="high" if risk_level in ("high", "critical") else "normal",
     )
 
@@ -788,6 +819,10 @@ def create_request(
     if not result["success"]:
         # Nobody was asked, so waiting for a decision would be pointless
         result["error"] = "The request is saved, but it reached neither the manager nor the server"
+    elif not message_sent:
+        result["warning"] = "The server has the request, but the manager was not told"
+    elif target_host and not request_data["api_synced"]:
+        result["warning"] = "The manager was told, but the server did not take the request; run sync"
     return result
 
 
@@ -966,22 +1001,24 @@ def respond_to_request(
     else:
         api_response = api.update(server_id, update_payload)
     api_synced = api_response is not None
+    if server_id is not None and not api_synced:
+        # Recording or announcing it here would claim a decision the server lacks
+        return {
+            "success": False,
+            "request_id": request_id,
+            "error": "The server did not take the decision: it is unreachable, does not "
+            "know the request, or you filed the request yourself, which only the "
+            "manager can approve there",
+        }
 
     # Step 2: Update local YAML mirror
     if yaml_data:
         yaml_data.update(update_payload)
-        # Once on the server, always on the server: a failed decision call does
-        # not make the request local again
-        yaml_data["api_synced"] = api_synced or server_id is not None
+        yaml_data["api_synced"] = api_synced
         is_terminal = api_status in TERMINAL_STATUSES
         save_yaml_mirror(request_id, yaml_data, pending=not is_terminal)
         if is_terminal:
             move_yaml_to_completed(request_id)
-    elif not api_synced:
-        return {
-            "success": False,
-            "error": f"Request {request_id} not found (API unreachable, no local copy)",
-        }
 
     # Step 3: Notify requester via AMP
     requester = (yaml_data or {}).get("requester", "unknown")
@@ -1090,6 +1127,7 @@ def sync_local_to_api(api: GovernanceAPI) -> dict[str, Any]:
     failed = 0
     already_synced = 0
     manager_only = 0
+    manager_not_told: list[str] = []
 
     for directory in [PENDING_DIR, COMPLETED_DIR]:
         for data in list_local_yaml(directory):
@@ -1112,6 +1150,16 @@ def sync_local_to_api(api: GovernanceAPI) -> dict[str, Any]:
                 is_pending = directory == PENDING_DIR
                 data["server_id"] = _extract_id(result)
                 save_yaml_mirror(req_id, data, pending=is_pending)
+                _, told = _message_manager(
+                    api,
+                    req_id,
+                    subject=f"[GOVERNANCE] {data['type']}: {data.get('agent_name')} is on the server",
+                    message=f"Request ID: {req_id}\n\n"
+                    + _how_to_answer(req_id, data["server_id"], data["target_host"]),
+                    priority="normal",
+                )
+                if not told:
+                    manager_not_told.append(req_id)
                 synced += 1
             else:
                 failed += 1
@@ -1122,6 +1170,7 @@ def sync_local_to_api(api: GovernanceAPI) -> dict[str, Any]:
         "failed": failed,
         "already_synced": already_synced,
         "manager_only": manager_only,
+        "manager_not_told": manager_not_told,
         "api_available": api.available,
     }
 

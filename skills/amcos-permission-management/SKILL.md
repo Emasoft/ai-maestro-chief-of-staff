@@ -35,11 +35,11 @@ Since Claude Code v2.1.259, `managedMcpServers` (organization-managed servers) n
 | Operation | Scope | Approval Type |
 |-----------|-------|---------------|
 | Agent Spawn | local | sourceManager |
-| Agent Spawn | cross-team | dual-manager |
-| Agent Terminate | any | sourceManager (+ target if cross-team) |
+| Agent Spawn | another host | dual-manager |
+| Agent Terminate | any | sourceManager (+ target if another host) |
 | Hibernate/Wake | local | sourceManager |
-| Plugin Install | any | sourceManager (+ target if cross-team) |
-| Critical Op | any | dual-manager (R28 portfolio mandate/approval token — no agent password, R32) |
+| Plugin Install | any | sourceManager (+ target if another host) |
+| Critical Op | any | sourceManager (+ target if another host) (R28 portfolio mandate/approval token — no agent password, R32) |
 
 ## Instructions
 
@@ -76,7 +76,7 @@ Copy this checklist and track your progress:
 
 ## Output
 
-Approved: `status` `local-approved` (same team) or `dual-approved` (both managers). Rejected: `status: "rejected"` with `reason` field.
+Approved: `status` `local-approved` (same host) or `dual-approved` (another host, both managers). Rejected: `status: "rejected"` with `reason` field.
 
 ## Governance Details
 
@@ -88,7 +88,7 @@ See governance-details-and-examples in Resources for payload format and approval
 |-------|------------|
 | Manager offline | Escalation timeline (60s/90s/120s) |
 | API 429 | Back off per Retry-After header |
-| targetManager unknown | `aimaestro-teams.sh show <team-id>` (manager is in the team object) |
+| MANAGER's AMP name | `manager` in the result of `create`, or `aimaestro-governance.sh status` (`managerName`). Names such as `amama-assistant-manager` in the references are examples |
 | Conflicting approvals | Latest timestamp wins; log conflict |
 
 ## Examples

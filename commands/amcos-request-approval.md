@@ -22,9 +22,12 @@ pending → local-approved / remote-approved → dual-approved → executed
 1. Compose GovernanceRequest payload with operation details
 2. Submit via `amcos-permission-management` skill
 3. Track state via `/amcos-check-approval-status` command
-4. Execute only after `local-approved` (local) or `dual-approved` (cross-team)
+4. Execute only after `local-approved` (same host) or `dual-approved` (agent on another host)
 
 ## Operations Requiring GovernanceRequest
+
+A host has one MANAGER, who decides for all its teams. `targetManager` is a second person only when the target
+agent is on **another host**; on the same host one approval is enough, also for another team.
 
 | Operation | Scope | Approvers | Elevation gate |
 |-----------|-------|-----------|-----------|
@@ -37,7 +40,7 @@ pending → local-approved / remote-approved → dual-approved → executed
 | `install` | local | sourceManager | No |
 | `install` | cross-team | sourceManager + targetManager | No |
 | `replace` | any | sourceManager (+ targetManager) | No |
-| `critical` | any | dual-manager | **USER via UI (R32)** |
+| `critical` | any | sourceManager (+ targetManager) | **USER via UI (R32)** |
 
 Critical operations are additionally gated by an elevation password that is requested **only of
 the USER, only via the AI Maestro UI** (R32). The COS never holds, passes, or submits one — there is
@@ -51,17 +54,19 @@ no password argument on this command and no password field in the payload.
 | `--agent <NAME>` | **Yes** | Target agent name |
 | `--reason <TEXT>` | **Yes** | Justification |
 | `--scope <SCOPE>` | No | `local` (default) or `cross-team` |
-| `--target-cos <NAME>` | If cross-team | Target COS session |
-| `--target-manager <NAME>` | If cross-team | Target manager session |
+| `--target-cos <NAME>` | If another host | Target COS session |
+| `--target-manager <NAME>` | If another host | Target manager session |
 | `--urgent` | No | Set priority to urgent |
 | `--timeout <SECONDS>` | No | Wait for response (default: 0) |
 | `--metadata <JSON>` | No | Additional context |
 
-## Request ID Generation
+## Submit
 
 ```bash
-REQUEST_ID="GR-$(date +%Y%m%d%H%M%S)-$(openssl rand -hex 4)"
+uv run python scripts/amcos_approval_manager.py create --type <TYPE> --agent <NAME> --reason "<TEXT>"
 ```
+
+The script makes the request ID, asks the MANAGER by AMP and records the request. Do not make an ID yourself.
 
 ## Examples
 
@@ -70,9 +75,9 @@ REQUEST_ID="GR-$(date +%Y%m%d%H%M%S)-$(openssl rand -hex 4)"
 /amcos-request-approval --type spawn --agent helper-tester \
   --reason "Need agent for parallel test execution"
 
-# Cross-team spawn (dual-manager approval)
+# Spawn for another team on this host (the MANAGER decides for both teams)
 /amcos-request-approval --type spawn --agent backend-worker \
-  --scope cross-team --target-cos amcos-backend --target-manager amama-backend \
+  --scope cross-team \
   --reason "Need worker on backend team for data migration"
 
 # Critical operation (server elevation gate: the USER approves via the UI — R32; no password argument exists)
@@ -108,22 +113,22 @@ This is the record sent to the MANAGER by AMP and kept locally, not a server pay
 }
 ```
 
-## Cross-Team Payload (Dual-Manager)
+## Payload for Another Host (Dual-Manager)
 
 ```json
 {
   "request_id": "GR-20260227150100-b2c3d4e5",
-  "type": "spawn",
+  "type": "configure-agent",
   "sourceCOS": "amcos-frontend",
   "sourceManager": "amama-frontend",
   "targetCOS": "amcos-backend",
   "targetManager": "amama-backend",
   "operation": {
-    "action": "spawn",
+    "action": "configure-agent",
     "target": "backend-worker",
     "parameters": {}
   },
-  "justification": "Need worker on backend team for data migration",
+  "justification": "Backend worker needs the migration plugin",
   "impact": {"scope": "cross-team", "risk_level": "medium"},
   "priority": "high",
   "status": "pending"
@@ -172,9 +177,9 @@ This is the record sent to the MANAGER by AMP and kept locally, not a server pay
 |-------|-------|----------|
 | Rate limited | Too many requests | Back off and retry |
 | Elevation gate pending | Critical op awaiting the USER's UI approval (R32) | Wait; do not attempt to supply a password |
-| Unknown target manager | Invalid targetManager | Query team registry |
+| Unknown manager | The host has no MANAGER | `aimaestro-governance.sh status` shows `managerName`; the USER sets it in the UI |
 | Service unreachable | AI Maestro down | Check if AI Maestro is running |
-| Missing `--target-cos` | Cross-team without target | Provide target COS and manager |
+| `success: false` | Nobody could be asked | Read `error` and submit again; do not wait |
 
 ## Related Commands
 

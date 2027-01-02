@@ -89,8 +89,8 @@ Copy this checklist and track your progress:
 
 ```bash
 # Request replacement approval from manager
-amp-send.sh amama-assistant-manager "Replace failed agent" urgent \
-  '{"type":"replacement-request","failed_agent":"ampa-svgbbox-impl","reason":"terminal crash"}'
+uv run python scripts/amcos_approval_manager.py create --type replace \
+  --agent ampa-svgbbox-impl --risk high --reason "Terminal crash; replacement needed"
 ```
 
 Expected: AMAMA approves; proceed to create replacement agent and send handoff.

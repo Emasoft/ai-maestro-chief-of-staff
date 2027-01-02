@@ -65,11 +65,7 @@
 **Detailed procedure**:
 
 - **Step 2**: Log terminal classification to incident log
-- **Step 3**: Send via the `amp-send` CLI: `amp-send <recipient> "<subject>" "<message>" [--type T] [--priority P]` — a replacement approval request:
-  - **Recipient**: `amama-assistant-manager`
-  - **Subject**: `[APPROVAL REQUIRED] Agent replacement: feature-impl-03`
-  - **Priority**: `urgent`
-  - **Content**: type `replacement-approval-request`, message explaining the agent crashed 3 times in 10 minutes, including agent name, failure type "terminal", crash count, time window, and awaiting approval flag
+- **Step 3**: Request the replacement approval: `amcos_approval_manager.py create --type replace --risk high --agent feature-impl-03 --reason "Crashed 3 times in 10 minutes; failure type terminal; replacement feature-impl-04"`. Keep the returned `request_id` and wait for the MANAGER's answer
 - **Step 5**: After approval, send via the `amp-send` CLI to notify the orchestrator:
   - **Recipient**: `amoa-orchestrator`
   - **Subject**: `[HANDOFF] Replacement agent created: feature-impl-04`
@@ -157,11 +153,12 @@ Send via the `amp-send` CLI to request a graceful restart:
 
 ### Replacement Approval Request
 
-Send via the `amp-send` CLI to request replacement approval:
-- **Recipient**: `amama-assistant-manager`
-- **Subject**: `[APPROVAL REQUIRED] Agent replacement request`
-- **Priority**: `urgent`
-- **Content**: type `replacement-approval-request`, message explaining the terminal failure, including agent name, failure type, and awaiting approval flag
+```bash
+uv run python scripts/amcos_approval_manager.py create --type replace --risk high \
+  --agent <failed-agent> --reason "<failure type, cause and what the replacement will do>"
+```
+
+The script finds the MANAGER, sends the request and records it.
 
 ### Emergency Handoff Request
 

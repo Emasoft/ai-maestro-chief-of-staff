@@ -167,37 +167,28 @@ plugin_install: "Code review capability needed for PR #42.
 
 ### 1.3.3 Message Composition
 
-**Step 4:** Compose the approval request message.
+**Step 4:** Put the details of step 2 and the justification of step 3 into one `--reason` text:
 
-The message must follow this structure:
-- **From**: `amcos-chief-of-staff`
-- **To**: `amama-assistant-manager`
-- **Subject**: `[APPROVAL REQUEST] {Operation}: {Target}`
-- **Priority**: `high` or `normal`
-- **Content**: type `approval_request`, message: "Requesting approval to {operation} {target}". Include `request_id` (unique identifier), `operation` (operation type), `details` (operation-specific details object), `justification` (justification text).
+```bash
+uv run python scripts/amcos_approval_manager.py create --type <operation> --agent <target> \
+  --risk <low|medium|high|critical> --reason "<details and justification>"
+```
 
-**Request ID format:** `{operation}-req-{date}-{sequence}`
+The script makes the `request_id`, finds the MANAGER, sends the message and records the request. Do not write the
+message or the id yourself: the MANAGER would answer an id that no record has.
 
-Examples:
-- `spawn-req-2025-02-02-001`
-- `terminate-req-2025-02-02-003`
-- `plugin_install-req-2025-02-02-001`
-
-**Priority guidelines:**
-- `high` - For spawn and wake operations (blocking work)
-- `normal` - For terminate and hibernate operations (cleanup)
-- `urgent` - Only for escalation reminders (not initial request)
+`--risk high` and `critical` are sent with priority `high`, the others with `normal`. `urgent` is only for escalation
+reminders.
 
 ### 1.3.4 Transmission via the `amp-send` CLI
 
-**Step 5:** Send via the `amp-send` CLI the composed approval request message to AMAMA.
+**Step 5:** `create` sends the message with `amp-send`. Check its result:
 
-**Verify transmission:**
-- Check the delivery confirmation from the CLI
-- Record the message ID returned
-- Record transmission timestamp
+- `success` and `message_sent` are true: the MANAGER was asked. Keep `request_id` and `manager`
+- `success` is false: nobody was asked. Read `error`, fix the cause and run `create` again
+- `warning`: only one of the MANAGER and the server has the request
 
-**If transmission fails:**
+**If it keeps failing:**
 - Retry up to 3 times with 5-second intervals
 - If all retries fail, log error and notify the MAESTRO (up the chain)
 - Do NOT proceed with operation without approval
@@ -214,35 +205,26 @@ Timeout schedule:
 
 **Check for response:**
 
-Use the `amp-inbox` CLI to check for unread messages addressed to `amcos-chief-of-staff`. Filter for messages containing the matching `request_id` (e.g., `spawn-req-2025-02-02-001`).
+Use the `amp-inbox` CLI to check for unread messages addressed to `amcos-chief-of-staff`. Look for a message from the `manager` that `create` returned, with the matching `request_id`. Record it with `amcos_approval_manager.py respond --id <request_id> --decision approved|rejected --comment "<answer>"`.
 
 **Valid response decisions:**
 - `approved` - Proceed with operation
 - `rejected` - Do not proceed, log rejection
-- `modified` - Proceed with modifications in response
+- `modified` - Record it as rejected and submit the modified operation as a new request
 - `delayed` - Wait for specified time, then re-request
 
 ---
 
 ## 1.4 Request Message Format
 
-### Complete Request Schema
+### The Message the MANAGER Gets
 
-The approval request message sent via the `amp-send` CLI must contain:
-
-- **from**: string (required) - must be `amcos-chief-of-staff`
-- **to**: string (required) - must be `amama-assistant-manager`
-- **subject**: string (required) - `[APPROVAL REQUEST] {Operation}: {Target}`
-- **priority**: string (required) - `high`, `normal`, or `urgent`
-- **content**:
-  - **type**: string (required) - must be `approval_request`
-  - **message**: string (required) - human-readable summary
-  - **request_id**: string (required) - unique identifier
-  - **operation**: string (required) - `spawn`, `terminate`, `hibernate`, `wake`, or `plugin_install`
-  - **details**: object (required) - operation-specific details
-  - **justification**: string (required) - why this operation is needed
+See "Request Message Format" in [op-request-approval.md](op-request-approval.md). Everything specific to the operation
+is in its `Reason` line.
 
 ### Operation-Specific Details
+
+Name these in `--reason`.
 
 **Spawn details:**
 - `agent_name`: unique agent identifier
@@ -285,27 +267,24 @@ The approval request message sent via the `amp-send` CLI must contain:
 
 ### Example: Spawn Request
 
-Send via the `amp-send` CLI:
-- **Recipient**: `amama-assistant-manager`
-- **Subject**: `[APPROVAL REQUEST] Spawn: frontend-dev-02`
-- **Priority**: `high`
-- **Content**: type `approval_request`, message: "Requesting approval to spawn frontend development agent". Include `request_id`: "spawn-req-2025-02-02-004", `operation`: "spawn", `details`: { `agent_name`: "frontend-dev-02", `agent_role`: "frontend-developer", `task`: "Implement React components for dashboard", `working_directory`: "~/project/frontend", `expected_duration`: "4 hours", `resource_requirements`: "standard", `tags`: ["react", "dashboard", "frontend"] }, `justification`: "Dashboard implementation requires dedicated frontend agent. Design doc AMAA-DASH-003 specifies React component implementation."
+```bash
+uv run python scripts/amcos_approval_manager.py create --type spawn --agent frontend-dev-02 \
+  --reason "Role frontend-developer, folder ~/project/frontend, about 4 hours. Dashboard implementation requires a dedicated frontend agent. Design doc AMAA-DASH-003 specifies React components."
+```
 
 ### Example: Hibernate Request
 
-Send via the `amp-send` CLI:
-- **Recipient**: `amama-assistant-manager`
-- **Subject**: `[APPROVAL REQUEST] Hibernate: api-tester-01`
-- **Priority**: `normal`
-- **Content**: type `approval_request`, message: "Requesting approval to hibernate idle testing agent". Include `request_id`: "hibernate-req-2025-02-02-001", `operation`: "hibernate`, `details`: { `agent_name`: "api-tester-01", `idle_duration`: "47 minutes", `last_activity`: "2025-02-02T09:13:00Z", `expected_wake_trigger`: "New API endpoints ready for testing" }, `justification`: "Agent has been idle for 47 minutes with no pending tests. API development still in progress. Hibernating to conserve resources."
+```bash
+uv run python scripts/amcos_approval_manager.py create --type hibernate --agent api-tester-01 \
+  --reason "Idle for 47 minutes with no pending tests; API development still in progress. Wake it when the new API endpoints are ready for testing."
+```
 
 ### Example: Plugin Install Request
 
-Send via the `amp-send` CLI:
-- **Recipient**: `amama-assistant-manager`
-- **Subject**: `[APPROVAL REQUEST] Plugin Install: perfect-skill-suggester`
-- **Priority**: `high`
-- **Content**: type `approval_request`, message: "Requesting approval to install skill suggestion plugin". Include `request_id`: "plugin_install-req-2025-02-02-001", `operation`: "plugin_install`, `details`: { `plugin_name`: "perfect-skill-suggester", `version`: "1.2.2", `source`: "ai-maestro", `capability`: "AI-analyzed skill activation based on task context", `security_implications`: "Runs hooks on prompt submission. No network access required." }, `justification`: "Skill activation currently manual. PSS automates skill matching to improve agent efficiency."
+```bash
+uv run python scripts/amcos_approval_manager.py create --type plugin_install --agent perfect-skill-suggester \
+  --reason "Version 1.2.2 from ai-maestro. Matches skills to tasks, which is manual today. Runs hooks on prompt submission; no network access required."
+```
 
 ---
 
@@ -325,18 +304,16 @@ Send via the `amp-send` CLI:
 3. Retry the request
 4. If still failing, notify the MAESTRO (up the chain) about the infrastructure issue
 
-### Issue: AMAMA returns "invalid request format" error
+### Issue: AMAMA asks for missing details
 
 **Symptoms:**
-- Error response about missing fields
+- The answer asks for information instead of a decision
 
-**Cause:** Request message is missing required fields or has wrong format.
+**Cause:** `--reason` lacks details from Section 1.4.
 
 **Resolution:**
-1. Verify all required fields are present (see Section 1.4)
-2. Ensure content type is exactly `approval_request`
-3. Verify `request_id` follows the required format
-4. Resubmit with corrected format
+1. Record the answer as rejected
+2. Run `create` again with the missing details in `--reason`
 
 ### Issue: No response received within timeout
 
@@ -366,19 +343,16 @@ Send via the `amp-send` CLI:
 3. If completely unparseable, send clarification request to AMAMA
 4. Treat as "delayed" and re-request after 30 seconds
 
-### Issue: Request ID collision
+### Issue: The answer names an unknown request ID
 
 **Symptoms:**
-- Same request ID used twice
-- Confusion about which response belongs to which request
+- `respond` or `status` does not find the id
 
-**Cause:** Request ID generation not unique.
+**Cause:** The request was sent by hand, not with `create`, so there is no record of it.
 
 **Resolution:**
-1. Always use date and sequence number in request ID
-2. Maintain a local sequence counter
-3. If collision detected, regenerate with new sequence number
-4. Consider adding timestamp milliseconds for uniqueness
+1. Do NOT act on the answer
+2. Submit the operation again with `create`
 
 ---
 

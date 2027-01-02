@@ -41,9 +41,11 @@ amp-send.sh "<recipient>" "<subject>" "<message>" --priority <priority> --type <
 **Use case:** Before spawning, terminating, or replacing agents.
 
 ```bash
-amp-send.sh "amama-main" "APPROVAL REQUIRED: <operation_type>" "Operation: <description>. Target: <agent>. Justification: <reason>. Risk: <low|medium|high>. Rollback: <plan>. Request-ID: <uuid>. Timeout: 120s" \
-  --priority normal --type request
+uv run python scripts/amcos_approval_manager.py create --type <operation> --agent <agent> \
+  --risk <low|medium|high|critical> --reason "<justification>. Rollback: <plan>"
 ```
+
+The script finds the MANAGER, sends the message and records the request. Do not send a message yourself as well.
 
 **Expected response fields:** `decision` (approved|rejected|revision_needed), `reason`, `conditions` (optional).
 

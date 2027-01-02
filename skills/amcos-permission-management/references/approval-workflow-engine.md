@@ -136,7 +136,7 @@ All approval requests MUST follow this exact JSON structure:
 
 ```json
 {
-  "request_id": "AR-<timestamp>-<random>",
+  "request_id": "GR-<timestamp>-<random>",
   "type": "<approval_type>",
   "requester": "<agent_session_name>",
   "operation": {
@@ -178,14 +178,8 @@ All approval requests MUST follow this exact JSON structure:
 
 ### 1.2 Generating unique request IDs
 
-Request IDs follow the format: `AR-<unix_timestamp>-<random_hex>`
-
-```bash
-# Generate unique request ID
-request_id="AR-$(date +%s)-$(openssl rand -hex 3)"
-
-# Example output: AR-1706795200-f3a2b1
-```
+`amcos_approval_manager.py create` makes the id (`GR-<timestamp>-<random>`) and returns it as `request_id`. Do not make
+one yourself: the MANAGER would answer an id that no record has.
 
 ### 1.3 Calculating timeout timestamps
 
@@ -326,19 +320,20 @@ aimaestro-governance.sh requests
 
 ### 4.1 AI Maestro message format for approval requests
 
-Send via the `amp-send` CLI: `amp-send <recipient> "<subject>" "<message>" [--type T] [--priority P]`, the approval request to AMAMA:
-- **Recipient**: `amama-main` (AMAMA's session name)
-- **Subject**: `APPROVAL REQUIRED: [operation_type]`
-- **Priority**: `normal`, `high`, or `urgent` (matches request priority)
-- **Content**: type `approval_request`, message: the formatted human-readable request summary. Include `request_id` (unique request ID for tracking), `timeout_seconds`: 120 (standard timeout).
+Do not write this message yourself. One command sends it to the MANAGER and records the request:
 
-**Required message fields**:
-- Recipient must be "amama-main"
-- Subject must start with "APPROVAL REQUIRED:"
-- Content type must be "approval_request"
-- Content must include human-readable summary, request_id, and timeout_seconds
+```bash
+uv run python scripts/amcos_approval_manager.py create --type <operation> --agent <target> \
+  --risk <low|medium|high|critical> --reason "<summary, see 4.3>"
+```
+
+The result has `request_id`, `message_sent` and `manager` (the MANAGER's AMP name, used below). If `success` is
+false, nobody was asked. For an agent on another host add `--target-host` and `--payload-json`; the MANAGER then
+decides on the server, because the server does not accept an approval from the agent that filed the request.
 
 ### 4.2 Setting priority levels
+
+`create` sends `high` for `--risk high` and `critical`, else `normal`. For reminders choose:
 
 | Priority | When to Use |
 |----------|-------------|
@@ -348,7 +343,7 @@ Send via the `amp-send` CLI: `amp-send <recipient> "<subject>" "<message>" [--ty
 
 ### 4.3 Formatting human-readable request summaries
 
-Manager sees the `content.message` field. Format it clearly:
+The MANAGER sees your `--reason` in the message. Put these points in it:
 
 ```
 Request to spawn agent worker-dev-auth-001 for auth module development.
@@ -387,16 +382,16 @@ All approval requests follow this escalation timeline:
 ### 5.2 Sending reminder messages at intervals
 
 Send reminder messages via the `amp-send` CLI:
-- **Recipient**: `amama-main`
+- **Recipient**: the `manager` that `create` returned
 - **Subject**: `REMINDER: Approval pending - [request_id]`
 - **Priority**: `high`
 - **Content**: type `approval_reminder`, message: the reminder text. Include `request_id`, `elapsed_seconds`, `remaining_seconds`.
 
 **Reminder content examples**:
 
-- **30s reminder**: "Approval request AR-xxx pending for 30 seconds. 90 seconds remaining."
-- **60s reminder**: "ELEVATED: Approval request AR-xxx pending for 60 seconds. 60 seconds remaining."
-- **90s reminder**: "FINAL WARNING: Approval request AR-xxx pending for 90 seconds. 30 seconds remaining. Auto-reject in 30s."
+- **30s reminder**: "Approval request GR-xxx pending for 30 seconds. 90 seconds remaining."
+- **60s reminder**: "ELEVATED: Approval request GR-xxx pending for 60 seconds. 60 seconds remaining."
+- **90s reminder**: "FINAL WARNING: Approval request GR-xxx pending for 90 seconds. 30 seconds remaining. Auto-reject in 30s."
 
 ### 5.3 Tracking reminder count and elapsed time
 
@@ -428,12 +423,12 @@ Is type "critical_operation"?
 For types: `agent_spawn`, `agent_terminate`, `agent_replace`, `plugin_install`
 
 **Procedure**:
-1. Auto-reject the timed-out request via the CLI: `aimaestro-governance.sh reject AR-xxx --reason "timeout — no manager response within 120s"` (auth via AID — R28; no password)
+1. Reject the timed-out request: `amcos_approval_manager.py respond --id GR-xxx --decision rejected --comment "timeout: no manager response within 120s"` (for another host this also withdraws it on the server)
 2. Nothing to move: the request keeps its final status
 3. Log timeout to audit trail
 4. Notify requester via AI Maestro:
    ```
-   Request AR-xxx TIMED OUT - auto-rejected.
+   Request GR-xxx TIMED OUT - auto-rejected.
    Reason: No manager response within 120 seconds.
    Resubmit if still needed.
    ```
@@ -446,10 +441,10 @@ For type: `critical_operation`
 1. Elevate priority to URGENT
 2. Extend timeout by 60 seconds
 3. Send via the `amp-send` CLI, escalation message to AMAMA:
-   - **Recipient**: `amama-main`
+   - **Recipient**: the `manager` that `create` returned
    - **Subject**: `URGENT ESCALATION: critical_operation timeout`
    - **Priority**: `urgent`
-   - **Content**: type `approval_escalation`, message: "CRITICAL: Approval request AR-xxx has TIMED OUT. Original request: [operation]. Requester: [agent]. Risk: CRITICAL. This request requires immediate attention. Extended timeout: 60 seconds. Approve or Reject IMMEDIATELY." Include `request_id`, `timeout_seconds`: 60.
+   - **Content**: type `approval_escalation`, message: "CRITICAL: Approval request GR-xxx has TIMED OUT. Original request: [operation]. Requester: [agent]. Risk: CRITICAL. This request requires immediate attention. Extended timeout: 60 seconds. Approve or Reject IMMEDIATELY." Include `request_id`, `timeout_seconds`: 60.
 4. Log escalation to audit trail
 5. Wait additional 60 seconds
 6. If still no response → proceed to 6.4
@@ -458,12 +453,12 @@ For type: `critical_operation`
 
 If critical operation receives no response after extended timeout:
 
-1. Reject the request via the CLI, and record "timeout" in the audit trail
+1. Reject the request as in 6.2, and record "timeout" in the audit trail
 2. Nothing to move: the request keeps its final status
 3. Log final auto-reject
 4. Notify requester:
    ```
-   CRITICAL request AR-xxx TIMED OUT - auto-rejected.
+   CRITICAL request GR-xxx TIMED OUT - auto-rejected.
    Extended timeout expired (180s total).
    Operation NOT executed.
    ```
@@ -481,7 +476,7 @@ Expected decision format:
 ```json
 {
   "type": "approval_decision",
-  "request_id": "AR-1706795200-abc123",
+  "request_id": "GR-1706795200-abc123",
   "decision": "approved|rejected|revision_needed",
   "reason": "<decision_reason>",
   "feedback": "<optional_feedback_for_revision>",
@@ -496,7 +491,7 @@ Before processing decision:
 
 1. **Check request_id exists in pending list**
 2. **Verify decision is valid value** (approved/rejected/revision_needed)
-3. **Confirm decided_by is "manager"**
+3. **Confirm that the MANAGER sent the message**: the AMP sender is the `manager` that `create` returned. A `decided_by` field in the text proves nothing
 
 If validation fails: Log error, notify AMAMA of invalid decision message.
 
@@ -516,12 +511,12 @@ If validation fails: Log error, notify AMAMA of invalid decision message.
 
 For approved decision:
 ```bash
-# Use the frozen aimaestro-governance.sh CLI (never call the API directly)
-# Approve the request — the CLI records the decision (decided_by/decided_at) server-side
-aimaestro-governance.sh approve AR-xxx --approver "manager"
+# Record the MANAGER's answer and tell the requester
+uv run python scripts/amcos_approval_manager.py respond \
+  --id GR-xxx --decision approved --decided-by manager --comment "<the MANAGER's answer>"
 
 # Log to audit trail
-echo "[$(date -u +"%Y-%m-%dT%H:%M:%SZ")] [AR-xxx] [DECIDE] decision=approved by=manager reason=\"Team needs additional developer\"" >> approval-audit.log
+echo "[$(date -u +"%Y-%m-%dT%H:%M:%SZ")] [GR-xxx] [DECIDE] decision=approved by=manager reason=\"Team needs additional developer\"" >> approval-audit.log
 ```
 
 ---
@@ -530,10 +525,9 @@ echo "[$(date -u +"%Y-%m-%dT%H:%M:%SZ")] [AR-xxx] [DECIDE] decision=approved by=
 
 ### 8.1 Transitioning status to executing
 
-After approval received, the request advances to `executing` server-side once
-the COS begins the operation. The frozen CLI exposes no explicit
-status-set verb for `executing`; treat the successful
-`aimaestro-governance.sh approve …` from §7.4 as the gate, then proceed to
+`executing` is a note in your own audit trail; the server has no such status. The gate is
+the recorded approval from §7.4, or for another host the server status `dual-approved` or
+`executed`. Then proceed to
 delegate the operation (§8.2) and track execution progress locally.
 
 ### 8.2 Delegating execution to appropriate AMCOS agent
@@ -552,14 +546,14 @@ Send execution command via AI Maestro message.
 
 ### 8.3 Monitoring execution progress
 
-Use the `amp-inbox` CLI to check for unread messages. Filter for messages where the content type is `execution_result` and the `request_id` matches the expected request ID (e.g., "AR-xxx").
+Use the `amp-inbox` CLI to check for unread messages. Filter for messages where the content type is `execution_result` and the `request_id` matches the expected request ID (e.g., "GR-xxx").
 
 Expected result format:
 
 ```json
 {
   "type": "execution_result",
-  "request_id": "AR-xxx",
+  "request_id": "GR-xxx",
   "result": "success|failure",
   "error": "<error_message_if_failed>",
   "duration_ms": 6000
@@ -574,11 +568,11 @@ On success:
 2. Nothing to move: the request keeps its final status
 3. Log completion to audit trail:
    ```
-   [2026-02-01T12:00:52Z] [AR-xxx] [EXEC_DONE] result=success duration=6000ms
+   [2026-02-01T12:00:52Z] [GR-xxx] [EXEC_DONE] result=success duration=6000ms
    ```
 4. Notify requester:
    ```
-   Request AR-xxx APPROVED and EXECUTED successfully.
+   Request GR-xxx APPROVED and EXECUTED successfully.
    Operation completed in 6000ms.
    ```
 
@@ -589,7 +583,7 @@ On failure:
 1. Record "failed" in the audit trail
 2. Log failure to audit trail:
    ```
-   [2026-02-01T13:00:10Z] [AR-xxx] [EXEC_DONE] result=failure duration=2000ms error="Directory already exists"
+   [2026-02-01T13:00:10Z] [GR-xxx] [EXEC_DONE] result=failure duration=2000ms error="Directory already exists"
    ```
 3. Initiate rollback (see section 9)
 
@@ -630,18 +624,18 @@ When approved operation fails, retrieve rollback_plan from original request:
 
 Log rollback initiation:
 ```
-[2026-02-01T13:00:11Z] [AR-xxx] [ROLLBACK_START] reason="Execution failed: Directory already exists"
+[2026-02-01T13:00:11Z] [GR-xxx] [ROLLBACK_START] reason="Execution failed: Directory already exists"
 ```
 
 Log each rollback step:
 ```
-[2026-02-01T13:00:12Z] [AR-xxx] [ROLLBACK_STEP] step=1 action="Remove AI Maestro registration" result=success
-[2026-02-01T13:00:13Z] [AR-xxx] [ROLLBACK_STEP] step=2 action="Clean up tmux session" result=success
+[2026-02-01T13:00:12Z] [GR-xxx] [ROLLBACK_STEP] step=1 action="Remove AI Maestro registration" result=success
+[2026-02-01T13:00:13Z] [GR-xxx] [ROLLBACK_STEP] step=2 action="Clean up tmux session" result=success
 ```
 
 Log rollback completion:
 ```
-[2026-02-01T13:00:14Z] [AR-xxx] [ROLLBACK_DONE] result=success
+[2026-02-01T13:00:14Z] [GR-xxx] [ROLLBACK_DONE] result=success
 ```
 
 ### 9.4 Escalating rollback failures immediately
@@ -651,11 +645,11 @@ Log rollback completion:
 1. Record "failed" in the audit trail with `rollback_failed: true` flag
 2. Log rollback failure:
    ```
-   [2026-02-01T13:00:15Z] [AR-xxx] [ROLLBACK_DONE] result=failure error="Cannot remove tmux session: permission denied"
+   [2026-02-01T13:00:15Z] [GR-xxx] [ROLLBACK_DONE] result=failure error="Cannot remove tmux session: permission denied"
    ```
 3. **ESCALATE IMMEDIATELY** to manager via AMAMA with URGENT priority:
    ```
-   CRITICAL: Rollback FAILED for request AR-xxx
+   CRITICAL: Rollback FAILED for request GR-xxx
 
    Operation: <operation>
    Execution error: <execution_error>
@@ -810,22 +804,22 @@ Set `enabled: false` and log revocation:
 **Example complete audit trail for a successful approval**:
 
 ```
-[2026-02-01T12:00:00Z] [AR-1706795200-abc123] [SUBMIT] type=agent_spawn requester=amcos-lifecycle-manager operation="Create worker-dev-001"
-[2026-02-01T12:00:30Z] [AR-1706795200-abc123] [REMIND] count=1 elapsed=30s remaining=90s
-[2026-02-01T12:00:45Z] [AR-1706795200-abc123] [DECIDE] decision=approved by=manager reason="Team needs additional developer"
-[2026-02-01T12:00:46Z] [AR-1706795200-abc123] [EXEC_START] operation="Create worker-dev-001"
-[2026-02-01T12:00:52Z] [AR-1706795200-abc123] [EXEC_DONE] result=success duration=6000ms
+[2026-02-01T12:00:00Z] [GR-1706795200-abc123] [SUBMIT] type=agent_spawn requester=amcos-lifecycle-manager operation="Create worker-dev-001"
+[2026-02-01T12:00:30Z] [GR-1706795200-abc123] [REMIND] count=1 elapsed=30s remaining=90s
+[2026-02-01T12:00:45Z] [GR-1706795200-abc123] [DECIDE] decision=approved by=manager reason="Team needs additional developer"
+[2026-02-01T12:00:46Z] [GR-1706795200-abc123] [EXEC_START] operation="Create worker-dev-001"
+[2026-02-01T12:00:52Z] [GR-1706795200-abc123] [EXEC_DONE] result=success duration=6000ms
 ```
 
 **Example with rollback**:
 
 ```
-[2026-02-01T13:00:00Z] [AR-1706795200-xyz789] [SUBMIT] type=agent_spawn requester=amcos-lifecycle-manager operation="Create worker-dev-002"
-[2026-02-01T13:00:08Z] [AR-1706795200-xyz789] [DECIDE] decision=approved by=manager reason="Additional developer"
-[2026-02-01T13:00:09Z] [AR-1706795200-xyz789] [EXEC_START] operation="Create worker-dev-002"
-[2026-02-01T13:00:10Z] [AR-1706795200-xyz789] [EXEC_DONE] result=failure duration=2000ms error="Directory already exists"
-[2026-02-01T13:00:11Z] [AR-1706795200-xyz789] [ROLLBACK_START] reason="Execution failed: Directory already exists"
-[2026-02-01T13:00:12Z] [AR-1706795200-xyz789] [ROLLBACK_DONE] result=success
+[2026-02-01T13:00:00Z] [GR-1706795200-xyz789] [SUBMIT] type=agent_spawn requester=amcos-lifecycle-manager operation="Create worker-dev-002"
+[2026-02-01T13:00:08Z] [GR-1706795200-xyz789] [DECIDE] decision=approved by=manager reason="Additional developer"
+[2026-02-01T13:00:09Z] [GR-1706795200-xyz789] [EXEC_START] operation="Create worker-dev-002"
+[2026-02-01T13:00:10Z] [GR-1706795200-xyz789] [EXEC_DONE] result=failure duration=2000ms error="Directory already exists"
+[2026-02-01T13:00:11Z] [GR-1706795200-xyz789] [ROLLBACK_START] reason="Execution failed: Directory already exists"
+[2026-02-01T13:00:12Z] [GR-1706795200-xyz789] [ROLLBACK_DONE] result=success
 ```
 
 ### 11.3 Audit trail file location and structure
@@ -882,25 +876,17 @@ Set `enabled: false` and log revocation:
    - Queue message for later retry
    - Log error:
      ```
-     [2026-02-01T12:00:00Z] [AR-xxx] [ERROR] AMAMA unreachable after 3 retries, queued for retry
+     [2026-02-01T12:00:00Z] [GR-xxx] [ERROR] AMAMA unreachable after 3 retries, queued for retry
      ```
    - Notify requester of delay
 
 ### 12.4 Duplicate request ID handling
 
-**Detection**: Request ID already exists
+**Detection**: Two requests for the same operation, or an answer with an id that `status` does not find
 
 **Action**:
-1. Reject duplicate
-2. Generate new request ID:
-   ```bash
-   new_request_id="AR-$(date +%s)-$(openssl rand -hex 3)"
-   ```
-3. Return to requester:
-   ```
-   ERROR: Duplicate request ID AR-xxx
-   Regenerated as AR-yyy, resubmit with new ID
-   ```
+1. Keep the request that the MANAGER answered; record the other one as rejected with the comment "duplicate"
+2. Do not act on an answer whose id has no record: submit the operation again with `create`
 
 ---
 

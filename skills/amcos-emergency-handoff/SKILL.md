@@ -92,15 +92,13 @@ Copy this checklist and track your progress:
 ### Emergency handoff
 
 ```bash
-amp-send.sh apps-svgplayer-development "EMERGENCY: SVG fix (2h)" urgent \
-  '{"type":"emergency-handoff","message":"svgbbox crashed. Fix by 18:00 UTC.","task":"Fix SVG rendering","failed_agent":"libs-svg-svgbbox","deadline":"2025-02-05T18:00:00Z"}'
+amp-send.sh apps-svgplayer-development "EMERGENCY: SVG fix (2h)" "svgbbox crashed. Fix by 18:00 UTC. Task: Fix SVG rendering. Deadline: 2025-02-05T18:00:00Z. Failed agent: libs-svg-svgbbox." --priority urgent --type handoff
 ```
 
 ### Task blocker routing
 
 ```bash
-amp-send.sh amama-assistant-manager "BLOCKER: API key needed" high \
-  '{"type":"blocker-escalation","message":"API key needed, user must provide.","blocker_type":"user-decision","impact":"Deploy blocked","escalated_from":"amoa-deployment"}'
+amp-send.sh amama-assistant-manager "BLOCKER: API key needed" "API key needed, user must provide. Impact: Deploy blocked." --priority high --type alert
 ```
 
 ## Checklist
