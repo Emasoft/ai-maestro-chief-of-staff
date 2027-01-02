@@ -2,12 +2,27 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.38.0] - 2027-01-02
+
+### Documentation
+
+- Check again after the warning, and send through the COS (#34)
+- Ask the target COS before the MANAGER (#36)
+
+### Refactor
+
+- Remove ten unused scripts and four unused templates (#34)
+
 ## [2.37.6] - 2027-01-02
 
 ### Documentation
 
 - Correct the last approval states and manual request (#35)
 - Ask first, because one approval moves the agent (#36)
+
+### Miscellaneous
+
+- V2.37.6
 
 ## [2.37.5] - 2027-01-02
 
