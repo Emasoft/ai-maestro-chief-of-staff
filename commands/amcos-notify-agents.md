@@ -59,7 +59,7 @@ For each target agent, send a notification message via `amp-send <recipient> "<s
 
 ```bash
 # Notify specific agents about skill installation
-/amcos-notify-agents --agents helper-python,frontend-ui --operation skill-install --message "Installing new validation skill in 60 seconds"
+/amcos-notify-agents --agents helper-python,frontend-ui --operation skill-install --message "Installing new validation skill in 120 seconds"
 
 # Notify all agents about system maintenance
 /amcos-notify-agents --all --operation maintenance --message "System maintenance starting in 5 minutes"
@@ -123,7 +123,7 @@ This command is implemented by:
 ================================================================================
 
   Operation: skill-install
-  Message: Installing new validation skill in 60 seconds
+  Message: Installing new validation skill in 120 seconds
   Require Ack: Yes
 
   Sending notifications...

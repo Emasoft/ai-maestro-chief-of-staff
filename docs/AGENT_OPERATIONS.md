@@ -29,8 +29,8 @@
 | Architect | `<project>-architect` | `svgbbox-architect` |
 | Integrator | `<project>-integrator` | `svgbbox-integrator` |
 | Programmer | `<project>-impl-<instance>` | `svgbbox-impl-01` |
-| Chief of Staff | `cos-<team>` when the server creates it with the team, else the name the MANAGER chose | `amcos-chief-of-staff-one` |
-| Manager | chosen by the user | `amama-assistant-manager` |
+| Chief of Staff | `cos-<team>` when the server creates it with the team | `cos-svgbbox-library-team` (the examples below use `amcos-chief-of-staff-one`) |
+| Manager | no rule here; read `managerName` from `aimaestro-governance.sh status` | `amama-assistant-manager` |
 
 ---
 

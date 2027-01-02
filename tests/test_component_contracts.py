@@ -647,9 +647,26 @@ def test_main_agents_are_called_by_their_real_name() -> None:
     assert not offenders, f"main agent(s) that no role plugin has: {offenders}"
 
 
-def test_pre_operation_reply_time_is_the_same_everywhere() -> None:
-    """120 seconds with reminders at 30, 60 and 90; half the pages said 60 seconds (#34)."""
+def test_planned_interruptions_give_120_seconds() -> None:
+    """120 seconds with reminders at 30, 60 and 90 before a planned hibernate, restart or stop (#34).
+
+    Pages said 30 or 60 seconds, so an agent could be cut off while it saved its work.
+    An agent that already stopped answering gets the shorter recovery warning.
+    """
     lines = _taught_lines()
+    short_notice = re.compile(
+        r"(?:hibernat|terminat|restart)[a-z]*\b[^|]{0,60}?\bin (?:30|60) ?s|\b(?:30|60) second notice"
+        r"|(?:hibernation|termination|restart): (?:30|60) ?s",
+        re.IGNORECASE,
+    )
+    offenders = [where for where, line in lines if short_notice.search(line) and "unresponsive" not in line]
+    assert not offenders, f"line(s) give an agent less than 120 seconds: {offenders}"
+    procedures = [p for name in ("op-hibernate-agent", "op-terminate-agent", "op-restart-agent-plugin") for p in sorted(SKILLS_DIR.glob(f"*/references/{name}.md"))]
+    assert len(procedures) == 9
+    for p in procedures:
+        text = p.read_text(encoding="utf-8")
+        assert not re.search(r"Wait (?:30|60) seconds", text), f"{p.relative_to(PLUGIN_ROOT)}: waits less than it announced"
+        assert "up to 120 seconds" in text, f"{p.relative_to(PLUGIN_ROOT)}: does not wait for the reply"
     offenders = [where for where, line in lines if re.search(r"15s[,/] ?30s[,/] ?45s", line)]
     assert not offenders, f"line(s) teach the retired reminder times: {offenders}"
     rows = [(where, line) for where, line in lines if line.startswith("| Pre-operation ACK |")]

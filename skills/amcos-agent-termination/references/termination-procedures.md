@@ -107,7 +107,7 @@ design/memory/agents/
 **Graceful Termination:**
 
 Send via the `amp-send` CLI:
-`amp-send code-impl-01 "Termination Request" "Please save state and terminate gracefully. reason: Task completed, graceful: true, timeout: 60" --type request --priority high`
+`amp-send code-impl-01 "Termination Request" "Please save state and terminate gracefully. reason: Task completed, graceful: true, timeout: 120" --type request --priority high`
 
 **Verify**: confirm delivery via the `amp-inbox` CLI.
 
@@ -136,7 +136,7 @@ Send via the `amp-send` CLI:
 }
 ```
 
-**Timeout:** 60 seconds for graceful, 10 seconds for forced
+**Timeout:** 120 seconds for graceful, 10 seconds for forced
 
 ### 2.3.5 Registry cleanup
 
@@ -173,7 +173,7 @@ After recording termination, remove from active agents list.
 4. Agent sends confirmation
 5. Agent stops
 
-**Timeout:** 60 seconds (configurable)
+**Timeout:** 120 seconds (configurable)
 
 ### Forced Termination
 

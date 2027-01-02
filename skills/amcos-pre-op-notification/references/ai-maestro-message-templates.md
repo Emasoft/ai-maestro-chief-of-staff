@@ -82,7 +82,7 @@ amp-send.sh "<target-agent>" "NOTICE: <operation_type> in <seconds>s" "Operation
   --priority high --type notification
 ```
 
-**Standard countdown times:** Hibernation: 30s, Termination: 30s, Project move: 60s.
+**Standard countdown:** 120s for hibernation, termination, restart and project move, with reminders at 30s, 60s and 90s. Go ahead as soon as the agent replies.
 
 ---
 

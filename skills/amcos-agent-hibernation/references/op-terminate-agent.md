@@ -75,13 +75,13 @@ Send via the `amp-send` CLI: `amp-send <target-session> "Termination Notice" "<m
 - **Recipient**: the target agent session name
 - **Subject**: `Termination Notice`
 - **Priority**: `urgent`
-- **Content**: type `hibernation-warning`, informing the agent it will be terminated in 60 seconds and should complete any final cleanup
+- **Content**: type `hibernation-warning`, informing the agent it will be terminated in 120 seconds, or as soon as it replies 'ok', and should complete any final cleanup
 
 **Verify**: confirm message delivery via `amp-send`'s output (message id).
 
 ### Step 4: Execute Termination
 
-Use the `ai-maestro-agents-management` skill to terminate the agent with confirmation.
+Wait for the agent's reply, up to 120 seconds, with reminders at 30, 60 and 90 seconds. Then use the `ai-maestro-agents-management` skill to terminate the agent with confirmation.
 
 If graceful termination fails, use the force option if available.
 
@@ -109,7 +109,7 @@ Copy this checklist and track your progress:
 - [ ] Verify agent has no pending work
 - [ ] Request status confirmation from agent
 - [ ] Save final state if needed
-- [ ] Send termination warning (60 second notice)
+- [ ] Send termination warning (120 second notice)
 - [ ] Wait for agent acknowledgment or timeout
 - [ ] Execute termination via `ai-maestro-agents-management` skill with confirmation
 - [ ] Verify agent status is "terminated" or session gone
@@ -129,12 +129,12 @@ For agent `dev-backend-alice`:
    - **Priority**: `high`
    - **Content**: type `status-request`, message: "Please confirm all tasks are complete."
 2. Wait for response confirming work is done
-3. Send via the `amp-send` CLI: `amp-send dev-backend-alice "Termination Notice" "Termination in 60 seconds." --type notification --priority urgent`
+3. Send via the `amp-send` CLI: `amp-send dev-backend-alice "Termination Notice" "Termination in 120 seconds. Finish your cleanup and reply ok." --type notification --priority urgent`
    - **Recipient**: `dev-backend-alice`
    - **Subject**: `Termination Notice`
    - **Priority**: `urgent`
-   - **Content**: type `hibernation-warning`, message: "Termination in 60 seconds."
-4. Wait 60 seconds
+   - **Content**: type `hibernation-warning`, message: "Termination in 120 seconds. Finish your cleanup and reply ok."
+4. Wait for the reply, up to 120 seconds, with reminders at 30, 60 and 90 seconds
 5. Use the `ai-maestro-agents-management` skill to terminate agent `dev-backend-alice` with confirmation
 6. Update registry:
    ```bash

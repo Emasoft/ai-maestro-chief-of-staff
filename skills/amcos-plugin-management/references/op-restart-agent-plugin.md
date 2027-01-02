@@ -58,11 +58,11 @@ Via the `amp-send` CLI: `amp-send <recipient> "<subject>" "<message>" [--type T]
 - **Recipient**: the target agent session name
 - **Subject**: `Restart Warning`
 - **Priority**: `urgent`
-- **Content**: type `hibernation-warning`, informing the agent it will restart in 30 seconds for plugin changes and should save current state
+- **Content**: type `hibernation-warning`, informing the agent it will restart in 120 seconds for plugin changes, or as soon as it replies 'ok', and should save current state
 
 #### Step 2: Wait for Acknowledgment
 
-Wait 30 seconds for the agent to save state.
+Wait for the agent's reply, up to 120 seconds, with reminders at 30, 60 and 90 seconds.
 
 #### Step 3: Execute Restart
 
@@ -121,10 +121,10 @@ For agent `dev-backend-alice`:
 
 1. Via the `amp-send` CLI, send a restart warning:
    - **Recipient**: `dev-backend-alice`
-   - **Subject**: `Restart in 30s`
+   - **Subject**: `Restart in 120s`
    - **Priority**: `urgent`
-   - **Content**: type `hibernation-warning`, message: "Restarting for plugin update."
-2. Wait 30 seconds
+   - **Content**: type `hibernation-warning`, message: "Restarting for plugin update. Save your state and reply ok."
+2. Wait for the reply, up to 120 seconds, with reminders at 30, 60 and 90 seconds
 3. Use the `ai-maestro-agents-management` skill to restart agent `dev-backend-alice`
 4. Wait for restart to complete
 5. Use the `ai-maestro-agents-management` skill to check that the agent is online
@@ -140,8 +140,8 @@ For agents `dev-backend-alice` and `dev-frontend-bob`:
 
 1. Via the `amp-send` CLI, send restart warnings to each agent:
    - **Priority**: `urgent`
-   - **Content**: type `hibernation-warning`, message: "Batch restart for plugin updates in 30s."
-2. Wait 30 seconds
+   - **Content**: type `hibernation-warning`, message: "Batch restart for plugin updates in 120s. Save your state and reply ok."
+2. Wait for every agent's reply, up to 120 seconds, with reminders at 30, 60 and 90 seconds
 3. Use the `ai-maestro-agents-management` skill to restart each agent
 4. Wait for all agents to come back online
 5. Use the `ai-maestro-agents-management` skill to check each agent's status

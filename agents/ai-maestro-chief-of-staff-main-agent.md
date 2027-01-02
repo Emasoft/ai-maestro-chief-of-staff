@@ -642,8 +642,8 @@ Send via the `amp-send` CLI: `amp-send <recipient> "<subject>" "<message>" [--ty
 
 **Steps:**
 1. Delegate to **amcos-approval-coordinator** to request approval from AMAMA
-2. If approved, send notification to agent: "You will be terminated in 30s. Save state."
-3. Wait 30 seconds for agent to save state
+2. If approved, send notification to agent: "You will be terminated in 120 seconds. Save your state and reply ok."
+3. Wait for the reply, up to 120 seconds, with reminders at 30, 60 and 90 seconds
 4. Use the `ai-maestro-agents-management` skill to terminate the agent
 5. Verify the agent session is removed and deregistered
 6. Remove agent from team registry

@@ -61,7 +61,7 @@ Send via the `amp-send` CLI (`amp-send <recipient> "<subject>" "<message>" --typ
 - **Recipient**: the target agent session name
 - **Subject**: `Hibernation Notice`
 - **Priority**: `high`
-- **Content**: type `hibernation-warning`, informing the agent it will be hibernated in 30 seconds and should save any transient state
+- **Content**: type `hibernation-warning`, informing the agent it will be hibernated in 120 seconds, or as soon as it replies 'ok', and should save any transient state
 
 **Verify**: confirm message delivery via `amp-send`'s delivery confirmation output.
 
@@ -77,7 +77,7 @@ Send via the `amp-send` CLI (`amp-send <recipient> "<subject>" "<message>" --typ
 
 ### Step 4: Execute Hibernation
 
-Use the `ai-maestro-agents-management` skill to hibernate the agent.
+Wait for the agent's reply, up to 120 seconds, with reminders at 30, 60 and 90 seconds. Then use the `ai-maestro-agents-management` skill to hibernate the agent.
 
 This suspends the tmux session while preserving state.
 
@@ -97,7 +97,7 @@ sending a message via the `amp-send` CLI instead.
 Copy this checklist and track your progress:
 
 - [ ] Verify agent is idle (no active tasks)
-- [ ] Send hibernation warning (30 second notice) via `amp-send`
+- [ ] Send hibernation warning (120 second notice) via `amp-send`
 - [ ] Request state capture from agent via `amp-send`
 - [ ] Wait for state capture confirmation
 - [ ] Execute hibernation via `ai-maestro-agents-management` skill
@@ -121,8 +121,8 @@ For agent `dev-frontend-bob`:
    - **Recipient**: `dev-frontend-bob`
    - **Subject**: `Hibernation Notice`
    - **Priority**: `high`
-   - **Content**: type `hibernation-warning`, message: "End of day hibernation in 30 seconds."
-4. Wait 30 seconds
+   - **Content**: type `hibernation-warning`, message: "End of day hibernation in 120 seconds. Save your state and reply ok."
+4. Wait for the reply, up to 120 seconds, with reminders at 30, 60 and 90 seconds
 5. Use the `ai-maestro-agents-management` skill to hibernate agent `dev-frontend-bob`
 6. Use the `ai-maestro-agents-management` skill to confirm that the agent is hibernated. Write nothing to the registry
 7. Log the event (no `log` subcommand exists — send a team notification via

@@ -59,8 +59,8 @@
 - [ ] If approved, continue
 
 **Notify agent of termination:**
-- [ ] Send notification to agent: "You will be terminated in 30 seconds. Save state and prepare for shutdown."
-- [ ] Wait 30 seconds for agent to save state
+- [ ] Send notification to agent: "You will be terminated in 120 seconds. Save your state and reply ok."
+- [ ] Wait for the reply, up to 120 seconds, with reminders at 30, 60 and 90 seconds
 
 **Execute termination:**
 - [ ] Use the `ai-maestro-agents-management` skill to terminate the agent by name
@@ -87,8 +87,8 @@
 - [ ] Create hibernation directory: `mkdir -p $CLAUDE_PROJECT_DIR/.ai-maestro/hibernated-agents/<agent-name>/`
 
 **Notify agent:**
-- [ ] Send message to agent: "You will be hibernated due to inactivity. Save state."
-- [ ] Wait 30 seconds for agent to prepare
+- [ ] Send message to agent: "You will be hibernated due to inactivity. Save your state and reply ok."
+- [ ] Wait for the reply, up to 120 seconds, with reminders at 30, 60 and 90 seconds
 
 **Execute hibernation:**
 - [ ] Save agent context to disk
