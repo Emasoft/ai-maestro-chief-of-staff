@@ -2,11 +2,26 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.39.0] - 2027-01-02
+
+### Bug Fixes
+
+- List only requests that still wait; working tracking commands (#37)
+
+### Documentation
+
+- No answer is never an approval; confirm a save before stopping (#37, #34)
+- Finish the no-answer rule on the pages the last commit missed (#37)
+
 ## [2.38.5] - 2027-01-02
 
 ### Documentation
 
 - Hibernate an agent only after it confirms its state is saved (#34)
+
+### Miscellaneous
+
+- V2.38.5
 
 ## [2.38.4] - 2027-01-02
 
