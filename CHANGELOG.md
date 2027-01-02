@@ -2,11 +2,21 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.38.3] - 2027-01-02
+
+### Documentation
+
+- One reply time, one agent-naming rule, real --agent names (#34)
+
 ## [2.38.2] - 2027-01-02
 
 ### Documentation
 
 - Ask the MANAGER one yes/no question per request (#34)
+
+### Miscellaneous
+
+- V2.38.2
 
 ## [2.38.1] - 2027-01-02
 
