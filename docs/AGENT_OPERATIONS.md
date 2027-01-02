@@ -543,7 +543,7 @@ What the COS needs to know operationally:
 | `scripts/amcos_team_registry.py` | Team registry management |
 | `scripts/amcos_download.py` | Plugin download utility |
 
-> **Note**: This section lists key hook and utility scripts. The other scripts are in the `scripts/` directory. Agents are created, hibernated, woken and deleted with the `ai-maestro-agents-management` skill, and messages are sent with the `amp-*` CLIs; this plugin has no scripts for that.
+> **Note**: This section lists key hook and utility scripts. The other scripts are in the `scripts/` directory. Agents are hibernated, woken and deleted with the `ai-maestro-agents-management` skill, and other messages are sent with the `amp-*` CLIs. Two scripts do more: `amcos_team_registry.py add-agent` registers a new agent in a team, and `amcos_approval_manager.py` sends approval requests to the MANAGER.
 
 ---
 

@@ -195,11 +195,11 @@ FAILURE_DETECTED
                     - Orchestrator (AMOA) for task reassignment
                     - Manager (AMAMA) for critical failure
                     |
-                    +-- Check recovery policy
+                    +-- Look for a MANAGER mandate
                         |
-                        +-- Auto-replace authorized? --> Route to lifecycle-manager
+                        +-- Mandate covers this replacement? --> Route to lifecycle-manager
                         |
-                        +-- Approval required? --> Request approval from AMAMA
+                        +-- No mandate? --> Request approval from AMAMA
 ```
 
 ### 3.2 Transient Recovery (Automatic)
@@ -248,13 +248,13 @@ FAILURE_DETECTED
    - **Priority**: `urgent`
    - **Content**: type `failure-report`, message: "Agent [agent-name] has TERMINAL failure. Assigned tasks need reassignment."
 
-2. Send via the `amp-send` CLI to notify the manager for critical failure:
-   - **Recipient**: `amama-assistant-manager` (or the manager session name)
-   - **Subject**: `CRITICAL: Agent Failure`
-   - **Priority**: `urgent`
-   - **Content**: type `critical-failure`, message: "Agent [agent-name] has experienced TERMINAL failure. Classification: [reason]. Recovery options: 1) Replace agent, 2) Reassign tasks only, 3) Manual investigation. Awaiting approval."
+2. Ask the MANAGER. The script finds the MANAGER, sends the request and records it:
+   ```bash
+   uv run python scripts/amcos_approval_manager.py create --type replace --risk high --agent <agent-name> \
+     --reason "TERMINAL failure: <reason>. Recovery attempts: <n>. Orphaned tasks: <list>. Options: replace, reassign the tasks only, or investigate."
+   ```
 
-3. Check the recovery policy file at `$CLAUDE_PROJECT_DIR/thoughts/shared/recovery-policy.json`. If `auto_replace_on_terminal` is true, proceed with automatic replacement via the `ai-maestro-agents-management` skill. Otherwise, wait for manager approval by polling inbox.
+3. Wait for the MANAGER's answer to the returned `request_id`, unless a MANAGER mandate (R30) already covers this replacement. `auto_replace_on_terminal: true` in the recovery policy file is not an approval.
 
 **Required notifications:**
 - Orchestrator: Task reassignment
@@ -333,7 +333,7 @@ This file must be accessible to the Recovery Coordinator agent.
 
 | Parameter | Type | Description |
 |-----------|------|-------------|
-| `auto_replace_on_terminal` | boolean | If true, automatically replace agents on terminal failure without approval |
+| `auto_replace_on_terminal` | boolean | If true, replace without asking again, but only when a MANAGER mandate (R30) covers the replacement. The file alone approves nothing |
 | `max_auto_recovery_attempts` | integer | Max retries before escalating to next failure level |
 | `transient_retry_count` | integer | Number of retries for transient failures |
 | `transient_retry_backoff_seconds` | integer | Base delay between transient retries (exponential backoff) |
@@ -345,8 +345,7 @@ This file must be accessible to the Recovery Coordinator agent.
 | `notify_orchestrator_on` | array | Failure types that trigger orchestrator notification |
 
 **Safety recommendation:**
-- Set `auto_replace_on_terminal: false` in production
-- Require manual approval for terminal failures to prevent cascading issues
+- Keep `auto_replace_on_terminal: false`, also to prevent cascading issues
 
 ---
 
@@ -443,16 +442,15 @@ Send via the `amp-send` CLI:
 
 **Purpose**: Get human approval for terminal recovery actions.
 
-Send via the `amp-send` CLI:
-- **Recipient**: `amama-assistant-manager` (or the manager session name)
-- **Subject**: `CRITICAL: Agent Terminal Failure`
-- **Priority**: `urgent`
-- **Content**: type `critical-failure`, message: "Agent [agent-name] has experienced TERMINAL failure requiring approval." Include `failed_agent`, `failure_classification`: "TERMINAL`, `failure_reason`, `recovery_attempts` count, `orphaned_tasks` list, `recovery_options` array listing "replace", "reassign_only", and "investigate" options with descriptions, `awaiting`: "approval".
+```bash
+uv run python scripts/amcos_approval_manager.py create --type replace --risk high --agent <agent-name> \
+  --reason "TERMINAL failure: <reason>. Recovery attempts: <n>. Orphaned tasks: <list>. Options: replace, reassign the tasks only, or investigate."
+```
 
-**Verify**: confirm message delivery via the `amp-send` CLI's confirmation output.
+**Verify**: `success` and `message_sent` are true. Keep the returned `request_id`.
 
 **When to send:**
-- TERMINAL failures when `auto_replace_on_terminal: false`
+- TERMINAL failures that no MANAGER mandate covers
 - Repeated RECOVERABLE failures (3+ attempts)
 
 ### 7.4 Requesting Agent Replacement
@@ -466,7 +464,7 @@ Use the `ai-maestro-agents-management` skill to:
 
 **When to execute:**
 - After manager approval OR
-- When `auto_replace_on_terminal: true`
+- When a MANAGER mandate (R30) covers the replacement
 
 ---
 

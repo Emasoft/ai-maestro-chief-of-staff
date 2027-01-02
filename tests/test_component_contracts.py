@@ -542,7 +542,7 @@ def test_approval_requests_go_through_the_approval_script() -> None:
         for i, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1)
         if re.search(
             r"\*\*Subject\*\*: `\[?(approval (required|request|needed)|GovernanceRequest)|amp-send.*approval required"
-            r"|type `approval[-_]request`|send_approval_request\(",
+            r"|type `(approval[-_]request|critical-failure)`|send_approval_request\(",
             line,
             re.IGNORECASE,
         )
