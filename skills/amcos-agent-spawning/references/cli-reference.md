@@ -269,8 +269,7 @@ Use the skill to add a single tag without replacing existing tags, or to remove 
 ### 8.1 Filtering by agent status (active/idle/offline)
 
 Use the `ai-maestro-agents-management` skill to list agents, optionally filtering by status:
-- **active**: agents running a turn
-- **idle**: agents waiting for input
+- **active**, **idle**: agents the registry marks as active or idle
 - **offline**: agents with no session: hibernated, crashed or never woken
 - **deleted**: deleted agents
 - **all**: all agents regardless of status
@@ -311,7 +310,7 @@ Read the state with `aimaestro-agent.sh hibernation` (`--json` for scripts). The
 
 | State | Description | tmux Session | Registry `status` |
 |-------|-------------|--------------|-------------------|
-| **running** | Running in tmux session | Exists | `active` or `idle` |
+| **running** | Running in tmux session | Exists | not `offline` |
 | **hibernated** | Cleanly suspended; healthy | Does not exist | `offline` |
 | **crashed** | Session ended without a clean hibernation | Does not exist | `offline` |
 | **never_woken** | Registered but never started | Does not exist | `offline` |

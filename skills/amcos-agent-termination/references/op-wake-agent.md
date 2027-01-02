@@ -75,7 +75,7 @@ This resumes the suspended tmux session.
 Use the `ai-maestro-agents-management` skill to check that the agent is online.
 
 Then send a wake notification via the `amp-send` CLI:
-`amp-send <agent-session-name> "Wake Confirmation" "<message informing the agent it has been woken from hibernation and asking it to confirm it is operational>" --type wake-notification --priority high`
+`amp-send <agent-session-name> "Wake Confirmation" "<message informing the agent it has been woken from hibernation and asking it to confirm it is operational>" --type notification --priority high`
 
 **Verify**: confirm delivery via the `amp-inbox` CLI (check the agent's sent-messages record).
 
@@ -129,7 +129,7 @@ For agent `dev-frontend-bob`:
 3. Use the `ai-maestro-agents-management` skill to wake agent `dev-frontend-bob`
 4. Use the `ai-maestro-agents-management` skill to verify that the agent is online
 5. Send a wake notification via the `amp-send` CLI:
-   `amp-send dev-frontend-bob "Good Morning - Wake Notification" "You have been woken for the morning work session. Please confirm operational and restore your previous context." --type wake-notification --priority high`
+   `amp-send dev-frontend-bob "Good Morning - Wake Notification" "You have been woken for the morning work session. Please confirm operational and restore your previous context." --type notification --priority high`
 6. Use the `ai-maestro-agents-management` skill to confirm that the agent is awake. Write nothing to the registry
 7. Log the event (no `log` subcommand exists — send a team notification via
    the `amp-send` CLI instead): "Morning work session start."

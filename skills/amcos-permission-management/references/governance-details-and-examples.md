@@ -17,9 +17,12 @@
 
 ## GovernanceRequest Payload
 
+This is the record you keep and send to the MANAGER by AMP. It is not the server's payload, which is
+`{"agentId": "<uuid>", …}` and only exists for an agent on another host.
+
 ```json
 {
-  "requestId": "GR-<timestamp>-<random>",
+  "request_id": "GR-<timestamp>-<random>",
   "type": "agent_spawn|agent_terminate|agent_hibernate|agent_wake|plugin_install|critical_operation",
   "sourceCOS": "<chief-of-staff-session>",
   "sourceManager": "<source-manager-session>",
@@ -59,7 +62,7 @@ The GovernanceRequest API may rate-limit submissions:
 ```yaml
 audit_trail:
   - timestamp: "ISO-8601"
-    requestId: "GR-..."
+    request_id: "GR-..."
     operation: "spawn|terminate|hibernate|wake|plugin_install|critical"
     scope: "local|cross-team"
     status: "pending|local-approved|remote-approved|dual-approved|executed|rejected"
@@ -78,16 +81,16 @@ audit_trail:
 Copy this checklist and track your progress:
 
 - [ ] Identify operation requiring approval and risk level
-- [ ] Submit GovernanceRequest via the CLI (`aimaestro-governance.sh request --type <T> …`; auth via AID — R28, no password)
-- [ ] Send AMP notification to manager
-- [ ] Wait for manager decision (poll `aimaestro-governance.sh requests --status pending` or use `amcos_approval_manager.py wait`)
+- [ ] Submit it with `amcos_approval_manager.py create` (asks the MANAGER by AMP; with `--target-host` it also files the request on the server)
+- [ ] Check that `message_sent` is true
+- [ ] Wait for the MANAGER's answer in `amp-inbox` and record it with `amcos_approval_manager.py respond`; for another host use `amcos_approval_manager.py wait`
 - [ ] On approval: execute the operation
 - [ ] On rejection: log reason and notify requester
 - [ ] Update local YAML audit trail
 
 ## API Response (Primary)
 
-When the AI Maestro server is reachable, the authoritative response comes through `aimaestro-governance.sh`:
+For a request to another host, `amcos_approval_manager.py status --id <request_id>` merges the server's state, which always wins:
 
 ```json
 {
@@ -97,33 +100,36 @@ When the AI Maestro server is reachable, the authoritative response comes throug
   "decided_by": "user",
   "decided_at": "2026-02-27T10:30:00Z",
   "api_synced": true,
-  "_source": "api"
+  "_source": "merged"
 }
 ```
 
 ## Offline Degradation
 
-When the API is unreachable, responses include `"api_synced": false` and `"_source": "local-only"`.
-Run `amcos_approval_manager.py sync` to reconcile once the API is available.
+A same-host request always shows `"api_synced": false` and `"_source": "local-only"`: the MANAGER has it, the
+server does not. A cross-host request shows this only if the server was unreachable; run
+`amcos_approval_manager.py sync` once it is back. Your `request_id` stays valid.
 
 ## Example 1: Spawn Agent (Local, Same Team)
 
 ```
-PROCEDURE 1 -> aimaestro-governance.sh request --type agent_spawn \
-                 --target-host <H> --requested-by amcos-chief-of-staff --role chief-of-staff \
-                 --agent worker-impl-03   (operation: spawn, scope: local)
-PROCEDURE 2 -> Poll: pending -> local-approved (sourceManager approved in 15s)
-Result: status=dual-approved (local ops need only sourceManager)
+PROCEDURE 1 -> amcos_approval_manager.py create --type spawn \
+                 --agent worker-impl-03 --reason "..."   (scope: local)
+PROCEDURE 2 -> amp-inbox: the MANAGER approved after 15s
+            -> amcos_approval_manager.py respond --id <request_id> --decision approved --comment "..."
+Result: status=local-approved (local ops need only sourceManager)
 -> Proceed with agent spawn
 ```
 
 ## Example 2: Cross-Team Plugin Install
 
+The agent is on another host, so the request also goes to the server.
+
 ```
-PROCEDURE 1 -> aimaestro-governance.sh request --type plugin_install \
-                 --target-host <maestro-api-host> --requested-by amcos-chief-of-staff \
-                 --role chief-of-staff --payload-json '{"operation":"configure-agent"}'
-                 (scope: cross-team; sourceTeam: svgbbox-library-team, targetTeam: maestro-api-team)
+PROCEDURE 1 -> amcos_approval_manager.py create --type configure-agent --scope cross-team \
+                 --agent api-impl-01 --reason "..." --target-host <maestro-api-host> \
+                 --payload-json '{"agentId":"<uuid>","configuration":{"operation":"add-plugin","scope":"local","plugins":["<plugin>"]}}'
+                 (sourceTeam: svgbbox-library-team, targetTeam: maestro-api-team)
 PROCEDURE 2 -> Poll: pending -> local-approved -> remote-approved -> dual-approved
 PROCEDURE 3 -> 60s reminder sent to targetManager (no response yet)
 Result: status=dual-approved after 75s

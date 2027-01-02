@@ -94,14 +94,12 @@ Via the `amp-send` CLI: `amp-send <recipient> "<subject>" "<message>" [--type T]
 ### Step 5: Register Pending Approval
 
 ```bash
-# Use the frozen aimaestro-governance.sh CLI (never call the API directly)
-# Register the pending approval request — the CLI sets status=pending server-side
-aimaestro-governance.sh request \
+# Does steps 2 to 5 in one call: makes the request id, asks the MANAGER by AMP and records the request.
+# The server is not involved: it takes requests for another host only.
+uv run python scripts/amcos_approval_manager.py create \
   --type "$OPERATION_TYPE" \
-  --target-host "$TARGET_HOST" \
-  --requested-by "amcos-chief-of-staff" \
-  --role "chief-of-staff" \
-  --agent "$TARGET"
+  --agent "$TARGET" \
+  --reason "$JUSTIFICATION"
 ```
 
 ### Step 6: Await Response

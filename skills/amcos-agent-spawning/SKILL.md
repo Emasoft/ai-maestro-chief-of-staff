@@ -49,7 +49,7 @@ Required: `repo`, `project`, `read:project`. If missing, request human to run `g
 3. **Choose session name** - Format: `<role-prefix>-<project>-<descriptive>` (must be unique)
 4. **Setup plugin** - Copy from `$HOME/.claude/plugins/cache/ai-maestro/<plugin>/<latest>/` to `$HOME/agents/<session>/.claude/plugins/<plugin>/`
 5. **Create instance** via `ai-maestro-agents-management` skill with args: `--dangerously-skip-permissions --chrome --add-dir /tmp --plugin-dir <path> --agent <agent-name>`
-6. **Verify** agent appears online in agent list
+6. **Verify** the agent's state is `running`
 7. **Register** via `uv run python scripts/amcos_team_registry.py add-agent`
 8. **Send welcome message** via the `amp-send` CLI
 

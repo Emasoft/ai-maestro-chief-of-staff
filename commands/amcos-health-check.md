@@ -131,7 +131,7 @@ With `--verbose` flag, additional metrics are shown:
   "agents": [
     {
       "name": "backend-api",
-      "status": "online",
+      "state": "running",
       "health": "HEALTHY",
       "lastHeartbeat": "2026-03-01T10:30:45Z",
       "heartbeatAge": 2,

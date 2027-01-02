@@ -31,7 +31,7 @@ Handles clean shutdown of agent instances including work verification, state pre
 1. **Request GovernanceRequest approval** - Submit termination request to sourceManager via `amcos-permission-management` skill. BLOCK until approved. Do NOT proceed without approval.
 2. **Verify work complete** - Confirm no pending tasks or uncommitted work
 3. **Save final state** - Request agent to save context/progress to handoff file
-4. **Send termination warning** via the `amp-send` CLI: `amp-send <recipient> "<subject>" "<message>" --type hibernation-warning`
+4. **Send termination warning** via the `amp-send` CLI: `amp-send <recipient> "<subject>" "<message>" --type notification`
 5. **Execute termination** via `ai-maestro-agents-management` skill (requires confirmation)
 6. **Update registry** - `uv run python scripts/amcos_team_registry.py remove-agent`
 7. **Cleanup resources** - Verify tmux session gone, temp directories cleaned

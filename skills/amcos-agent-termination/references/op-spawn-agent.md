@@ -102,7 +102,7 @@ uv run python scripts/amcos_team_registry.py add-agent \
 ### Step 6: Send Welcome Message
 
 Send a welcome message via the `amp-send` CLI:
-`amp-send <new-agent-session-name> "Welcome - Agent Created" "<informing the agent it has been created and registered, and is awaiting role assignment from the orchestrator>" --type team-notification --priority high`
+`amp-send <new-agent-session-name> "Welcome - Agent Created" "<informing the agent it has been created and registered, and is awaiting role assignment from the orchestrator>" --type notification --priority high`
 
 **Verify**: confirm delivery via the `amp-inbox` CLI.
 

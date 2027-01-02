@@ -222,7 +222,7 @@ Example response for online agent:
 ```json
 {
   "session_name": "libs-svg-svgbbox",
-  "status": "online",
+  "state": "running",
   "last_seen": "2025-01-15T10:30:00Z",
   "registered_at": "2025-01-15T08:00:00Z",
   "host": "workstation-1",

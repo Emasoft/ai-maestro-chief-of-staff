@@ -33,7 +33,7 @@ This skill is **TEAM-SCOPED**: you can only initiate transfers OUT of your team 
 
 1. Identify the agent to transfer and the target team
 2. Verify the agent is active in your team and the target team has capacity
-3. Submit a TransferRequest via `aimaestro-governance.sh request --type agent-transfer` (the generic governance-request path; auth resolved internally)
+3. Submit a TransferRequest via `aimaestro-governance.sh transfer create` (auth resolved internally; all ids are UUIDs)
 4. Obtain source manager approval (your side)
 5. Notify target team manager via AMP and await their approval
 6. Once dual-approved, the system executes the transfer automatically
@@ -45,7 +45,7 @@ Copy this checklist and track your progress:
 
 - [ ] Confirm agent is active in source team
 - [ ] Verify target team exists and has capacity
-- [ ] Submit TransferRequest and obtain requestId
+- [ ] Submit TransferRequest and keep its `id`
 - [ ] Get source and target manager approvals
 - [ ] Verify transfer executed and rosters updated
 
@@ -75,11 +75,11 @@ Copy this checklist and track your progress:
 **Input:** Transfer agent `libs-svg-renderer` from team `libs-svg` to team `apps-editor`
 
 ```bash
-aimaestro-governance.sh request --type agent-transfer \
-  --payload-json '{"operation":"agent-transfer","agent":"libs-svg-renderer","sourceTeam":"libs-svg","targetTeam":"apps-editor"}'
+aimaestro-governance.sh transfer create --agent <agent-uuid> \
+  --from-team <libs-svg-uuid> --to-team <apps-editor-uuid> --note "Needed for the editor release"
 ```
 
-**Expected result:** `{"requestId": "tr-0017", "state": "pending"}` then after dual approval: `{"state": "executed"}`
+**Expected result:** `{"success": true, "request": {"id": "<uuid>", "status": "pending", …}}`
 
 ## Resources
 

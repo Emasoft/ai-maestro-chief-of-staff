@@ -233,7 +233,7 @@ Use the `ai-maestro-agents-management` skill to create a new agent:
    - **Plugin**: `ai-maestro-orchestrator-agent`
    - **Agent**: `amcos-orchestrator-main-agent`
 
-**Verify**: agent `amcos-orch-svgbbox` appears online in the agent list.
+**Verify**: `aimaestro-agent.sh hibernation` shows `amcos-orch-svgbbox` as `running`.
 
 ### 5.5 Example: Spawn Programmer
 
@@ -245,7 +245,7 @@ Use the `ai-maestro-agents-management` skill to create a new agent:
    - **Plugin**: `ai-maestro-programmer-agent`
    - **Agent**: `amcos-programmer-main-agent`
 
-**Verify**: agent `amcos-prog-svgbbox-001` appears online in the agent list.
+**Verify**: `aimaestro-agent.sh hibernation` shows `amcos-prog-svgbbox-001` as `running`.
 
 ---
 

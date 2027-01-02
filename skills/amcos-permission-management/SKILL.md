@@ -18,13 +18,15 @@ agent: ai-maestro-chief-of-staff-main-agent
 
 Uses the **GovernanceRequest** state machine to authorize privileged operations. Requests transition: `pending -> remote-approved/local-approved -> dual-approved -> executed/rejected`
 
+**Same host (the normal case):** the MANAGER decides, asked by AMP. The server takes requests for an agent on **another host** only; it refuses its own host.
+
 ### MCP server allowlists
 
 Since Claude Code v2.1.259, `managedMcpServers` (organization-managed servers) no longer pass through `allowedMcpServers` — that setting now governs only MCP servers users add themselves. When reasoning about which servers a spawn or plugin install will expose, do not assume `allowedMcpServers` constrains organization-managed servers.
 
 ## Prerequisites
 
-1. GovernanceRequest via the `aimaestro-governance.sh request` CLI (auth resolved internally)
+1. `amcos_approval_manager.py` and the `amp-send` CLI; for another host also `aimaestro-governance.sh` (auth via AID — R28, no password)
 2. Agent roles and team membership defined
 3. Source and target manager identities known
 
@@ -45,14 +47,14 @@ Since Claude Code v2.1.259, `managedMcpServers` (organization-managed servers) n
 
 1. Identify operation type and scope (local vs cross-team)
 2. Determine required approvers
-3. `aimaestro-governance.sh request --type <T> [--agent …] [--payload-json …]` with the request fields (auth via AID — R28; no password)
-4. Receive `requestId` and `status: pending`
+3. `amcos_approval_manager.py create --type <operation> --agent <name> --reason "<why>"`: asks the MANAGER by AMP and records the request. For another host add `--target-host <host-id> --payload-json '{"agentId":"<uuid>",…}'` and use a server type (`configure-agent`, `transfer-agent`, `add-to-team`, …)
+4. Keep the returned `request_id`
 
 ### PROCEDURE 2: Track GovernanceRequest State
 
-1. `aimaestro-governance.sh requests --status pending` (match by requestId) to poll
+1. Look for the MANAGER's answer with `amp-inbox` and record it: `amcos_approval_manager.py respond --id <request_id> --decision approved|rejected --comment "<answer>"`. Another host: `wait --id <request_id>` polls the server
 2. Monitor transitions through approval states
-3. Handle `429` with exponential backoff
+3. Another host: handle `429` with exponential backoff
 
 ### PROCEDURE 3: Handle Timeouts and Escalation
 
@@ -68,13 +70,13 @@ Copy this checklist and track your progress:
 
 - [ ] Determine operation scope (local vs cross-team)
 - [ ] Identify required approvers (source and/or target manager)
-- [ ] Submit GovernanceRequest via API and obtain requestId
-- [ ] Poll request state until dual-approved or rejected
+- [ ] Submit the request and keep its `request_id`
+- [ ] Wait for the decision and record it
 - [ ] Handle timeouts per escalation timeline
 
 ## Output
 
-Approved: JSON with `status: "dual-approved"` and both manager approvals. Rejected: `status: "rejected"` with `reason` field.
+Approved: `status` `local-approved` (same team) or `dual-approved` (both managers). Rejected: `status: "rejected"` with `reason` field.
 
 ## Governance Details
 
@@ -94,11 +96,11 @@ See governance-details-and-examples in Resources for payload format and approval
 **Input:** Submit a local agent-spawn request
 
 ```bash
-aimaestro-governance.sh request --type agent-spawn \
-  --payload-json '{"operation":"agent-spawn","scope":"local","sourceTeam":"libs-svg","sourceManager":"libs-svg-lead"}'
+uv run python scripts/amcos_approval_manager.py create --type spawn \
+  --agent libs-svg-impl-02 --reason "Parallel work on issue 42"
 ```
 
-**Expected result:** `{"requestId": "gr-0042", "status": "pending"}` then after approval: `{"status": "dual-approved"}`
+**Expected result:** `{"success": true, "request_id": "GR-…", "status": "pending", "message_sent": true}`. If `success` is false, nobody was asked.
 
 ## Resources
 

@@ -120,7 +120,7 @@ Spawn the subagent with Claude Code's Agent tool. Set `subagent_type` to the age
 **Using AI Maestro:**
 
 Send a spawn request via the `amp-send` CLI:
-`amp-send agent-spawner "Spawn Request" "Spawn code-implementer. config: {agent_type, task, project}" --type spawn-request --priority high`
+`amp-send agent-spawner "Spawn Request" "Spawn code-implementer. config: {agent_type, task, project}" --type request --priority high`
 
 **Verify**: confirm delivery via the `amp-inbox` CLI.
 
@@ -180,7 +180,7 @@ reporting:
 **Sending spawn request:**
 
 Send via the `amp-send` CLI:
-`amp-send agent-spawner "Spawn Request" "Spawn agent for task. config: <spawn configuration object>" --type spawn-request`
+`amp-send agent-spawner "Spawn Request" "Spawn agent for task. config: <spawn configuration object>" --type request`
 
 **Receiving spawn confirmation:**
 ```json
@@ -198,7 +198,7 @@ Send via the `amp-send` CLI:
 **Messaging spawned agent:**
 
 Send via the `amp-send` CLI:
-`amp-send code-impl-01 "Task Update" "Priority changed to critical" --type instruction`
+`amp-send code-impl-01 "Task Update" "Priority changed to critical" --type task`
 
 **Verify**: confirm delivery via the `amp-inbox` CLI.
 

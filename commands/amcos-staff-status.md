@@ -43,7 +43,7 @@ This command lists all registered agents. The operation queries:
 # List all agents
 /amcos-staff-status
 
-# List only agents that are running a turn
+# List only agents marked active
 /amcos-staff-status --status active
 
 # List agents with no session (hibernated, crashed or never woken)
@@ -75,8 +75,7 @@ This command lists all registered agents. The operation queries:
 
 | Status | Description |
 |--------|-------------|
-| `active` | Agent is running a turn |
-| `idle` | Agent session is up, waiting for input |
+| `active`, `idle` | The registry marks the agent as active or idle |
 | `offline` | No session: hibernated, crashed or never woken |
 | `deleted` | Agent was deleted |
 

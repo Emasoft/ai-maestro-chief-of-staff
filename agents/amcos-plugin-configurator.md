@@ -38,7 +38,7 @@ You configure Claude Code plugins locally for agents, installing them project-by
 
 ## GovernanceRequest API (Remote Config Operations)
 
-When configuring agents on a **different host or different team**, submit a `configure-agent` GovernanceRequest instead of direct operations. Local (same host, same team) operations remain direct.
+When configuring agents on a **different host**, submit a `configure-agent` GovernanceRequest to the server instead of direct operations. For a different team on the same host, the COS asks the MANAGER by AMP; the server refuses requests to its own host. Local (same host, same team) operations remain direct.
 
 ### ConfigOperationType Values
 
@@ -59,7 +59,8 @@ When configuring agents on a **different host or different team**, submit a `con
 Is target agent on same host AND same team?
   - Verify independently via AI Maestro session registry (do NOT trust caller's assertion alone)
   YES (verified) -> Configure via the core ai-maestro-plugin skills (server-mediated install + CPV scan — R27.2/R27.3; never the Claude CLI directly)
-  NO or UNVERIFIED -> Submit GovernanceRequest with configure-agent type
+  ANOTHER HOST -> Submit GovernanceRequest with configure-agent type
+  ANOTHER TEAM or UNVERIFIED -> Report to the COS, which asks the MANAGER
 ```
 
 ### Input Validation Requirements
@@ -78,18 +79,15 @@ Before processing any GovernanceRequest or direct config operation, validate ALL
 
 ### GovernanceRequest Format
 
-```json
-{
-  "type": "configure-agent",
-  "target": "<agent-session-name>",
-  "operation": "<ConfigOperationType>",
-  "params": { ... },
-  "justification": "<why this change is needed>",
-  "rollback": "<how to undo>"
-}
+```bash
+uv run python scripts/amcos_approval_manager.py create --type configure-agent \
+  --agent <agent-session-name> --reason "<why this change is needed, and how to undo it>" \
+  --target-host <host-id> \
+  --payload-json '{"agentId":"<agent-uuid>","configuration":{"operation":"add-plugin","scope":"local","plugins":["<plugin>"]}}'
 ```
 
-For `bulk-config`, `params.operations` is an array of `{ "operation": "<type>", "params": { ... } }` entries.
+The `configuration` fields are `skills`, `plugins`, `hooks`, `mcpServers`, `model` and `programArgs`; fill the
+ones the operation needs. `scope` must be `local`: the server refuses `user` and `project` for another host.
 
 ## Plugin Scopes Reference
 

@@ -306,16 +306,17 @@ pending --> approved --> executing --> completed
 
 ### 3.2 Pending approvals request structure
 
-**Source**: `aimaestro-governance.sh requests --status pending` (frozen CLI over the governance API, not file-based)
+**Source**: `amcos_approval_manager.py list --status pending`. It shows the requests the MANAGER was asked by AMP
+(local records) and those for another host, which are on the server (`aimaestro-governance.sh requests --status pending`).
 
-Each request carries its `id`, `type` and `status`, among other fields. There is one
+Each server request carries its `id`, `type` and `status`, among other fields. There is one
 list: a decided request stays in it with its final status.
 
 ### 3.3 When a request is decided
 
-When a request receives a decision or times out, its `status` changes and it no
-longer appears under `--status pending`. You do not move it yourself. To see all
-requests with their status:
+Record the MANAGER's answer to a same-host request with `amcos_approval_manager.py respond`. When a
+server request receives a decision, its `status` changes and it no longer appears under
+`--status pending`; you do not move it yourself. To see all server requests with their status:
 
 ```bash
 aimaestro-governance.sh requests

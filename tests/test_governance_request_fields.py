@@ -1,11 +1,12 @@
-"""`amcos_approval_manager.py` and its docs against the server's GovernanceRequest (#35).
+"""`amcos_approval_manager.py` and its docs against the real approval paths (#35).
 
-The server names the fields id, requestedBy, createdAt and payload.agentId. The
-script looked for request_id, requester and created_at, so it kept a local id that
-approve and reject do not know, and listed every synced request twice.
+The server's request queue serves other hosts only: it refuses its own host and
+any type outside its list. Same-host approvals go to the MANAGER by AMP. The
+script sent every request to the server without the flags the CLI requires, and
+its message had a type amp-send refuses, so a request reached nobody.
 
-The script runs for real; the frozen CLI is replaced by a stub that answers with
-the record shape of types/governance-request.ts.
+The script runs for real. The two CLIs are replaced by stubs that refuse what the
+real ones refuse, and answer with the record of types/governance-request.ts.
 """
 
 from __future__ import annotations
@@ -19,84 +20,170 @@ import sys
 from pathlib import Path
 
 import pytest
-from test_team_registry_list import _stub
 
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = ROOT / "scripts" / "amcos_approval_manager.py"
-TRACK_DOC = ROOT / "skills/amcos-permission-management/references/op-track-pending-approvals.md"
+REFS = ROOT / "skills/amcos-permission-management/references"
 SERVER_ID = "0b7c1a52-1111-4222-8333-444455556666"
 RECORD = {
     "id": SERVER_ID,
-    "type": "create-agent",
+    "type": "configure-agent",
     "requestedBy": "uuid-cos",
     "payload": {"agentId": "uuid-a"},
     "status": "pending",
     "createdAt": "2025-02-05T10:00:00.123Z",
     "updatedAt": "2025-02-05T10:00:00.123Z",
 }
+PAYLOAD = '{"agentId": "uuid-a", "configuration": {"operation": "add-plugin", "scope": "local"}}'
+LOCAL = ("create", "--type", "spawn", "--agent", "impl-01", "--reason", "r", "--requester", "cos")
+REMOTE = (
+    "create", "--type", "configure-agent", "--agent", "impl-01", "--reason", "r", "--requester", "cos",
+    "--target-host", "other-host", "--payload-json", PAYLOAD,
+)  # fmt: skip
+
+GOV_STUB = """#!/bin/sh
+printf '%s\\n' "$*" >> "{dir}/gov.argv"
+[ -e "{dir}/server-down" ] && {{ echo "Error: request failed (network)" >&2; exit 1; }}
+case "$1" in
+  request)
+    case "$*" in *"--target-host "*"--role "*) ;; *) echo "Error: --type, --target-host and --role are required" >&2; exit 1 ;; esac
+    cat "{dir}/record.json" ;;
+  requests) printf '[%s]' "$(cat "{dir}/record.json")" ;;
+  approve|reject) cat "{dir}/record.json" ;;
+  *) exit 1 ;;
+esac
+"""
+AMP_STUB = """#!/bin/sh
+[ -e "{dir}/amp-down" ] && exit 1
+while [ $# -gt 0 ]; do [ "$1" = --type ] && kind="$2"; shift; done
+case "$kind" in request|response|notification|task|status|alert|update|handoff|ack|system) ;; *) echo "Error: Invalid type" >&2; exit 1 ;; esac
+echo "$kind" >> "{dir}/amp.types"
+"""
 
 
-def _run(tmp_path: Path, *args: str, answers: dict[str, object]) -> dict[str, object]:
-    for name in ("amp-send", "gov-cli"):
-        _stub(tmp_path / name, answers if name == "gov-cli" else {})
+@pytest.fixture
+def host(tmp_path: Path) -> Path:
+    """A project folder with both CLIs up."""
+    (tmp_path / "record.json").write_text(json.dumps(RECORD), encoding="utf-8")
+    for name, text in (("gov-cli", GOV_STUB), ("amp-send", AMP_STUB)):
+        (tmp_path / name).write_text(text.format(dir=tmp_path), encoding="utf-8")
+        (tmp_path / name).chmod(0o755)
+    return tmp_path
+
+
+def _run(host: Path, *args: str) -> dict[str, object]:
     env = dict(
         os.environ,
-        PATH=f"{tmp_path}{os.pathsep}{os.environ['PATH']}",
-        AIMAESTRO_GOVERNANCE_CLI=str(tmp_path / "gov-cli"),
-        AIMAESTRO_AGENT_DIR=str(tmp_path),
-        CLAUDE_PROJECT_DIR=str(tmp_path),
+        PATH=f"{host}{os.pathsep}{os.environ['PATH']}",
+        AIMAESTRO_GOVERNANCE_CLI=str(host / "gov-cli"),
+        AIMAESTRO_AGENT_DIR=str(host),
+        CLAUDE_PROJECT_DIR=str(host),
     )
     proc = subprocess.run([sys.executable, str(SCRIPT), *args], capture_output=True, text=True, timeout=60, env=env)
     line = next((x for x in proc.stdout.splitlines() if x.startswith("{")), None)
     assert line, proc.stdout + proc.stderr
-    return json.loads(line)
+    result: dict[str, object] = json.loads(line)
+    assert proc.returncode == (0 if result["success"] else 1)
+    return result
 
 
-def _create(tmp_path: Path, answers: dict[str, object]) -> dict[str, object]:
-    return _run(
-        tmp_path, "create", "--type", "spawn", "--agent", "impl-01", "--reason", "r", "--requester", "cos", answers=answers
-    )
+def _lines(path: Path) -> list[str]:
+    return path.read_text(encoding="utf-8").splitlines() if path.exists() else []
 
 
-def test_create_keeps_the_id_of_the_server(tmp_path: Path) -> None:
-    result = _create(tmp_path, {"request": RECORD})
-    assert result["request_id"] == SERVER_ID
-    assert Path(str(result["filepath"])).name == f"{SERVER_ID}.yaml"
+def test_a_same_host_request_goes_to_the_manager_only(host: Path) -> None:
+    result = _run(host, *LOCAL)
+    assert (result["success"], result["message_sent"], result["api_synced"]) == (True, True, False)
+    assert _lines(host / "amp.types") == ["request"]
+    assert _lines(host / "gov.argv") == [], "the server refuses a request to its own host"
 
 
-def test_a_synced_request_is_listed_once_with_its_details(tmp_path: Path) -> None:
-    _create(tmp_path, {"request": RECORD})
-    listing = _run(tmp_path, "list", "--status", "pending", answers={"requests": [RECORD]})
+def test_create_fails_when_nobody_could_be_asked(host: Path) -> None:
+    (host / "amp-down").touch()
+    result = _run(host, *LOCAL)
+    assert result["success"] is False
+    assert "neither the manager nor the server" in str(result["error"])
+    assert Path(str(result["filepath"])).exists()
+
+
+def test_the_answer_of_the_manager_is_recorded_without_the_server(host: Path) -> None:
+    request_id = str(_run(host, *LOCAL)["request_id"])
+    _run(host, "respond", "--id", request_id, "--decision", "approved", "--comment", "go")
+    assert _run(host, "status", "--id", request_id)["status"] == "local-approved"
+    assert _lines(host / "amp.types") == ["request", "response"]
+    assert _lines(host / "gov.argv") == []
+
+
+def test_a_cross_host_request_is_filed_with_what_the_server_requires(host: Path) -> None:
+    result = _run(host, *REMOTE)
+    assert (result["request_id"], result["api_synced"]) == (SERVER_ID, True)
+    assert _lines(host / "gov.argv") == [
+        f"request --type configure-agent --target-host other-host --role chief-of-staff --payload-json {PAYLOAD}"
+    ]
+
+
+@pytest.mark.parametrize(
+    ("args", "cause"),
+    [
+        (("--type", "spawn", "--payload-json", PAYLOAD), "no cross-host type 'spawn'"),
+        (("--type", "configure-agent"), "agentId"),
+        (("--type", "configure-agent", "--payload-json", '{"operation": "x"}'), "agentId"),
+    ],
+)
+def test_a_cross_host_request_the_server_would_refuse_is_not_sent(host: Path, args: tuple[str, ...], cause: str) -> None:
+    result = _run(host, "create", "--agent", "a", "--reason", "r", "--target-host", "other-host", *args)
+    assert result["success"] is False
+    assert cause in str(result["error"])
+    assert _lines(host / "gov.argv") == _lines(host / "amp.types") == []
+
+
+def test_a_filed_request_is_listed_once_with_local_names(host: Path) -> None:
+    _run(host, *REMOTE)
+    listing = _run(host, "list", "--status", "pending")
     assert listing["total_count"] == 1
     request = listing["requests"][0]  # type: ignore[index]
     assert (request["request_id"], request["requester"], request["agent_name"], request["created_at"]) == (
         SERVER_ID,
-        "uuid-cos",
-        "uuid-a",
+        "cos",
+        "impl-01",
         "2025-02-05T10:00:00.123Z",
     )
 
 
-def test_sync_moves_a_local_request_to_the_id_of_the_server(tmp_path: Path) -> None:
-    created = _create(tmp_path, {})
-    local = Path(str(created["filepath"]))
-    assert local.exists() and local.name != f"{SERVER_ID}.yaml"
-    result = _run(tmp_path, "sync", answers={"requests": [], "request": RECORD})
-    assert result["synced"] == 1
-    assert [p.name for p in local.parent.glob("*.yaml")] == [f"{SERVER_ID}.yaml"]
+def test_an_id_given_to_the_manager_still_works_after_a_sync(host: Path) -> None:
+    """The server assigns its own id later; decisions must use that one."""
+    (host / "server-down").touch()
+    request_id = str(_run(host, *REMOTE)["request_id"])
+    assert request_id != SERVER_ID
+    (host / "server-down").unlink()
+    (host / "gov.argv").unlink()
+    assert _run(host, "sync")["synced"] == 1
+    assert _lines(host / "gov.argv")[-1].endswith(PAYLOAD), "the payload was damaged in the local file"
+    assert _run(host, "list", "--status", "pending")["total_count"] == 1
+    _run(host, "respond", "--id", request_id, "--decision", "approved", "--comment", "go")
+    assert _lines(host / "gov.argv")[-1] == f"approve {SERVER_ID}"
+    assert _run(host, "status", "--id", request_id)["success"] is True
+
+
+def test_sync_leaves_same_host_requests_to_the_manager(host: Path) -> None:
+    _run(host, *LOCAL)
+    result = _run(host, "sync")
+    assert (result["success"], result["manager_only"], result["synced"], result["failed"]) == (True, 1, 0, 0)
+    assert not [x for x in _lines(host / "gov.argv") if x.startswith("request ")]
 
 
 @pytest.mark.skipif(shutil.which("jq") is None, reason="jq is not installed")
-def test_the_documented_jq_filters_find_an_old_request(tmp_path: Path) -> None:
-    """Every filter of the tracking procedure runs on a real record and finds it."""
+@pytest.mark.parametrize(("doc", "count"), [("op-track-pending-approvals.md", 7), ("op-handle-approval-timeout.md", 1)])
+def test_the_documented_jq_filters_find_an_old_request(tmp_path: Path, doc: str, count: int) -> None:
+    """Every filter on the server's list runs on a real record and finds it."""
     data = tmp_path / "pending.json"
     data.write_text(json.dumps([RECORD]), encoding="utf-8")
-    filters = re.findall(r"jq (?:-r )?(?:--argjson now \S+ )?(?:\\\n\s*)?'([^']+)'", TRACK_DOC.read_text(encoding="utf-8"))
-    filters = [f for f in filters if "content.decision" not in f]
-    assert len(filters) >= 5, filters
+    text = (REFS / doc).read_text(encoding="utf-8")
+    options = r"(?:-r |--argjson now \"[^\"]*(?:\"[^\"]*\")?[^\"]*\" |--arg id \S+ |\\\n\s*)*"
+    filters = [f for f in re.findall(rf"jq {options}'([^']+)'", text) if "content.decision" not in f]
+    assert len(filters) == count, filters
     for expr in filters:
-        proc = subprocess.run(
-            ["jq", "-r", "--argjson", "now", "1900000000", expr, str(data)], capture_output=True, text=True, timeout=30
-        )
+        argv = ["jq", "-r", "--argjson", "now", "1900000000", "--arg", "id", SERVER_ID, expr, str(data)]
+        proc = subprocess.run(argv, capture_output=True, text=True, timeout=30)
         assert proc.returncode == 0, f"{expr}: {proc.stderr}"
         assert proc.stdout.strip() and "null" not in proc.stdout, f"{expr} found nothing: {proc.stdout!r}"

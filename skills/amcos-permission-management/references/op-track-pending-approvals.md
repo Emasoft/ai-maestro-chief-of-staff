@@ -42,6 +42,10 @@ Maintain tracking of all outstanding approval requests to manage multiple concur
 
 ## Procedure
 
+> The server holds only requests for an agent on **another host**. A same-host request (spawn, hibernate,
+> plugin install, …) goes to the MANAGER by AMP: see it with `amcos_approval_manager.py list --status pending`
+> and look for the answer in `amp-inbox`.
+
 ### Step 1: Verify Governance Access
 
 ```bash
@@ -55,15 +59,14 @@ aimaestro-governance.sh requests --status pending
 When submitting a new approval request:
 
 ```bash
-TYPE="$1"            # request type (e.g. create-agent, delete-agent, configure-agent)
-TARGET_HOST="$2"     # target host id
-AGENT="$3"           # subject agent id
+TYPE="$1"            # add-to-team, remove-from-team, assign-cos, remove-cos, transfer-agent or configure-agent
+TARGET_HOST="$2"     # target host id (never this host: the server refuses it)
+AGENT="$3"           # subject agent UUID
 
 # Use the frozen aimaestro-governance.sh CLI (never call the API directly; auth via AID — R28, no password)
 aimaestro-governance.sh request \
   --type "$TYPE" \
   --target-host "$TARGET_HOST" \
-  --requested-by "amcos-chief-of-staff" \
   --role "chief-of-staff" \
   --agent "$AGENT"
 ```
@@ -165,7 +168,7 @@ aimaestro-governance.sh requests --status executed \
 
 ## Example
 
-**Scenario:** Track two pending approvals, one to create an agent and one to delete an agent.
+**Scenario:** Track two pending approvals, one to add an agent to a team and one to configure an agent.
 
 ```bash
 # Use the frozen aimaestro-governance.sh CLI (never call the API directly)
@@ -174,8 +177,8 @@ aimaestro-governance.sh requests --status executed \
 aimaestro-governance.sh requests --status pending
 # Returns JSON array of pending requests:
 # [
-#   {"id": "abc-123", "type": "create-agent", "payload": {"agentId": "<agent-uuid>"}, "createdAt": "2025-02-05T10:00:00.000Z", "status": "pending"},
-#   {"id": "def-456", "type": "delete-agent", "payload": {"agentId": "<agent-uuid>"}, "createdAt": "2025-02-05T10:01:00.000Z", "status": "pending"}
+#   {"id": "abc-123", "type": "add-to-team", "payload": {"agentId": "<agent-uuid>"}, "createdAt": "2025-02-05T10:00:00.000Z", "status": "pending"},
+#   {"id": "def-456", "type": "configure-agent", "payload": {"agentId": "<agent-uuid>"}, "createdAt": "2025-02-05T10:01:00.000Z", "status": "pending"}
 # ]
 
 # Check for aged requests needing escalation (older than 60s) — filter client-side on createdAt

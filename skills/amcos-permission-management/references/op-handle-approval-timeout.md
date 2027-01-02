@@ -44,7 +44,7 @@ Handle situations where approval requests do not receive timely responses, inclu
 
 ### Step 1: Check Request Age
 
-List the pending requests via the CLI and pick out `REQUEST_ID`. Calculate the elapsed time since its `createdAt` timestamp.
+Same host: take `created_at` of the request from `amcos_approval_manager.py status --id "$REQUEST_ID"`. Another host: list the server's pending requests and pick out `REQUEST_ID`. Calculate the elapsed time since its `createdAt` timestamp.
 
 ```bash
 # Use the frozen aimaestro-governance.sh CLI (never call the API directly)

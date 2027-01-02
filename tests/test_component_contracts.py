@@ -492,14 +492,15 @@ def test_components_never_check_for_a_running_agent_status() -> None:
     """No component may tell an agent to look for an agent status called "running".
 
     The server has no such status, so the check never succeeds and the wake
-    capacity count built on it was always zero. Agents are checked as online.
+    capacity count built on it was always zero. `running` is a *state*, read from
+    `aimaestro-agent.sh hibernation`, so a `"state"` field may hold it.
     """
     offenders = [
         f"{p.relative_to(PLUGIN_ROOT)}:{i}"
         for d in (SKILLS_DIR, AGENTS_DIR, COMMANDS_DIR)
         for p in sorted(d.rglob("*.md"))
         for i, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1)
-        if "\"running\"" in line or re.search(r"(status|expected): running\b", line)
+        if ("\"running\"" in line and "\"state\"" not in line) or re.search(r"(status|expected): running\b", line)
     ]
     assert not offenders, f"line(s) check for a status the server does not have: {offenders}"
 
@@ -515,6 +516,35 @@ _FALSE_REGISTRY_CLAIMS = re.compile(
     r"|aimaestro-teams\.sh show [^|]*\|\s*jq [^|]*'\.(?:agents|members)\b",
     re.IGNORECASE,
 )
+
+
+def test_components_send_only_message_types_amp_send_accepts() -> None:
+    """amp-send exits 1 on any other --type, so the message is never sent (#35)."""
+    valid = {"request", "response", "notification", "task", "status", "alert", "update", "handoff", "ack", "system"}
+    offenders = [
+        f"{p.relative_to(PLUGIN_ROOT)}:{i} {kind}"
+        for d in (SKILLS_DIR, AGENTS_DIR, COMMANDS_DIR, PLUGIN_ROOT / "docs")
+        for p in sorted(d.rglob("*.md"))
+        for i, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1)
+        if "amp-send" in line
+        for kind in re.findall(r"--type ([\w-]+)", line)
+        if kind not in valid | {"T"}  # T is the placeholder of the syntax line
+    ]
+    assert not offenders, f"message type(s) amp-send refuses: {offenders}"
+
+
+def test_same_host_approvals_are_not_sent_to_the_server() -> None:
+    """The server's request queue refuses its own host and has no spawn or plugin type (#35)."""
+    types = {"add-to-team", "remove-from-team", "assign-cos", "remove-cos", "transfer-agent", "configure-agent"}
+    offenders = [
+        f"{p.relative_to(PLUGIN_ROOT)}:{i} {kind}"
+        for d in (SKILLS_DIR, AGENTS_DIR, COMMANDS_DIR, PLUGIN_ROOT / "docs")
+        for p in sorted(d.rglob("*.md"))
+        for i, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1)
+        for kind in re.findall(r"aimaestro-governance\.sh request --type ([\w<-]+)", line)
+        if kind not in types
+    ]
+    assert not offenders, f"request type(s) the server refuses: {offenders}"
 
 
 def test_components_never_read_a_status_or_field_the_server_does_not_have() -> None:

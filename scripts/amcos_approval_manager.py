@@ -71,6 +71,21 @@ APPROVED_STATUSES = frozenset(
 )
 
 
+# Request types the server carries out on another host. It refuses a request to its
+# own host ("use local governance APIs"), and create-agent / delete-agent are not
+# implemented, so every same-host approval goes to the MANAGER by AMP instead.
+CROSS_HOST_TYPES = frozenset(
+    {
+        "add-to-team",
+        "remove-from-team",
+        "assign-cos",
+        "remove-cos",
+        "transfer-agent",
+        "configure-agent",
+    }
+)
+
+
 # ---------------------------------------------------------------------------
 # Governance CLI Client (frozen immutable layer — #20)
 # ---------------------------------------------------------------------------
@@ -168,50 +183,29 @@ class GovernanceAPI:
             return None
 
     def submit(self, request_data: dict[str, Any]) -> Optional[dict[str, Any]]:
-        """Create a GovernanceRequest via ``GOV_CLI request``.
+        """File a cross-host GovernanceRequest via ``GOV_CLI request``.
 
-        Carries the full body as ``--payload-json`` and lifts the recognised
-        top-level keys to their dedicated flags. Returns the parsed JSON object
-        on success (its id is the server's), or None on CLI failure.
+        Needs ``type``, ``target_host`` and ``payload_json`` (the server payload,
+        with ``agentId``). The requester is not sent: the server takes it from
+        AID_AUTH. Returns the parsed JSON object on success (its id is the
+        server's), or None on CLI failure.
         """
-        request_type = request_data.get("type") or request_data.get(
-            "operation_type"
-        )
-        if not request_type:
-            self.available = False
-            print(
-                "WARNING: submit: request has no 'type'. "
-                "Falling back to local YAML.",
-                file=sys.stderr,
-            )
-            return None
-
-        argv: list[str] = ["request", "--type", str(request_type)]
-        # Lift recognised keys to dedicated flags when present (the CLI's
-        # verified create surface); the full body still travels in --payload-json.
-        flag_map = {
-            "agent": "--agent",
-            "agent_name": "--agent",
-            "role": "--role",
-            "target_host": "--target-host",
-            "requested_by": "--requested-by",
-            "requester": "--requested-by",
-        }
-        seen_flags: set[str] = set()
-        for key, flag in flag_map.items():
-            if flag in seen_flags:
-                continue
-            value = request_data.get(key)
-            if value:
-                argv.extend([flag, str(value)])
-                seen_flags.add(flag)
+        argv: list[str] = [
+            "request",
+            "--type",
+            str(request_data["type"]),
+            "--target-host",
+            str(request_data["target_host"]),
+            "--role",
+            "chief-of-staff",
+        ]
         # Append separately (not list.extend()) so CPV skillaudit's
         # PROTOTYPE_POLLUTION regex — `(merge|extend|assign|...)\(.*payload` —
         # does not false-positive on this benign Python argv build. That rule
         # targets JS prototype-merge attacks; a list append cannot pollute a
         # prototype in Python. Behavior is identical to a single .extend().
         argv.append("--payload-json")
-        argv.append(json.dumps(request_data))
+        argv.append(str(request_data["payload_json"]))
 
         result = self._run_gov(argv, "submit")
         if isinstance(result, dict):
@@ -371,9 +365,9 @@ def dict_to_yaml(data: dict[str, Any], indent: int = 0) -> str:
 
 def parse_yaml_value(value: str) -> Any:
     """Parse a YAML value string to appropriate Python type."""
-    if (value.startswith('"') and value.endswith('"')) or (
-        value.startswith("'") and value.endswith("'")
-    ):
+    if value.startswith('"') and value.endswith('"'):
+        return value[1:-1].replace('\\"', '"')  # dict_to_yaml escapes the quotes
+    if value.startswith("'") and value.endswith("'"):
         return value[1:-1]
 
     if value.lower() == "null" or value == "~":
@@ -634,6 +628,19 @@ def merge_api_and_yaml(
     return result
 
 
+def _server_id(local: Optional[dict[str, Any]], request_id: str) -> Optional[str]:
+    """Return the id the server knows a request by, or None if it does not have it.
+
+    A request synced later keeps its first id here, because the MANAGER was told
+    that one; the server's own id is then in ``server_id``.
+    """
+    if local is None:
+        return request_id
+    if local.get("server_id"):
+        return str(local["server_id"])
+    return request_id if local.get("api_synced") else None
+
+
 # ---------------------------------------------------------------------------
 # Core operations (API-first with YAML fallback)
 # ---------------------------------------------------------------------------
@@ -651,8 +658,31 @@ def create_request(
     source_manager: Optional[str] = None,
     target_cos: Optional[str] = None,
     target_manager: Optional[str] = None,
+    target_host: Optional[str] = None,
+    payload_json: Optional[str] = None,
 ) -> dict[str, Any]:
-    """Create a new GovernanceRequest. Posts to API first, mirrors to local YAML."""
+    """Create a request, tell the MANAGER by AMP and mirror it to local YAML.
+
+    With ``target_host`` it is also filed on the server, which accepts requests
+    for another host only. Then ``operation_type`` must be one of CROSS_HOST_TYPES
+    and ``payload_json`` the server payload with the agent's UUID as ``agentId``.
+    """
+    if target_host:
+        if operation_type not in CROSS_HOST_TYPES:
+            return {
+                "success": False,
+                "error": f"The server has no cross-host type '{operation_type}'. "
+                f"Use one of: {', '.join(sorted(CROSS_HOST_TYPES))}",
+            }
+        try:
+            payload = json.loads(payload_json or "")
+        except json.JSONDecodeError:
+            payload = None
+        if not isinstance(payload, dict) or not payload.get("agentId"):
+            return {
+                "success": False,
+                "error": "--target-host needs --payload-json with the agent's UUID as agentId",
+            }
     request_id = generate_request_id()
     timestamp = get_timestamp()
 
@@ -689,14 +719,16 @@ def create_request(
         "decided_by": None,
         "decided_at": None,
         "api_synced": False,
+        "target_host": target_host,
+        "payload_json": payload_json,
         # Backward-compatible fields
         "operation_type": operation_type,
         "agent_name": agent_name,
         "reason": reason,
     }
 
-    # Step 1: POST to API (primary authority)
-    api_response = api.submit(request_data)
+    # Step 1: File a cross-host request on the server (primary authority there)
+    api_response = api.submit(request_data) if target_host else None
     if api_response is not None:
         request_data["api_synced"] = True
         # The server assigns its own id, and approve/reject accept only that one
@@ -708,7 +740,7 @@ def create_request(
 
     # Step 3: Send AMP notification to manager for approval routing
     message_content = {
-        "type": "governance_request",
+        "type": "request",  # amp-send refuses any type outside its own list
         "message": (
             f"GovernanceRequest submitted for {operation_type}.\n\n"
             f"Request ID: {request_id}\n"
@@ -728,23 +760,28 @@ def create_request(
         priority="high" if risk_level in ("high", "critical") else "normal",
     )
 
-    return {
-        "success": True,
+    result: dict[str, Any] = {
+        "success": bool(message_sent or request_data["api_synced"]),
         "request_id": request_id,
         "status": "pending",
         "api_synced": request_data["api_synced"],
         "filepath": str(filepath),
         "message_sent": message_sent,
     }
+    if not result["success"]:
+        # Nobody was asked, so waiting for a decision would be pointless
+        result["error"] = "The request is saved, but it reached neither the manager nor the server"
+    return result
 
 
 def get_request(api: GovernanceAPI, request_id: str) -> dict[str, Any]:
     """Get a GovernanceRequest. Queries API first, merges with local YAML."""
-    # Step 1: Try API (primary authority)
-    api_data = api.get(request_id)
-
-    # Step 2: Load local YAML (audit trail)
+    # Step 1: Load local YAML (audit trail; it also knows the server's id)
     yaml_data = load_yaml_mirror(request_id)
+
+    # Step 2: Try API (primary authority for what it has)
+    server_id = _server_id(yaml_data, request_id)
+    api_data = api.get(server_id) if server_id else None
 
     # Step 3: Merge (API wins)
     merged = merge_api_and_yaml(api_data, yaml_data)
@@ -806,17 +843,24 @@ def list_requests(api: GovernanceAPI, status_filter: str = "pending") -> dict[st
         local_requests.extend(list_local_yaml(COMPLETED_DIR))
 
     # Step 3: Merge — API is authoritative, add any local-only requests
+    local_by_server_id = {
+        _server_id(r, str(r["request_id"])): r
+        for r in local_requests
+        if r.get("request_id")
+    }
     api_ids = {r.get("request_id") for r in api_requests}
     merged: list[dict[str, Any]] = []
 
     for api_req in api_requests:
+        # The server has only UUIDs; the local copy has the names and the id in use
+        local_req = local_by_server_id.get(api_req.get("request_id"), {})
         merged.append(
             {
-                "request_id": api_req.get("request_id"),
+                "request_id": local_req.get("request_id") or api_req.get("request_id"),
                 "operation_type": api_req.get("operation_type", api_req.get("type")),
-                "agent_name": api_req.get("agent_name", ""),
+                "agent_name": local_req.get("agent_name") or api_req.get("agent_name", ""),
                 "status": api_req.get("status"),
-                "requester": api_req.get("requester"),
+                "requester": local_req.get("requester") or api_req.get("requester"),
                 "created_at": api_req.get("created_at"),
                 "decision": api_req.get("decision"),
                 "decided_at": api_req.get("decided_at"),
@@ -828,7 +872,7 @@ def list_requests(api: GovernanceAPI, status_filter: str = "pending") -> dict[st
     # Add local-only requests (not in API)
     for local_req in local_requests:
         req_id = local_req.get("request_id")
-        if req_id and req_id not in api_ids:
+        if req_id and _server_id(local_req, str(req_id)) not in api_ids:
             merged.append(
                 {
                     "request_id": req_id,
@@ -894,17 +938,23 @@ def respond_to_request(
     # Step 1: server decision (primary authority). approved/rejected now ride
     # the AID-authenticated approve/reject verbs (TRDD-IBKR7F74); any other
     # status value still has no verb and takes update()'s graceful degrade.
-    if decision in ("approved", "rejected"):
-        api_response = api.decide(request_id, decision, reason=comment)
+    # A request the server never had is decided by the MANAGER's AMP answer alone.
+    yaml_data = load_yaml_mirror(request_id)
+    server_id = _server_id(yaml_data, request_id)
+    if server_id is None:
+        api_response = None
+    elif decision in ("approved", "rejected"):
+        api_response = api.decide(server_id, decision, reason=comment)
     else:
-        api_response = api.update(request_id, update_payload)
+        api_response = api.update(server_id, update_payload)
     api_synced = api_response is not None
 
     # Step 2: Update local YAML mirror
-    yaml_data = load_yaml_mirror(request_id)
     if yaml_data:
         yaml_data.update(update_payload)
-        yaml_data["api_synced"] = api_synced
+        # Once on the server, always on the server: a failed decision call does
+        # not make the request local again
+        yaml_data["api_synced"] = api_synced or server_id is not None
         is_terminal = api_status in TERMINAL_STATUSES
         save_yaml_mirror(request_id, yaml_data, pending=not is_terminal)
         if is_terminal:
@@ -924,7 +974,7 @@ def respond_to_request(
         to=requester,
         subject=f"[GOVERNANCE {decision.upper()}] {operation_type}: {agent_name}",
         content={
-            "type": "governance_response",
+            "type": "response",
             "message": (
                 f"GovernanceRequest {decision}.\n\n"
                 f"Request ID: {request_id}\n"
@@ -1007,7 +1057,10 @@ def wait_for_decision(
 
 
 def sync_local_to_api(api: GovernanceAPI) -> dict[str, Any]:
-    """Sync all local-only (unsynced) YAML requests to the API."""
+    """File the cross-host requests the server could not be given at creation.
+
+    Same-host requests are skipped: they belong to the MANAGER, not to the server.
+    """
     if not api.available:
         # Test connectivity first via the public list surface (the CLI sets
         # .available from its exit code; there is no private _request anymore).
@@ -1018,6 +1071,7 @@ def sync_local_to_api(api: GovernanceAPI) -> dict[str, Any]:
     synced = 0
     failed = 0
     already_synced = 0
+    manager_only = 0
 
     for directory in [PENDING_DIR, COMPLETED_DIR]:
         for data in list_local_yaml(directory):
@@ -1029,14 +1083,8 @@ def sync_local_to_api(api: GovernanceAPI) -> dict[str, Any]:
                 already_synced += 1
                 continue
 
-            # Check if it already exists in API
-            existing = api.get(req_id)
-            if existing is not None:
-                # Already in API — just mark synced locally
-                data["api_synced"] = True
-                is_pending = directory == PENDING_DIR
-                save_yaml_mirror(req_id, data, pending=is_pending)
-                synced += 1
+            if not data.get("target_host"):
+                manager_only += 1
                 continue
 
             # Submit to API
@@ -1044,11 +1092,8 @@ def sync_local_to_api(api: GovernanceAPI) -> dict[str, Any]:
             if result is not None:
                 data["api_synced"] = True
                 is_pending = directory == PENDING_DIR
-                server_id = _extract_id(result) or req_id
-                data["request_id"] = server_id
-                save_yaml_mirror(server_id, data, pending=is_pending)
-                if server_id != req_id:
-                    (get_project_root() / directory / f"{req_id}.yaml").unlink()
+                data["server_id"] = _extract_id(result)
+                save_yaml_mirror(req_id, data, pending=is_pending)
                 synced += 1
             else:
                 failed += 1
@@ -1058,6 +1103,7 @@ def sync_local_to_api(api: GovernanceAPI) -> dict[str, Any]:
         "synced": synced,
         "failed": failed,
         "already_synced": already_synced,
+        "manager_only": manager_only,
         "api_available": api.available,
     }
 
@@ -1146,6 +1192,16 @@ Examples:
     create_parser.add_argument(
         "--target-manager", default=None, help="Target manager (cross-team)"
     )
+    create_parser.add_argument(
+        "--target-host",
+        default=None,
+        help="Only for an agent on another host: file the request on the server too",
+    )
+    create_parser.add_argument(
+        "--payload-json",
+        default=None,
+        help='Server payload for --target-host, e.g. {"agentId": "<uuid>", "toTeamId": "<uuid>"}',
+    )
 
     # status
     status_parser = subparsers.add_parser(
@@ -1185,7 +1241,7 @@ Examples:
     )
 
     # sync
-    subparsers.add_parser("sync", help="Sync local-only requests to the API")
+    subparsers.add_parser("sync", help="File cross-host requests the server could not be given before")
 
     args = parser.parse_args()
 
@@ -1216,6 +1272,8 @@ Examples:
             source_manager=args.source_manager,
             target_cos=args.target_cos,
             target_manager=args.target_manager,
+            target_host=args.target_host,
+            payload_json=args.payload_json,
         )
     elif args.command == "status":
         result = get_request(api, args.id)

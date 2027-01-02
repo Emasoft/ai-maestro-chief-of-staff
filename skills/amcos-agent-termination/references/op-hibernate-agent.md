@@ -46,7 +46,7 @@ parent-skill: amcos-agent-termination
 Verify the agent has no active work before hibernating.
 
 Send an idle check via the `amp-send` CLI:
-`amp-send <agent-session-name> "Idle Status Check" "<asking whether it is currently working on any active tasks — reply with IDLE if no active work>" --type status-request --priority normal`
+`amp-send <agent-session-name> "Idle Status Check" "<asking whether it is currently working on any active tasks — reply with IDLE if no active work>" --type request --priority normal`
 
 **Verify**: confirm delivery via the `amp-inbox` CLI.
 
@@ -55,7 +55,7 @@ Wait for IDLE confirmation.
 ### Step 2: Send Hibernation Warning
 
 Send a hibernation notice via the `amp-send` CLI:
-`amp-send <agent-session-name> "Hibernation Notice" "<informing the agent it will be hibernated in 30 seconds and should save any transient state>" --type hibernation-warning --priority high`
+`amp-send <agent-session-name> "Hibernation Notice" "<informing the agent it will be hibernated in 30 seconds and should save any transient state>" --type notification --priority high`
 
 **Verify**: confirm delivery via the `amp-inbox` CLI.
 
@@ -103,10 +103,10 @@ Copy this checklist and track your progress:
 For agent `dev-frontend-bob`:
 
 1. Check idle status via the `amp-send` CLI:
-   `amp-send dev-frontend-bob "Idle Status Check" "Are you currently working on any active tasks?" --type status-request --priority normal`
+   `amp-send dev-frontend-bob "Idle Status Check" "Are you currently working on any active tasks?" --type request --priority normal`
 2. Wait for IDLE response
 3. Send hibernation warning via the `amp-send` CLI:
-   `amp-send dev-frontend-bob "Hibernation Notice" "End of day hibernation in 30 seconds." --type hibernation-warning --priority high`
+   `amp-send dev-frontend-bob "Hibernation Notice" "End of day hibernation in 30 seconds." --type notification --priority high`
 4. Wait 30 seconds
 5. Use the `ai-maestro-agents-management` skill to hibernate agent `dev-frontend-bob`
 6. Use the `ai-maestro-agents-management` skill to confirm that the agent is hibernated. Write nothing to the registry

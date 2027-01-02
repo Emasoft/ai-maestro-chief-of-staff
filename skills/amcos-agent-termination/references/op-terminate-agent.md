@@ -48,7 +48,7 @@ version: 1.0.0
 Before terminating, confirm the agent has no pending work.
 
 Send a status request via the `amp-send` CLI:
-`amp-send <agent-session-name> "Pre-Termination Status Check" "<asking the agent to confirm all tasks are complete before termination>" --type status-request --priority high`
+`amp-send <agent-session-name> "Pre-Termination Status Check" "<asking the agent to confirm all tasks are complete before termination>" --type request --priority high`
 
 **Verify**: confirm delivery via the `amp-inbox` CLI.
 
@@ -66,7 +66,7 @@ Request a state dump via the `amp-send` CLI:
 ### Step 3: Send Termination Warning
 
 Send a termination notice via the `amp-send` CLI:
-`amp-send <agent-session-name> "Termination Notice" "<informing the agent it will be terminated in 60 seconds and should complete any final cleanup>" --type hibernation-warning --priority urgent`
+`amp-send <agent-session-name> "Termination Notice" "<informing the agent it will be terminated in 60 seconds and should complete any final cleanup>" --type notification --priority urgent`
 
 **Verify**: confirm delivery via the `amp-inbox` CLI.
 
@@ -115,10 +115,10 @@ Copy this checklist and track your progress:
 For agent `dev-backend-alice`:
 
 1. Send a pre-termination status check via the `amp-send` CLI:
-   `amp-send dev-backend-alice "Pre-Termination Status Check" "Please confirm all tasks are complete." --type status-request --priority high`
+   `amp-send dev-backend-alice "Pre-Termination Status Check" "Please confirm all tasks are complete." --type request --priority high`
 2. Wait for response confirming work is done
 3. Send a termination warning via the `amp-send` CLI:
-   `amp-send dev-backend-alice "Termination Notice" "Termination in 60 seconds." --type hibernation-warning --priority urgent`
+   `amp-send dev-backend-alice "Termination Notice" "Termination in 60 seconds." --type notification --priority urgent`
 4. Wait 60 seconds
 5. Use the `ai-maestro-agents-management` skill to terminate agent `dev-backend-alice` with confirmation
 6. Update registry:

@@ -107,14 +107,14 @@ design/memory/agents/
 **Graceful Termination:**
 
 Send via the `amp-send` CLI:
-`amp-send code-impl-01 "Termination Request" "Please save state and terminate gracefully. reason: Task completed, graceful: true, timeout: 60" --type terminate-request --priority high`
+`amp-send code-impl-01 "Termination Request" "Please save state and terminate gracefully. reason: Task completed, graceful: true, timeout: 60" --type request --priority high`
 
 **Verify**: confirm delivery via the `amp-inbox` CLI.
 
 **Forced Termination:**
 
 Send via the `amp-send` CLI:
-`amp-send code-impl-01 "Forced Termination" "Immediate termination required. reason: Error condition, graceful: false" --type terminate-request --priority urgent`
+`amp-send code-impl-01 "Forced Termination" "Immediate termination required. reason: Error condition, graceful: false" --type request --priority urgent`
 
 **Verify**: confirm delivery via the `amp-inbox` CLI.
 

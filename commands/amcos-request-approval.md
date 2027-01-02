@@ -1,6 +1,6 @@
 ---
 name: amcos-request-approval
-description: "Submit a GovernanceRequest for agent operations via AI Maestro API"
+description: "Ask the MANAGER to approve an agent operation (GovernanceRequest)"
 argument-hint: "--type <T> --agent <A> --reason <R> [--scope] [--urgent] [--timeout]"
 allowed-tools: ["Bash", "Read"]
 user-invocable: true
@@ -86,9 +86,11 @@ REQUEST_ID="GR-$(date +%Y%m%d%H%M%S)-$(openssl rand -hex 4)"
 
 ## GovernanceRequest Payload
 
+This is the record sent to the MANAGER by AMP and kept locally, not a server payload.
+
 ```json
 {
-  "requestId": "GR-20260227150000-a1b2c3d4",
+  "request_id": "GR-20260227150000-a1b2c3d4",
   "type": "terminate",
   "sourceCOS": "amcos-chief-of-staff",
   "sourceManager": "amama-main",
@@ -110,7 +112,7 @@ REQUEST_ID="GR-$(date +%Y%m%d%H%M%S)-$(openssl rand -hex 4)"
 
 ```json
 {
-  "requestId": "GR-20260227150100-b2c3d4e5",
+  "request_id": "GR-20260227150100-b2c3d4e5",
   "type": "spawn",
   "sourceCOS": "amcos-frontend",
   "sourceManager": "amama-frontend",
@@ -161,7 +163,7 @@ REQUEST_ID="GR-$(date +%Y%m%d%H%M%S)-$(openssl rand -hex 4)"
 ## Tracking Location
 
 ```
-~/.aimaestro/governance/pending/GR-20260227150000-a1b2c3d4.json
+.claude/approvals/pending/GR-20260227150000-a1b2c3d4.yaml
 ```
 
 ## Error Handling
