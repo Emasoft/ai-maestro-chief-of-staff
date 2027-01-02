@@ -6,55 +6,47 @@
 - [Prerequisites](#prerequisites)
 - [Approval Matrix](#approval-matrix)
 - [Procedure](#procedure)
-- [Request Payload](#request-payload)
-- [State Transitions After Approval](#state-transitions-after-approval)
+- [States](#states)
 - [Error Conditions](#error-conditions)
 
 ## Purpose
 
-Approve a pending TransferRequest. Both source and target sides must approve before execution.
+End a pending TransferRequest. **`approve` moves the agent at once.** The server asks nobody else, so collect the other answers first.
 
 ## Prerequisites
 
-- TransferRequest must exist and not be in `rejected` or `executed` state
-- Approver must be an authorized approver (COS or manager of source/target team)
+- The TransferRequest is `pending`
+- The MANAGER approved the transfer, and the COS of the target team accepted the agent. Both answers name this transfer
+- You are the COS of the **source** team, or the MANAGER
 
 ## Approval Matrix
 
-| Approver Role | Approves For | Required State |
-|---------------|-------------|----------------|
-| Source COS | Source side | `pending` |
-| Source Manager | Source side | `pending` |
-| Target COS | Target side | `pending` or `source-approved` |
-| Target Manager | Target side | `pending` or `source-approved` |
+| Who | How they answer | Can run `transfer resolve` |
+|-----|-----------------|----------------------------|
+| MANAGER | AMP answer to `amcos_approval_manager.py create`, or directly on the server | Yes |
+| Source COS | Runs the command, last | Yes |
+| Target COS | AMP answer to the source COS | No, the server answers `403` |
+
+The server does not check the first and the third row for you. Without both answers, do not run `approve`.
 
 ## Procedure
 
 1. **Retrieve request** - Get the TransferRequest by ID: `aimaestro-governance.sh transfer list | jq '.requests[] | select(.id == "<id>")'`
-2. **Verify approver role** - Confirm the caller is an authorized approver (the server derives your role from `AID_AUTH`)
-3. **Submit approval** - Run `aimaestro-governance.sh transfer resolve <id> --action approve`
-4. **State transition** - System updates state if all approvals for a side are complete
+2. **Check the answers** - The MANAGER approved the `request_id`, and the target COS accepted the transfer `id`
+3. **Move the agent** - Run `aimaestro-governance.sh transfer resolve <id> --action approve` (export `AID_AUTH` first)
+4. **Or reject** - If one of them refused: `aimaestro-governance.sh transfer resolve <id> --action reject --reject-reason "<why>"`
 
-## Request Payload
-
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `approver_id` | string | yes | ID of the approving agent |
-| `approver_role` | string | yes | `source-cos`, `source-manager`, `target-cos`, or `target-manager` |
-| `decision` | string | yes | `approve` or `reject` |
-| `comment` | string | no | Optional justification |
-
-## State Transitions After Approval
+## States
 
 | Current State | Event | New State |
 |---------------|-------|-----------|
-| `pending` | Both source approvals received | `source-approved` |
-| `source-approved` | Both target approvals received | `target-approved` |
-| `target-approved` | System executes transfer | `executed` |
-| any | Any approver rejects | `rejected` |
+| `pending` | Source COS or MANAGER runs `--action approve` | `approved`, and the agent is in the target team |
+| `pending` | Source COS or MANAGER runs `--action reject` | `rejected`, and nothing moved |
+
+There are no other states.
 
 ## Error Conditions
 
-- `404` - TransferRequest not found
-- `403` - Caller is not an authorized approver
-- `409` - Request already in terminal state (`executed` or `rejected`)
+- `404` - TransferRequest, source team or target team not found
+- `403` - Caller is neither the source COS nor the MANAGER
+- `409` - Request already `approved` or `rejected`, or the agent is in another closed team

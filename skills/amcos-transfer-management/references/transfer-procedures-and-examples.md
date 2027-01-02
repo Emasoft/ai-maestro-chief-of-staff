@@ -1,51 +1,54 @@
-# Transfer Management Procedures and Examples
+# Transfer Procedures and Examples
 
 ## Table of Contents
 
-- [Initiating a Transfer (Outbound)](#initiating-a-transfer-outbound---from-your-team)
-- [Approving a Transfer (Inbound)](#approving-a-transfer-inbound---into-your-team)
+- [Initiating a Transfer (Outbound - from YOUR team)](#initiating-a-transfer-outbound---from-your-team)
+- [Answering a Transfer (Inbound - into YOUR team)](#answering-a-transfer-inbound---into-your-team)
 - [Rejecting a Transfer](#rejecting-a-transfer)
 - [Transfer Checklist](#transfer-checklist)
 - [AMP Notification Format](#amp-notification-format)
 - [Example 1: Outbound Transfer](#example-1-outbound-transfer-moving-an-agent-out-of-your-team)
-- [Example 2: Inbound Transfer Approval](#example-2-inbound-transfer-approval-accepting-an-agent-into-your-team)
+- [Example 2: Inbound Transfer](#example-2-inbound-transfer-accepting-an-agent-into-your-team)
 - [Example 3: Rejecting a Transfer](#example-3-rejecting-a-transfer)
 
 ---
 
+> **`transfer resolve <id> --action approve` moves the agent at once.** One call by the source COS or the MANAGER is
+> enough for the server, and it asks nobody else. So ask the MANAGER and the target COS first, and run it last.
+
 ## Initiating a Transfer (Outbound - from YOUR team)
 
 1. **Validate the agent** - Confirm the agent is an active member of YOUR team using the team registry
-2. **Validate the target** - Confirm the target team exists and has capacity by inspecting the teams list: `aimaestro-teams.sh list | jq '.teams[] | select(.id == "<target-team-id>")'`
-3. **Check for existing requests** - Ensure the agent does not already have a pending TransferRequest: `aimaestro-governance.sh transfer list --agent <agent-id> --status pending`
-4. **Create the TransferRequest** - Submit via the frozen governance CLI (export `AID_AUTH` first — the server reads `requestedBy` from the authenticated identity):
+2. **Validate the target** - Confirm the target team exists and has capacity by inspecting the teams list: `aimaestro-teams.sh list | jq '.teams[] | select(.id == "<target-team-uuid>")'`
+3. **Check for existing requests** - Ensure the agent does not already have a pending TransferRequest: `aimaestro-governance.sh transfer list --agent <agent-uuid> --status pending`
+4. **Create the TransferRequest** - Submit via the frozen governance CLI (export `AID_AUTH` first — the server reads `requestedBy` from the authenticated identity). This moves nothing:
    ```bash
    aimaestro-governance.sh transfer create \
-     --agent "<agent-id>" \
-     --from-team "<your-team-id>" \
-     --to-team "<target-team-id>" \
+     --agent "<agent-uuid>" \
+     --from-team "<your-team-uuid>" \
+     --to-team "<target-team-uuid>" \
      --note "<justification for the transfer>"
    ```
-5. **Record the TransferRequest ID** - Save the returned **id** value for tracking
-6. **Approve as source COS** - Resolve your own (source) approval via the CLI:
+5. **Record the TransferRequest ID** - Save `.request.id` of the answer
+6. **Ask the MANAGER** - Use the approval script and keep its `request_id`:
+   ```bash
+   uv run python scripts/amcos_approval_manager.py create --type transfer-agent --scope cross-team \
+     --agent <agent-name> --reason "TransferRequest <id>: to team <target-team>. <reason>"
+   ```
+7. **Ask the target COS** - Send AMP message:
+   ```bash
+   amp-send.sh "<target-cos-session>" "Incoming transfer request" \
+     "TransferRequest <id>: agent <agent-name> would join your team from <source-team>. Reason: <reason>. Please answer accept or refuse, with this id." --priority high --type request
+   ```
+8. **Wait for both answers** - Look in `amp-inbox`. Record the MANAGER's answer with `amcos_approval_manager.py respond`
+9. **Move the agent** - Only when both said yes:
    ```bash
    aimaestro-governance.sh transfer resolve <id> --action approve
    ```
-7. **Notify the source manager** - Send AMP message requesting their approval:
-   ```bash
-   amp-send.sh "<source-manager-session>" "Transfer approval needed" \
-     "TransferRequest <id> needs your approval. Agent <agent-id> transferring to team <target-team-id>. Reason: <reason>" --priority high --type request
-   ```
-8. **Notify the target COS** - Send AMP message informing them of the incoming transfer:
-   ```bash
-   amp-send.sh "<target-cos-session>" "Incoming transfer request" \
-     "TransferRequest <id> requests agent <agent-id> to join your team from <source-team-id>. Reason: <reason>. Please review and approve/reject." --priority high --type request
-   ```
-9. **Wait for all approvals** - Monitor the request state with `aimaestro-governance.sh transfer list --agent <agent-id>`. The transfer advances through `source-approved` and `target-approved` as approvals arrive.
-10. **Execution after all approvals** - The transfer executes automatically once all four approvals land (state reaches `target-approved` → `executed`). The frozen CLI has no separate `execute` verb; confirm completion via `aimaestro-governance.sh transfer list --agent <agent-id> --status executed`.
-11. **Update registries** - Update both source and target team registries to reflect the agent's new team membership
+   If one refused, run it with `--action reject --reject-reason "<why>"`
+10. **Verify** - `aimaestro-governance.sh transfer list --agent <agent-uuid> --status approved`, and the agent is in the target team's `agentIds`. The server changed both teams; write nothing to the registry
 
-## Approving a Transfer (Inbound - into YOUR team)
+## Answering a Transfer (Inbound - into YOUR team)
 
 1. **Receive the transfer notification** - Check your AMP inbox for a message that names a TransferRequest
 2. **Review the request** - Retrieve the TransferRequest details from the list:
@@ -53,22 +56,17 @@
    aimaestro-governance.sh transfer list | jq '.requests[] | select(.id == "<id>")'
    ```
 3. **Evaluate fitness** - Assess whether the agent fits your team's needs and whether you have capacity
-4. **Submit your approval (or rejection)** as target COS:
-   ```bash
-   aimaestro-governance.sh transfer resolve <id> --action approve
-   ```
-5. **Notify your manager** - Send AMP message requesting the target manager's approval
-6. **If rejecting**, use `--action reject` with `--reject-reason` explaining why. The request moves to `rejected` immediately.
+4. **Answer the source COS by AMP** - Say accept or refuse, and name the `id`. You cannot run `transfer resolve` for it: the server allows only the source COS and the MANAGER
 
 ## Rejecting a Transfer
 
-At any point during the approval process, any authorized approver can reject:
+The source COS or the MANAGER ends a pending request without a move:
 
 ```bash
 aimaestro-governance.sh transfer resolve <id> --action reject --reject-reason "Reason for rejection"
 ```
 
-After rejection, notify all involved parties via AMP that the transfer has been denied.
+After rejection, notify all involved parties via AMP that the transfer has been denied. An `approved` transfer cannot be rejected any more; moving the agent back needs a new transfer.
 
 ## Transfer Checklist
 
@@ -77,12 +75,12 @@ Copy this checklist and track your progress:
 - [ ] Identify agent and target team
 - [ ] Verify agent is in current team roster
 - [ ] Create TransferRequest with justification
-- [ ] Ask the source manager to approve the TransferRequest
-- [ ] Wait for source manager approval
-- [ ] Ask the target manager to approve it (on one host it is the same manager)
-- [ ] Wait for that approval
-- [ ] Execute transfer: remove from source team, add to target team
-- [ ] Notify both COS agents of completion
+- [ ] Ask the MANAGER with the approval script
+- [ ] Ask the target COS by AMP
+- [ ] Both said yes, and both answers name this transfer
+- [ ] Run `transfer resolve <id> --action approve` (moves the agent)
+- [ ] Verify the agent in the target team
+- [ ] Notify the agent and the target COS
 - [ ] Update local audit trail
 
 ## AMP Notification Format
@@ -91,8 +89,9 @@ Copy this checklist and track your progress:
 
 | `--type` | When Used |
 |----------|-----------|
-| `request` | Asking a manager or COS for an approval |
-| `notification` | An approval was granted, the transfer was rejected, or the agent was moved |
+| `request` | Asking the target COS to accept the agent |
+| `response` | Answering such a request |
+| `notification` | The transfer was rejected, or the agent was moved |
 
 Name the TransferRequest `id` in every message.
 
@@ -101,63 +100,57 @@ Name the TransferRequest `id` in every message.
 **Scenario:** You are COS of team `team-alpha`. Agent `ampa-alpha-backend` has completed their project and is needed by `team-beta`.
 
 ```bash
-# Step 1: Create the transfer request (export AID_AUTH first — the server reads requestedBy from it)
+# Step 1: Create the transfer request (export AID_AUTH first). Nothing moves yet
 aimaestro-governance.sh transfer create \
-  --agent "ampa-alpha-backend" \
-  --from-team "team-alpha" \
-  --to-team "team-beta" \
+  --agent "<agent-uuid>" --from-team "<alpha-uuid>" --to-team "<beta-uuid>" \
   --note "Backend work complete on alpha project. Agent skillset matches beta team needs."
-# Response: {"id": "tr-001", "state": "pending", "created_at": "2026-02-27T10:00:00Z"}
+# Response: {"success": true, "request": {"id": "<transfer-uuid>", "status": "pending", ...}}
 
-# Step 2: Approve as source COS
-aimaestro-governance.sh transfer resolve tr-001 --action approve
+# Step 2: Ask the MANAGER
+uv run python scripts/amcos_approval_manager.py create --type transfer-agent --scope cross-team \
+  --agent ampa-alpha-backend --reason "TransferRequest <transfer-uuid>: to team-beta. Backend work on alpha is complete."
 
-# Step 3: Notify source manager
-amp-send.sh "<manager-name>" "Transfer approval: ampa-alpha-backend -> team-beta" \
-  "TransferRequest tr-001: ampa-alpha-backend moving to team-beta. Please approve as source manager." --priority high --type request
-
-# Step 4: Notify target COS
+# Step 3: Ask the target COS
 amp-send.sh "amcos-beta" "Incoming transfer: ampa-alpha-backend" \
-  "TransferRequest tr-001: ampa-alpha-backend from team-alpha wants to join team-beta. Please review and approve." --priority high --type request
+  "TransferRequest <transfer-uuid>: ampa-alpha-backend from team-alpha would join team-beta. Please answer accept or refuse, with this id." --priority high --type request
 
-# Step 5: All 4 approvals received -> the transfer executes automatically; confirm it landed
-aimaestro-governance.sh transfer list --agent ampa-alpha-backend --status executed
+# Step 4: Both said yes. Record the MANAGER's answer, then move the agent
+uv run python scripts/amcos_approval_manager.py respond --id <request_id> --decision approved --comment "<the MANAGER's answer>"
+aimaestro-governance.sh transfer resolve <transfer-uuid> --action approve
 
-# Step 6: Notify all parties
+# Step 5: Verify, then notify
+aimaestro-governance.sh transfer list --agent <agent-uuid> --status approved
 amp-send.sh "ampa-alpha-backend" "Transfer complete" \
   "You have been transferred to team-beta. Your new COS is amcos-beta." --priority high --type notification
 ```
 
-## Example 2: Inbound Transfer Approval (Accepting an agent INTO your team)
+## Example 2: Inbound Transfer (Accepting an agent INTO your team)
 
-**Scenario:** You are COS of team `team-beta`. You receive an AMP notification that `ampa-alpha-backend` wants to join your team.
+**Scenario:** You are COS of team `team-beta`. `amcos-alpha` asks you to take `ampa-alpha-backend`.
 
 ```bash
 # Step 1: Check your inbox via the amp-inbox CLI
 amp-inbox
 
 # Step 2: Review the transfer request details
-aimaestro-governance.sh transfer list | jq '.requests[] | select(.id == "tr-001")'
+aimaestro-governance.sh transfer list | jq '.requests[] | select(.id == "<transfer-uuid>")'
 # Verify: agent capabilities match your team needs, you have capacity
 
-# Step 3: Approve as target COS
-aimaestro-governance.sh transfer resolve tr-001 --action approve
-
-# Step 4: Notify your manager for their approval
-amp-send.sh "<manager-name>" "Transfer approval: ampa-alpha-backend into team-beta" \
-  "TransferRequest tr-001: I approved ampa-alpha-backend into team-beta as target COS. Please approve as target manager." --priority high --type request
+# Step 3: Answer the source COS, who runs the transfer
+amp-send.sh "amcos-alpha" "Transfer accepted: ampa-alpha-backend" \
+  "TransferRequest <transfer-uuid>: accepted for team-beta." --priority high --type response
 ```
 
 ## Example 3: Rejecting a Transfer
 
-**Scenario:** You are COS of team `team-beta` and the incoming agent does not match your needs.
+**Scenario:** You are COS of team `team-alpha`. The target COS refused the agent.
 
 ```bash
-# Reject with explanation
-aimaestro-governance.sh transfer resolve tr-002 --action reject \
-  --reject-reason "Team at full capacity. No open roles matching agent capabilities."
+# End the request with the reason
+aimaestro-governance.sh transfer resolve <transfer-uuid> --action reject \
+  --reject-reason "Team-beta is at full capacity. No open roles matching agent capabilities."
 
-# Notify the source COS
-amp-send.sh "amcos-alpha" "Transfer rejected: tr-002" \
-  "TransferRequest tr-002 rejected by target COS. Reason: Team at full capacity." --priority normal --type notification
+# Tell the target COS
+amp-send.sh "amcos-beta" "Transfer closed: ampa-alpha-backend" \
+  "TransferRequest <transfer-uuid> is rejected, as you asked. Nothing moved." --priority normal --type notification
 ```

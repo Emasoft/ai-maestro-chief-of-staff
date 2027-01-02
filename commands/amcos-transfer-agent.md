@@ -1,6 +1,6 @@
 ---
 name: amcos-transfer-agent
-description: "Transfer an agent to a target team via GovernanceRequest"
+description: "Transfer an agent to a target team, after the MANAGER and the target COS agreed"
 argument-hint: "<agent-name> --to-team <team-id> [--reason <text>]"
 allowed-tools: ["Bash", "Read"]
 user-invocable: true
@@ -25,9 +25,10 @@ user-invocable: true
 ## Steps
 
 1. **Validate agent** - Confirm `<agent-name>` is a member of the current team
-2. **Create TransferRequest** - `aimaestro-governance.sh transfer create --agent <agent-name> --from-team <current-team-id> --to-team <team-id> [--note <reason>]` (the immutable CLI wraps the transfers API; auth resolved internally — no manual token)
-3. **Wait for approvals** - Monitor request state until all four approvals are received or a rejection occurs
-4. **Report outcome** - Print final state (`executed` or `rejected`) with details
+2. **Create TransferRequest** - `aimaestro-governance.sh transfer create --agent <agent-uuid> --from-team <current-team-uuid> --to-team <team-uuid> [--note <reason>]`. This moves nothing (the immutable CLI wraps the transfers API; auth resolved internally — no manual token)
+3. **Ask** - Ask the MANAGER with `amcos_approval_manager.py create --type transfer-agent --scope cross-team`, and the target COS by AMP. Wait for both answers
+4. **Resolve** - Both said yes: `aimaestro-governance.sh transfer resolve <id> --action approve`. One refused: `--action reject --reject-reason "<why>"`
+5. **Report outcome** - Print final state (`approved` or `rejected`) with details
 
 ## Example
 
@@ -37,6 +38,6 @@ user-invocable: true
 
 ## Notes
 
-- Both source and target COS + managers must approve
-- The command polls the transfer state until a terminal state is reached
-- If rejected, the rejection reason and rejecting role are displayed
+- **`--action approve` moves the agent at once.** The server asks nobody else, so never run it before both answers
+- Only the source COS or the MANAGER can run `transfer resolve`
+- If rejected, the rejection reason is displayed

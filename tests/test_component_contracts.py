@@ -563,6 +563,24 @@ def test_amp_send_examples_pass_priority_as_an_option() -> None:
     assert not offenders, f"amp-send call(s) in the old argument order: {offenders}"
 
 
+def test_transfer_docs_use_the_states_of_the_server() -> None:
+    """One `resolve --action approve` moves the agent; no state waits for a second approval (#36)."""
+    files = [*sorted((SKILLS_DIR / "amcos-transfer-management").rglob("*.md")), COMMANDS_DIR / "amcos-transfer-agent.md"]
+    assert len(files) >= 5
+    false_claim = re.compile(r"source-approved|target-approved|dual-approved|\bexecuted\b|four approvals|dual-manager", re.IGNORECASE)
+    offenders = [
+        f"{p.relative_to(PLUGIN_ROOT)}:{i}"
+        for p in files
+        for i, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1)
+        if false_claim.search(line)
+    ]
+    assert not offenders, f"line(s) name a transfer state the server does not have: {offenders}"
+    for p in files:
+        text = p.read_text(encoding="utf-8")
+        if "--action approve" in text:
+            assert re.search(r"moves\s+the\s+agent\s+at\s+once", text), f"{p.name}: does not warn that approve moves the agent"
+
+
 def test_same_host_approvals_are_not_sent_to_the_server() -> None:
     """The server's request queue refuses its own host and has no spawn or plugin type (#35)."""
     types = {"add-to-team", "remove-from-team", "assign-cos", "remove-cos", "transfer-agent", "configure-agent"}

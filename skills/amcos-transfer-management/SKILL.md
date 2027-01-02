@@ -16,11 +16,13 @@ agent: ai-maestro-chief-of-staff-main-agent
 
 ## Overview
 
-Transfer management handles agent movement between teams using the GovernanceRequest API. Transfers require dual-manager approval: both source and target managers must approve before the agent is moved.
+Transfer management handles agent movement between teams with a TransferRequest. Before an agent moves, the MANAGER must approve and the target COS must accept.
+
+**`transfer resolve --action approve` moves the agent at once.** One call by the source COS or the MANAGER is enough for the server, and it asks nobody else. Ask first, run it last.
 
 This skill is **TEAM-SCOPED**: you can only initiate transfers OUT of your team and accept transfers INTO your team.
 
-**State Machine:** `pending -> source-approved -> target-approved -> executed` (rejection at any stage moves to `rejected`)
+**States:** `pending -> approved` (the agent moved) or `pending -> rejected`
 
 ## Prerequisites
 
@@ -33,10 +35,10 @@ This skill is **TEAM-SCOPED**: you can only initiate transfers OUT of your team 
 
 1. Identify the agent to transfer and the target team
 2. Verify the agent is active in your team and the target team has capacity
-3. Submit a TransferRequest via `aimaestro-governance.sh transfer create` (auth resolved internally; all ids are UUIDs)
-4. Obtain source manager approval (your side)
-5. Notify target team manager via AMP and await their approval
-6. Once dual-approved, the system executes the transfer automatically
+3. Submit a TransferRequest via `aimaestro-governance.sh transfer create` (auth resolved internally; all ids are UUIDs). Nothing moves yet
+4. Ask the MANAGER: `amcos_approval_manager.py create --type transfer-agent --scope cross-team`
+5. Ask the target COS by AMP, with the transfer `id`
+6. Both said yes: run `aimaestro-governance.sh transfer resolve <id> --action approve`. One refused: `--action reject --reject-reason "<why>"`
 7. Verify agent appears in target team roster and is removed from source roster
 
 ### Checklist
@@ -46,18 +48,17 @@ Copy this checklist and track your progress:
 - [ ] Confirm agent is active in source team
 - [ ] Verify target team exists and has capacity
 - [ ] Submit TransferRequest and keep its `id`
-- [ ] Get source and target manager approvals
-- [ ] Verify transfer executed and rosters updated
+- [ ] MANAGER approved and target COS accepted, both naming this transfer
+- [ ] Run `transfer resolve` last
+- [ ] Verify the agent in the target team's roster
 
 ## Output
 
 | Operation | Expected Output |
 |-----------|----------------|
-| Create TransferRequest | JSON with `id`, `state: "pending"` |
-| Approve (source side) | State transitions to `source-approved` |
-| Approve (target side) | State transitions to `target-approved` |
-| Execute transfer | State transitions to `executed` |
-| Reject transfer | State transitions to `rejected` |
+| Create TransferRequest | JSON with `request.id`, `request.status: "pending"` |
+| `resolve --action approve` | `status` `approved`; the agent is in the target team |
+| `resolve --action reject` | `status` `rejected`; nothing moved |
 
 ## Error Handling
 
@@ -65,8 +66,8 @@ Copy this checklist and track your progress:
 |-------|-------|----------|
 | `404` on create | Agent/team ID not found | Verify IDs via registry |
 | `409` on create | Pending transfer exists | Wait for existing to complete |
-| `403` on approve | Not authorized approver | Verify your role matches |
-| `409` on approve | Already in terminal state | No action needed |
+| `403` on resolve | Caller is neither source COS nor MANAGER | The target COS answers by AMP instead |
+| `409` on resolve | Already resolved, or agent in another closed team | Read the `error` text |
 | AMP delivery failure | Agent offline | Retry 3x with 10s intervals |
 | Manager unresponsive | Approval pending | Remind after 30min, escalate after 2h |
 

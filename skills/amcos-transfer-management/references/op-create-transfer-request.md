@@ -5,47 +5,52 @@
 - [Purpose](#purpose)
 - [Prerequisites](#prerequisites)
 - [Procedure](#procedure)
-- [Request Payload](#request-payload)
+- [Parameters](#parameters)
 - [Response](#response)
 - [Error Conditions](#error-conditions)
 
 ## Purpose
 
-Create a new TransferRequest to move an agent from the source team to a target team.
+Create a new TransferRequest to move an agent from the source team to a target team. Creating it moves nothing.
 
 ## Prerequisites
 
 - Agent must be an active member of the source team
-- Requester must have permission to initiate transfers
+- Requester is the MANAGER or a Chief-of-Staff
 - Target team must exist and have capacity
+- The source team is a closed team; the server refuses requests for open teams
 
 ## Procedure
 
 1. **Validate agent membership** - Confirm the agent belongs to the current (source) team
 2. **Validate target team** - Confirm target team exists and can accept the agent
-3. **Submit request** - Run `aimaestro-governance.sh transfer create --agent <id> --from-team <id> --to-team <id> [--note <text>]` (export `AID_AUTH` first)
-4. **Notify approvers** - Source COS, source manager, target COS, target manager
+3. **Submit request** - Run `aimaestro-governance.sh transfer create --agent <uuid> --from-team <uuid> --to-team <uuid> [--note <text>]` (export `AID_AUTH` first)
+4. **Ask** - Ask the MANAGER with `amcos_approval_manager.py create --type transfer-agent`, and the COS of the target team by AMP. See [op-approve-transfer-request.md](op-approve-transfer-request.md)
 
-## Request Payload
+## Parameters
 
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `agent_id` | string | yes | ID of the agent to transfer |
-| `source_team_id` | string | yes | Current team of the agent |
-| `target_team_id` | string | yes | Destination team |
-| `reason` | string | yes | Justification for the transfer |
-| `requested_by` | string | yes | ID of the requester |
+| Flag | Required | Description |
+|------|----------|-------------|
+| `--agent` | yes | UUID of the agent to transfer |
+| `--from-team` | yes | UUID of the agent's current team |
+| `--to-team` | yes | UUID of the destination team |
+| `--note` | no | Justification, at most 1000 characters |
+
+The server takes the requester from `AID_AUTH`.
 
 ## Response
+
+`{"success": true, "request": {…}}`, with these fields in `request`:
 
 | Field | Value |
 |-------|-------|
 | `id` | Unique TransferRequest ID |
-| `state` | `pending` |
-| `created_at` | Timestamp |
+| `status` | `pending` |
+| `createdAt` | Timestamp |
 
 ## Error Conditions
 
-- `404` - Agent or team not found
-- `409` - Agent already has a pending transfer
-- `403` - Requester lacks permission
+- `400` - An id is not a UUID, both teams are the same, the agent is not in the source team, the agent is a Chief-of-Staff, or the team is open
+- `403` - Requester is neither the MANAGER nor a Chief-of-Staff
+- `404` - A team was not found
+- `409` - Agent already has a pending transfer between these teams
